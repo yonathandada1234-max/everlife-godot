@@ -10,3 +10,4 @@ extends Resource
 @export var xp: int = 0       # web XP
 @export var points: int = 0   # web PTS (attribute points)
 @export var classes: ClassState = ClassState.new()
+@export var mana: float = 100.0

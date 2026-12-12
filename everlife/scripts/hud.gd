@@ -19,6 +19,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	player = get_node_or_null(player_path)
+	var ab := AbilityButtons.new()
+	ab.player = player
+	add_child(ab)
 
 func _btn_center() -> Vector2:
 	var s := get_viewport_rect().size

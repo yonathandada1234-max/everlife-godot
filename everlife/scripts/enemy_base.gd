@@ -33,6 +33,7 @@ var _aph := 0.0
 var _last := Vector2.ZERO
 
 ## Kill rewards go to the player who landed the last blow. Deaths caused by the bandit or skeletons give nothing (web _byBN/_bySk).
+var status := EnemyStatus.new()   # rooted / slowed / poisoned / underground
 var last_hit_by: Node = null
 var _rewarded := false
 
@@ -49,6 +50,8 @@ func _check_kill() -> void:
 	if is_instance_valid(last_hit_by) and last_hit_by.is_in_group("players"):
 		Progression.on_kill(last_hit_by, self)
 	last_hit_by = null
+	for p in get_tree().get_nodes_in_group("players"):
+		p.abilities.on_kill(self)
 
 ## Redraw once per rendered frame (not per physics tick), and only when on screen.
 func _process(_dt: float) -> void:
@@ -88,6 +91,46 @@ func nearest_player() -> Node2D:
 			best = p
 	return best
 
+## Large enemies and bosses (web isBig).
+func is_big() -> bool:
+	return false
+
+## Rooted / slowed enemies get less time (web icD()). Every enemy passes its dt through this.
+func status_dt(dt: float) -> float:
+	return status.tick(self, dt)
+
+func go_under() -> void:
+	status.under = true
+	visible = false
+	collision_layer = 0
+
+func surface() -> void:
+	if not status.under:
+		return
+	status.under = false
+	status.root_t = 0.0
+	kx = 0.0
+	ky = 0.0
+	visible = true
+	collision_layer = 4
+
+## Damage from an ability or a summon. kb < 0 = the default push; soft = roots / poison (no push, no interrupt).
+func magic_hit(n: int, dir: Vector2, kb: float, who: Node, soft := false) -> void:
+	if hp <= 0:
+		return
+	last_hit_by = who
+	hp -= n
+	fl = 0.15
+	ag = 6.0
+	if not soft:
+		var k := kb if kb >= 0.0 else 220.0
+		kx = dir.x * k
+		ky = dir.y * k * TILT
+	if hp <= 0:
+		dead = RESPAWN_TIME
+	if not soft:
+		_on_hit()
+
 ## Central action: receive a hit from a player (melee).
 func take_hit(dmg: int, dir: Vector2) -> void:
 	if hp <= 0:
@@ -104,7 +147,7 @@ func take_hit(dmg: int, dir: Vector2) -> void:
 ## The bandit hits this enemy (web hitAny(...,'bn')): flat damage, knockback 220, and it now fights the bandit.
 func hit_by_bandit(n: float, dir: Vector2, who: Node) -> void:
 	last_hit_by = null
-	if hp <= 0:
+	if hp <= 0 or status.under:
 		return
 	hp -= int(n)
 	fl = 0.15
@@ -118,7 +161,7 @@ func hit_by_bandit(n: float, dir: Vector2, who: Node) -> void:
 
 ## A rolling stone hits this enemy (web rockHits -> hitAny(...,'p'), then knockback 360 / big 520).
 func hit_by_rock(n: float, dir: Vector2, is_big: bool) -> void:
-	if hp <= 0:
+	if hp <= 0 or status.under:
 		return
 	hp -= int(n)
 	fl = 0.15
@@ -173,6 +216,7 @@ func tick_dead(dt: float) -> bool:
 			kx = 0.0
 			ky = 0.0
 			ag = 0.0
+			status.clear()
 			_on_respawn()
 	return true
 

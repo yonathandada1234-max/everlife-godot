@@ -30,10 +30,16 @@ const DEATH_TIME := 3.8  # web DS.T
 const DASH_TIME := 0.17
 const DASH_SPEED := 560.0
 var dash := 0.0
+var abilities := AbilityCaster.new()
 
 func _ready() -> void:
 	add_to_group("players")
 	spawn_pos = global_position
+	abilities.name = "Abilities"
+	add_child(abilities)
+	var aim := AimOverlay.new()
+	aim.caster = abilities
+	add_child(aim)
 
 func is_alive() -> bool:
 	return state.hp > 0
@@ -54,6 +60,10 @@ func request_attack() -> void:
 	atk = ATK_TIME
 	acd = FISTS_CD / Stats.attack_speed_mult(state)
 	hit_done = false
+
+## Central action: use the ability in slot 0 or 1.
+func request_ability(slot: int) -> void:
+	abilities.request_cast(slot)
 
 ## Central action: dash request (keyboard / touch button / later the network). No cooldown in the web game.
 ## Web talk/interact button: acts on the best nearby interactable (bandit, pushable stone, ...).
@@ -78,6 +88,10 @@ func request_dash() -> void:
 func take_damage(dir: Vector2, knock: float, n: float) -> void:
 	if inv > 0.0 or dash > 0.0 or state.hp <= 0:
 		return
+	var share: Variant = abilities.on_hurt(n)   # Druid: thorns, poison blood, Living Armor
+	if share is bool:
+		return
+	n *= float(share)
 	var dmg := maxf(1.0, n * 20.0 - 0.0)  # defense is 0 for now (web does not round)
 	state.hp = maxf(0.0, state.hp - dmg)
 	flash = 0.5
@@ -94,7 +108,7 @@ func _melee_hit() -> void:
 		var dy: float = (e.global_position.y - global_position.y) / TILT
 		var l := maxf(sqrt(dx * dx + dy * dy), 0.0001)
 		var reach: float = e.hit_reach * 0.65  # RG() without weapon
-		if l < reach and e.has_method("take_hit"):
+		if l < reach and e.has_method("take_hit") and not e.status.under:
 			var d := absf(angle_difference(atan2(dy, dx), aim))
 			if d < 1.3:
 				e.last_hit_by = self

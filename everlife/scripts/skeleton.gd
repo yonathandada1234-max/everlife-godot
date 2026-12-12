@@ -35,6 +35,9 @@ func _physics_process(dt: float) -> void:
 		return
 	if tick_dead(dt):
 		return
+	dt = status_dt(dt)
+	if status.under:
+		return
 	update_mv()
 	cd -= dt
 	tick_knock(dt)

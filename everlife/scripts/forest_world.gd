@@ -232,6 +232,7 @@ func _build_objects() -> void:
 			var cs := Shapes.ellipse(tr, tr * TILT, 20)
 			cs.position = f.position
 			body.add_child(cs)
+			f.collider = cs
 
 func _spawn_enemies() -> void:
 	# BN: the bandit, sitting at (380, 1280)

@@ -9,6 +9,9 @@ var kind := "pine"
 var data: Dictionary = {}
 var sh := 0.0
 var body: ForestBody
+var collider: CollisionShape2D   # null for bushes (they do not block)
+var awake := false               # woken by a Druid: the creature has it
+var regrow_at := 0.0
 
 func _ready() -> void:
 	add_to_group("trees")
@@ -16,6 +19,12 @@ func _ready() -> void:
 	body.kind = kind
 	body.data = data
 	add_child(body)
+
+func set_awake(on: bool) -> void:
+	awake = on
+	visible = not on
+	if collider:
+		collider.set_deferred("disabled", on)
 
 func hit_shake() -> void:
 	sh = 1.0

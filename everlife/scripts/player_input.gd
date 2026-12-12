@@ -22,6 +22,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_E or e.physical_keycode == KEY_E) and player:
 		player.request_interact()
+	# web: L = first ability, O = second
+	if e is InputEventKey and e.pressed and not e.echo and player:
+		for slot in 2:
+			var k: Key = [KEY_L, KEY_O][slot]
+			if e.keycode == k or e.physical_keycode == k:
+				player.request_ability(slot)
 	# web: J or K = attack
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_J or e.keycode == KEY_K or e.physical_keycode == KEY_J or e.physical_keycode == KEY_K):
 		if player:

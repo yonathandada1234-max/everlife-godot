@@ -9,8 +9,12 @@ const GOLD := Color("c9a46a")
 const GREEN := Color("a6e36a")
 const LILAC := Color("d9cfff")
 
+static var _icons := {}   # kept: a texture drawn with draw_texture_rect() must stay loaded
+
 static func icon(name: String) -> Texture2D:
-	return load("res://assets/icons/%s.png" % name)
+	if not _icons.has(name):
+		_icons[name] = load("res://assets/icons/%s.png" % name)
+	return _icons[name]
 
 static func box(bg: Color, border: Color, width := 2, big := 12, small := 4, pad := 6) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()

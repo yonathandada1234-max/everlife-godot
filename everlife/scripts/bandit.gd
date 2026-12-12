@@ -31,6 +31,16 @@ func _on_hit() -> void:
 func take_hit(dmg: int, dir: Vector2) -> void:
 	bandit_damage(dir.angle(), 260.0, float(dmg), false)
 
+func is_big() -> bool:
+	return true   # web isBoss(BN)
+
+## Ability and summon damage: he turns hostile (web hitFoe -> dmgBN).
+func magic_hit(n: int, dir: Vector2, kb: float, who: Node, soft := false) -> void:
+	if hp <= 0:
+		return
+	last_hit_by = who
+	bandit_damage(dir.angle(), 0.0 if soft else (kb if kb >= 0.0 else 200.0), float(n), false)
+
 ## A rolling stone hits the bandit (web dmgBN(angle,320,n)): he turns hostile.
 func hit_by_rock(n: float, dir: Vector2, _is_big: bool) -> void:
 	bandit_damage(dir.angle(), 320.0, n, false)
@@ -66,7 +76,7 @@ func _bn_target() -> Node2D:
 	var best: Node2D = null
 	var bd := 260.0
 	for o in get_tree().get_nodes_in_group("enemies"):
-		if o == self or o.hp <= 0:
+		if o == self or o.hp <= 0 or o.status.under:
 			continue
 		var d := _dist(o.global_position)
 		if d < bd:
@@ -90,6 +100,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if DialogBox.is_open:
 		return
+	dt = status_dt(dt)
 	update_mv()
 	fl -= dt
 	slide(Vector2(kx, ky) * dt)
