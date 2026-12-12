@@ -34,6 +34,15 @@ func _ready() -> void:
 func is_alive() -> bool:
 	return state.hp > 0
 
+## Called by the world: camera limits (world size) and zoom (web: S = max(1, min(W,H)/480)).
+func setup_camera(limits: Rect2, zoom: float) -> void:
+	var cam: Camera2D = $Camera2D
+	cam.limit_left = int(limits.position.x)
+	cam.limit_top = int(limits.position.y)
+	cam.limit_right = int(limits.end.x)
+	cam.limit_bottom = int(limits.end.y)
+	cam.zoom = Vector2(zoom, zoom)
+
 ## Central action: attack request (keyboard / touch button / later the network).
 func request_attack() -> void:
 	if state.hp <= 0 or acd > 0.0 or atk > 0.0:
@@ -46,8 +55,8 @@ func request_attack() -> void:
 func take_damage(dir: Vector2, knock: float, n: float) -> void:
 	if inv > 0.0 or state.hp <= 0:
 		return
-	var dmg := maxi(1, int(round(n * 20.0)) - 0)  # defense is 0 for now
-	state.hp = maxi(0, state.hp - dmg)
+	var dmg := maxf(1.0, n * 20.0 - 0.0)  # defense is 0 for now (web does not round)
+	state.hp = maxf(0.0, state.hp - dmg)
 	flash = 0.5
 	inv = 1.0
 	move_and_collide(Vector2(dir.x, dir.y * TILT) * knock)

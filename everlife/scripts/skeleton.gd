@@ -38,6 +38,7 @@ var flip := 1.0     # web F._fl: which way it circles
 var mvb := 0.0
 var target: Node2D
 var home := Vector2.ZERO
+var dmm := 1.0      # web: F.dmm (damage multiplier, 1.1 for the first-world skeletons)
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -173,7 +174,7 @@ func _swing_hit() -> void:
 	if l < HIT_RANGE:
 		var a := absf(angle_difference(atan2(ddy, ddx), atan2(ay, ax)))
 		if a < 1.2:
-			q.take_damage(Vector2(ddx / l, ddy / l), PLAYER_KNOCK, ENEMY_DMG_MULT)
+			q.take_damage(Vector2(ddx / l, ddy / l), PLAYER_KNOCK, ENEMY_DMG_MULT * dmm)
 
 func _dist_from(a: Vector2, b: Vector2) -> float:
 	return Vector2(a.x - b.x, (a.y - b.y) / TILT).length()

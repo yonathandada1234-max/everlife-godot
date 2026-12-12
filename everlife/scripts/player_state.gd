@@ -3,8 +3,8 @@ extends Resource
 ## Game state for ONE player (kept out of scene nodes so it can sync over the network later).
 ## Values copied from reference_web: P={... hp:140 ...}
 
-@export var hp: int = 140
-@export var max_hp: int = 140
+@export var hp: float = 140.0
+@export var max_hp: float = 140.0
 @export var agi: int = 0  # MSPD() = 1 + agi*.004 in the web game
 
 func move_speed_mult() -> float:
