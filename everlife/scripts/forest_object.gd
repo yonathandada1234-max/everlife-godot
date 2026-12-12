@@ -26,10 +26,19 @@ func set_awake(on: bool) -> void:
 	if collider:
 		collider.set_deferred("disabled", on)
 
+## Burnt down: no more trunk in the way, no crown.
+func set_charred() -> void:
+	kind = "char"
+	if collider:
+		collider.set_deferred("disabled", true)
+	queue_redraw()
+
 func hit_shake() -> void:
 	sh = 1.0
 
 func _draw() -> void:
+	if kind == "char":
+		return
 	var rx := 24.0 if kind == "pine" else (28.0 if kind == "round" else 16.0)
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
 	draw_circle(Vector2.ZERO, rx, Color(INK, 0.22))

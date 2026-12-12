@@ -53,7 +53,14 @@ func _physics_process(dt: float) -> void:
 			_smoke(14)
 			return
 		fade = minf(1.0, fade + dt * 0.7)
-		super(dt)
+		var p := nearest_player()
+		if p and Campfire.near(get_tree(), p.global_position, Campfire.RADIUS + 40.0):   # someone is by a fire
+			st = "chase"
+			ag = 0.0
+			fl -= dt
+		else:
+			super(dt)
+		_keep_from_fire()
 		return
 	if dying == 0.0:
 		_smoke(26)
@@ -61,6 +68,13 @@ func _physics_process(dt: float) -> void:
 	if dying > 1.4:
 		spawn_t = 40.0 + randf() * 50.0
 		_set_abroad(false)
+
+func _keep_from_fire() -> void:
+	for f in get_tree().get_nodes_in_group("campfires"):
+		var v := Vector2(global_position.x - f.position.x, (global_position.y - f.position.y) / TILT)
+		if v.length() < Campfire.RADIUS:
+			v = v.normalized() * Campfire.RADIUS
+			global_position = f.position + Vector2(v.x, v.y * TILT)
 
 func _smoke(n: int) -> void:
 	SpellFx.burst(get_parent(), global_position, [Color("b07cff"), Color("e3cbff"), Color("7c4fd6")], n, 140.0, 30.0)
@@ -81,7 +95,7 @@ func _wait_for_night(dt: float) -> void:
 		var at := p.global_position + Vector2(cos(an) * r, sin(an) * r * TILT)
 		if at.x < 80.0 or at.x > world.WW - 80.0 or at.y < 80.0 or at.y > world.WH - 80.0:
 			continue
-		if AbilityWorld.blocked(self, at) or absf(at.x - world.river_x(at.y)) < ForestWorld.RHW + 40.0:
+		if AbilityWorld.blocked(self, at) or absf(at.x - world.river_x(at.y)) < ForestWorld.RHW + 40.0 or Campfire.near(get_tree(), at, Campfire.RADIUS + 120.0):
 			continue
 		_appear(at)
 		return

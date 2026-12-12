@@ -20,7 +20,14 @@ static func write(world: ForestWorld) -> Dictionary:
 	for q in tree.get_nodes_in_group("drops"):
 		if not q.is_queued_for_deletion():
 			drops.append([q.position.x, q.position.y, q.id, q.natural])
-	return {"story": world.story.to_dict(), "bn": world.bandit.hp <= 0, "pk": stones, "cv": world.rock_moved, "pl": plants, "gq": world.life.grow_times(), "dp": drops}
+	var fires := []
+	for f in tree.get_nodes_in_group("campfires"):
+		fires.append([f.position.x, f.position.y, f.until, f.dur])
+	var burnt := []
+	for o in tree.get_nodes_in_group("burnt_trees"):
+		var fire: TreeFire = o.get_meta("fire")
+		burnt.append([o.position.x, o.position.y, fire.burn_at, fire.charred])
+	return {"fr": fires, "tb": burnt, "story": world.story.to_dict(), "bn": world.bandit.hp <= 0, "pk": stones, "cv": world.rock_moved, "pl": plants, "gq": world.life.grow_times(), "dp": drops}
 
 ## Does a player already have the crown (or traded it away)?
 static func tree_has_crown(world: ForestWorld) -> bool:
@@ -28,6 +35,15 @@ static func tree_has_crown(world: ForestWorld) -> bool:
 
 static func apply(d: Dictionary, world: ForestWorld) -> void:
 	world.story.from_dict(d.get("story", {}))
+	for f in d.get("fr", []):
+		Campfire.spawn(world, Vector2(f[0], f[1]), f[2], f[3])
+	for b in d.get("tb", []):
+		for o in world.get_tree().get_nodes_in_group("trees"):
+			if o.position.distance_to(Vector2(b[0], b[1])) < 2.0:
+				var fire := TreeFire.burn(o, world.story, b[2], true)
+				if fire and b[3]:
+					fire.char_now(false)
+				break
 	if world.story.mermaid_done:
 		for m in world.get_tree().get_nodes_in_group("mermaid"):
 			m.st = 4
