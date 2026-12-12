@@ -29,6 +29,7 @@ static func cast(p: Node, aim: float, mult: float) -> void:
 		if (r - u * clampf(r.dot(u), 0.0, reach)).length() < w.radius:
 			w.zap()
 	Snd.play("zap", from, ch)
+	ScreenFx.shake(8.0 if ch else 3.0)
 	var targets: Array = p.get_tree().get_nodes_in_group("enemies") + p.get_tree().get_nodes_in_group("animals")
 	var dmg: int = p.attack_damage(mult)
 	var wide := 22.0 if ch else 12.0

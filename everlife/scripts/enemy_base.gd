@@ -69,6 +69,8 @@ func hit_sound() -> String:
 	return "bone"
 
 func _impact(soft := false) -> void:
+	if not soft:
+		ScreenFx.impact(hp <= 0, is_big())
 	if quiet_hit:
 		quiet_hit = false
 		return

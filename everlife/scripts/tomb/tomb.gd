@@ -166,6 +166,7 @@ func _run_event(dt: float) -> void:
 		SpellFx.burst(world.actors, p.global_position, sparks, 3, 90.0, 40.0)
 	if t >= 4.2 and not _given:
 		_given = true
+		ScreenFx.shake(6.0, 0.12)
 		SpellFx.burst(world.actors, p.global_position, sparks, 30, 160.0, 40.0)
 		Snd.play("ward", p.global_position)
 	if t >= 6.0:

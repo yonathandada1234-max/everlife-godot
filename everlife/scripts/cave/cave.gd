@@ -261,6 +261,7 @@ func raise_minions() -> void:
 		world.actors.add_child(m)
 		minions.append(m)
 		purple(at, 26, 10.0)
+		ScreenFx.shake(6.0)
 
 ## Purple sparks (web purple()).
 func purple(at: Vector2, n: int, z := 20.0) -> void:
@@ -279,6 +280,7 @@ func _strike(q: Dictionary) -> void:
 		var from: Vector2 = q["from"]
 		var to: Vector2 = q["to"]
 		Snd.play("thunder", (from + to) / 2.0, true)
+		ScreenFx.shake(6.0)
 		bolts.append({"kind": "beam", "from": from, "to": to, "at": (from + to) / 2.0, "life": 0.28, "l0": 0.28})
 		var u := (to - from).normalized()
 		for p in players():
@@ -289,6 +291,7 @@ func _strike(q: Dictionary) -> void:
 	var r: float = q["r"]
 	var nova := kind == "nova"
 	Snd.play("boom" if nova else "thunder", at, true)
+	ScreenFx.shake(7.0 if nova else 6.0)
 	bolts.append({"kind": kind, "at": at, "r": r, "life": 0.4 if nova else 0.32, "l0": 0.4 if nova else 0.32})
 	if not nova:
 		SpellFx.burst(world.actors, at, SpellFx.DIRT, 14)

@@ -65,6 +65,8 @@ func request_attack(charged := 0.0, aim := Vector2.ZERO) -> void:
 			face_side = 1.0 if aim.x > 0.0 else -1.0
 	if scripted or state.hp <= 0 or acd > 0.0 or atk > 0.0 or dash > 0.0:
 		return
+	if aim == Vector2.ZERO:
+		LockOn.face(self)
 	chv = charged
 	atk = ATK_TIME
 	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / Stats.attack_speed_mult(state)
@@ -118,6 +120,7 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 	n *= float(share)
 	var dmg := maxf(1.0, n * 20.0 - state.bag.armor())  # web: damage minus worn armor (not rounded)
 	state.hp = maxf(0.0, state.hp - dmg)
+	ScreenFx.player_hit()
 	Snd.play("hurt")
 	flash = 0.5
 	inv = 1.0
@@ -131,6 +134,7 @@ func attack_damage(mult: float) -> int:
 	return int(roundf((Stats.weapon_damage(state) + abilities.feid.passives.infusion()) * mult * abilities.feid.passives.empower()))
 
 func _strike() -> void:
+	LockOn.face(self)   # web: the lock also decides at the moment the blow lands
 	var w: String = state.bag.weapon_id()
 	if w in ["bow", "wand"]:
 		Projectile.shoot(self, facing.angle(), w == "wand", 1.0 + chv)

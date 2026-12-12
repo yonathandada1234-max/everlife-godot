@@ -58,6 +58,7 @@ func hurt(dmg: int, dir: Vector2, who: Node, fire := false) -> void:
 	t = 2.5
 	sleep = false
 	burnt = fire
+	ScreenFx.impact(hp <= 0, false)
 	if quiet_hit:
 		quiet_hit = false
 	else:

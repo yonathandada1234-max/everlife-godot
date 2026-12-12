@@ -36,6 +36,7 @@ static func step(b: BoneKing, q: Node2D, dt: float) -> void:
 				b.t = 0.35
 				var at := Vector2(b.sx, b.sy)
 				Snd.play("hsmash", at, true)
+				ScreenFx.shake(6.0)
 				SpellFx.ring(b.get_parent(), at, 108.0, 0.45, Color("c9a46a"))
 				SpellFx.burst(b.get_parent(), at, SpellFx.DIRT, 18)
 				for p in _players(b):

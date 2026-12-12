@@ -37,6 +37,7 @@ static func try_light(drop: DropItem, world: ForestWorld) -> bool:
 	var hours := 60.0 * minf(8.0, 5.0 + pile.size() - 3.0)
 	spawn(world, mid, world.story.clock + hours, hours)
 	Snd.play("ignite", mid)
+	ScreenFx.shake(3.0)
 	SpellFx.burst(world.actors, mid, [Color("ff9a3c"), Color("f6d35c"), Color("e0552f")], 18, 140.0, 14.0)
 	SaveManager.request(drop.get_tree())
 	return true

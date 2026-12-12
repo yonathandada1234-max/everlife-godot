@@ -9,6 +9,7 @@ var _left := 0.45
 static func explode(q: Projectile, direct: Node) -> void:
 	var p := q.owner_player
 	Snd.play("fimp", q.global_position, q.charge_mult > 1.5)
+	ScreenFx.shake(5.0)
 	var b := Blast.new()
 	b.radius = 55.0 + 45.0 * (q.charge_mult - 1.0)
 	b.position = q.position

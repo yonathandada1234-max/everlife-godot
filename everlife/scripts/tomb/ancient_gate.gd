@@ -72,6 +72,7 @@ func _open() -> void:
 	get_tree().get_first_node_in_group("dialog").close()
 	_opening = 0.001
 	Snd.play("rock", at(), true)
+	ScreenFx.shake(6.0)
 
 ## Water was poured nearby (web gateQuench, from a puddle).
 func on_water(where: Vector2, r: float) -> void:
@@ -85,6 +86,7 @@ func quench() -> void:
 	steam = 6.0
 	Snd.play("shatter", at())
 	Snd.play("fimp", at(), true)
+	ScreenFx.shake(8.0, 0.08)
 	for k in range(0, 26, 2):
 		var a := k / 26.0 * PI
 		SpellFx.burst(world.actors, at() + Vector2(cos(a) * 110.0, sin(a) * 110.0 * TILT), [Color("e8f8fb"), Color("bfe9f6"), Color("d9a8ff")], 4, 80.0, 16.0)
@@ -123,6 +125,7 @@ func _physics_process(dt: float) -> void:
 			if d < 150.0 and v.y > -30.0 and p.inv <= 0.0 and p.dash <= 0.0:
 				p.take_damage(Vector2(v.x, v.y / TILT).normalized(), 46.0, 0.9)
 				Snd.play("fimp", p.global_position)
+				ScreenFx.shake(4.0)
 				SpellFx.burst(world.actors, p.global_position, [Color("d9a8ff"), Color("f2d4ff"), Color("9a52f0")], 10, 110.0, 30.0)
 		if _locked.has(p):
 			if d > 110.0:

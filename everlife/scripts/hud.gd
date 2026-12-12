@@ -20,7 +20,13 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	player = get_node_or_null(player_path)
+	var title := AreaTitle.new()
+	var fx := ScreenFx.new()
+	fx.player = player
+	add_child(fx)
 	add_child(BossBar.new())
+	add_child(title)
+	title.show_title("forest", 0.4)
 	var wmap := WorldMap.new()
 	wmap.player = player
 	var shop := ShopScreen.new()
@@ -42,6 +48,10 @@ func _ready() -> void:
 func _btn_center() -> Vector2:
 	var s := get_viewport_rect().size
 	return Vector2(s.x - 58, s.y - 70)  # web: bA() = {x:W-58, y:H-70, r:38}
+
+func _lock_center() -> Vector2:
+	var s := get_viewport_rect().size
+	return Vector2(s.x - 50, s.y - 140)  # web: bLk() = {x:W-50, y:H-140, r:19}
 
 ## web talkBtnPos(): the button floats over the thing you can talk to / push (clamped to the screen).
 func _talk_center() -> Vector2:
@@ -82,6 +92,17 @@ func _draw_crystal(c: Vector2) -> void:
 	draw_circle(o + Vector2(-1, -4), 6, Color("9cc8f2"))
 	draw_arc(o + Vector2(0, -3), 9, 0, TAU, 20, INK, 2.0)
 	draw_circle(o + Vector2(-3, -6), 2, Color.WHITE)
+
+func _draw_lock() -> void:
+	var c := _lock_center()
+	var r := 19.0
+	draw_circle(c, r + 3.0, INK)
+	draw_circle(c, r, Color("e8b23a") if LockOn.is_on() else Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
+	draw_arc(c, r * 0.5, 0, TAU, 24, INK, 2.4)
+	for k in 4:
+		var u := Vector2.from_angle(k * PI / 2.0)
+		draw_line(c + u * r * 0.28, c + u * r * 0.78, INK, 2.4)
+	draw_circle(c, 2.2, INK)
 
 func _draw_enchant(c: Vector2) -> void:
 	draw_circle(c, 26, Color(206 / 255.0, 196 / 255.0, 240 / 255.0, 0.96))
@@ -141,6 +162,11 @@ func _input(e: InputEvent) -> void:
 		return
 	if down and _talk != null and player and pos.distance_to(_talk_center()) < 26.0 + 12.0:
 		player.request_interact()
+		get_viewport().set_input_as_handled()
+		return
+	if down and player and pos.distance_to(_lock_center()) < 19.0 + 6.0:
+		LockOn.toggle()
+		queue_redraw()
 		get_viewport().set_input_as_handled()
 		return
 	var da := pos.distance_to(_btn_center())
@@ -229,6 +255,7 @@ func _draw() -> void:
 	draw_circle(c, 38, Color(1, 1, 1, 0.28 if pressed else 0.14))
 	draw_arc(c, 38, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
 	draw_string(ThemeDB.fallback_font, c + Vector2(-30, 5), "Attack", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1, 1, 1, 0.8))
+	_draw_lock()
 	var dc := _dash_center()
 	var dp := _dash_finger != -1
 	draw_circle(dc, 30, Color(0.49, 0.41, 0.63, 0.55 if dp else 0.35))

@@ -82,6 +82,13 @@ func _ready() -> void:
 	WH = d["WH"]
 	gate_x = d["GATE"]["x"]
 	add_child(wind)
+	var leaves := Leaves.new()
+	leaves.wind = wind
+	add_child(leaves)
+	for p in get_tree().get_nodes_in_group("players"):
+		var lock := LockOn.new()
+		lock.player = p
+		actors.add_child.call_deferred(lock)
 	_build_ground()
 	_build_lake()
 	_build_cave()
