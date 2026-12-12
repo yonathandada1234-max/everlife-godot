@@ -1,6 +1,6 @@
 class_name ForestWalls
 extends RefCounted
-## Collision of the first world: map border, river, lake, gate. Port of pOK()/blocked() for the forest map.
+## Collision of the first world: map border, river, lake (the gate brings its own). Port of pOK()/blocked() for the forest map.
 
 const TILT := 0.78
 const RHW := 55.0   # river half width
@@ -59,10 +59,3 @@ func build() -> void:
 	var lcs := Shapes.ellipse(lr, lr * TILT, 64)
 	lcs.position = Vector2(w.d["AR"]["x"], w.d["AR"]["y"])
 	body.add_child(lcs)
-	# gate across the bottom opening (web gateHit; closed + fire at start)
-	var gx: float = w.d["GATE"]["x"]
-	var gy: float = w.d["GATE"]["y"]
-	_quad(body, PackedVector2Array([Vector2(gx - 118, gy - 128), Vector2(gx + 118, gy - 128), Vector2(gx + 118, gy + 4), Vector2(gx - 118, gy + 4)]))
-	var fcs := Shapes.ellipse(104.0, 104.0 * TILT)
-	fcs.position = Vector2(gx, gy)
-	body.add_child(fcs)

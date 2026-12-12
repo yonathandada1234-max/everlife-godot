@@ -25,6 +25,7 @@ static func make(parent: Node, at: Vector2, r: float) -> void:
 	p.z_index = -7   # on the ground, under everything that stands
 	p.add_to_group("puddles")
 	parent.add_child(p)
+	parent.get_tree().call_group("gates", "on_water", at, p.radius)
 	for fire in parent.get_tree().get_nodes_in_group("burning"):   # water puts out burning
 		if p.covers(fire.get_parent().global_position):
 			fire.queue_free()

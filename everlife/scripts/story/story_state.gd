@@ -21,10 +21,13 @@ extends Resource
 @export var map_seen := false
 @export var mermaid_done := false   # web MM.st >= 3
 @export var bed: Array = []   # [x, y] of the bed in the house (web HOMEF.bed)
+@export var gate_fire := true    # web GATE.fire, GATE.open, TOMB.done
+@export var gate_open := false
+@export var tomb_done := false
 
 const KEYS := ["quest", "tom_met", "tom_stone", "bone_done", "crown_taken",
 	"clock", "deer_state", "deer_seen", "deer_sit", "deer_sorry", "deer_asked_again", "deer_compass",
-	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen", "mermaid_done", "bed"]
+	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen", "mermaid_done", "bed", "gate_fire", "gate_open", "tomb_done"]
 
 func to_dict() -> Dictionary:
 	var d := {}

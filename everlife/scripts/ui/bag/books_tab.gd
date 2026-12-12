@@ -76,6 +76,14 @@ func _page(row: HBoxContainer) -> VBoxContainer:
 func _read() -> void:
 	var u := BagUI.u(self)
 	var b: Dictionary = ItemData.db()["books"][reading]
+	if b.get("scroll", false):
+		var scroll := ScrollPage.new()
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		add_child(scroll)
+		add_child(BagUI.button(self, "‹ Shelf", 4.0, func() -> void:
+			reading = ""
+			screen.render()))
+		return
 	var n: int = b["pages"].size()
 	var p: Dictionary = b["pages"][page]
 	var cover := PanelContainer.new()

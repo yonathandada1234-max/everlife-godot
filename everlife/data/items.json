@@ -301,6 +301,12 @@
   }
  },
  "books": {
+  "myrel": {
+   "t": "Ancient Scroll",
+   "scroll": true,
+   "col": "#c9b48a",
+   "pages": []
+  },
   "hearth": {
    "t": "Hearthcraft",
    "sub": "A maker’s book of recipes",

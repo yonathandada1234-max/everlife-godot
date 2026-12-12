@@ -16,6 +16,7 @@ var moving_blend := 0.0          # web: P._mv
 var atk := 0.0        # web: P.atk (attack animation time left)
 var acd := 0.0        # web: P.acd (attack cooldown)
 var hit_done := true
+var scripted := false   # a story moment holds the player still
 var chv := 0.0        # web: P.chv, how charged this attack is
 var charge := AttackCharge.new()
 var inv := 0.0        # web: P.inv (invincibility after a hit)
@@ -62,7 +63,7 @@ func request_attack(charged := 0.0, aim := Vector2.ZERO) -> void:
 		facing = aim
 		if absf(aim.x) > 0.2:
 			face_side = 1.0 if aim.x > 0.0 else -1.0
-	if state.hp <= 0 or acd > 0.0 or atk > 0.0 or dash > 0.0:
+	if scripted or state.hp <= 0 or acd > 0.0 or atk > 0.0 or dash > 0.0:
 		return
 	chv = charged
 	atk = ATK_TIME
@@ -94,7 +95,7 @@ func request_interact() -> void:
 		t.interact(self)
 
 func request_dash() -> void:
-	if state.hp <= 0 or dash > 0.0:
+	if scripted or state.hp <= 0 or dash > 0.0:
 		return
 	dash = DASH_TIME
 	Snd.play("dash")
@@ -177,7 +178,7 @@ var river_side := 1.0   # web P.rs: which river bank the player was last on (see
 
 ## Central action: apply a movement request (called by input controllers).
 func request_move(dir: Vector2) -> void:
-	move_intent = dir.limit_length(1.0)
+	move_intent = Vector2.ZERO if scripted else dir.limit_length(1.0)
 
 func _physics_process(dt: float) -> void:
 	inv -= dt

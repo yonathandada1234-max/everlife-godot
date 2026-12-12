@@ -113,6 +113,14 @@ func _ready() -> void:
 	var bambi := Bambi.new()
 	bambi.story = story
 	actors.add_child(bambi)
+	var gate := AncientGate.new()
+	gate.world = self
+	gate.story = story
+	gate.position = Vector2(d["GATE"]["x"], d["GATE"].get("y", WH - 190.0) - 60.0)
+	actors.add_child(gate)
+	var tomb := Tomb.new()
+	tomb.world = self
+	add_child(tomb)
 	var wildlife := Wildlife.new()
 	wildlife.world = self
 	add_child(wildlife)
@@ -279,7 +287,10 @@ func _build_objects() -> void:
 	body.name = "Obstacles"
 	body.collision_layer = 9  # layer 1 (blocks bodies) + layer 4 (value 8: trees, also stops arrows)
 	add_child(body)
+	var gate_at := Vector2(d["GATE"]["x"], d["GATE"].get("y", WH - 190.0))
 	for o in d["objs"]:
+		if AncientGate.clears(Vector2(o["x"], o["y"]), gate_at):
+			continue
 		var f := ForestObject.new()
 		f.kind = o["k"]
 		f.data = o
@@ -318,7 +329,9 @@ func _zoom() -> float:
 func _setup_cameras() -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		if p.has_method("setup_camera"):
-			if House.inside(p.global_position):
+			if Tomb.inside(p.global_position):
+				get_tree().call_group("tombs", "camera", p)
+			elif House.inside(p.global_position):
 				camera_room(p)
 			else:
 				camera_outside(p)

@@ -64,6 +64,8 @@ func _blocked() -> bool:
 			if fire:
 				TreeFire.burn(o, world.story)
 			return true
+	if Tomb.inside(position):
+		return not Tomb.walk(position)
 	if House.inside(position):
 		return not HomeFurnishing._walk(position)
 	for w in get_tree().get_nodes_in_group("wards"):

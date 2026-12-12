@@ -33,7 +33,7 @@ static func _walk(p: Vector2) -> bool:
 
 ## Puts the bed down near the player. Returns false (with a message) if it can't go there.
 func place_bed(p: Node) -> bool:
-	if not House.inside(p.global_position):
+	if not House.inside(p.global_position) or Tomb.inside(p.global_position):
 		ItemActions.toast(p, "This belongs inside a home.")
 		return false
 	if world.story.bed.size() == 2:
