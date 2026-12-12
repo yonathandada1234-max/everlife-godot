@@ -75,7 +75,11 @@ static func eat(p: Node, id: String) -> String:
 	bag.known[id] = true
 	var st: PlayerState = p.state
 	var before := st.hp
-	st.hp = clampf(st.hp + float(f["eff"]), 1.0, st.max_hp)
+	var eff := float(f["eff"])
+	var world := p.get_tree().get_first_node_in_group("worlds")
+	if eff > 0.0 and world and world.story.clock < st.rested_until:
+		eff = roundf(eff * 1.1)
+	st.hp = clampf(st.hp + eff, 1.0, st.max_hp)
 	var got := int(roundf(st.hp - before))
 	var msg: String
 	if f["eff"] > 0:
@@ -110,6 +114,13 @@ static func use_quick(p: Node, i: int) -> void:
 ## Put one of something back on the ground in front of the player. Key items and worn gear stay.
 static func drop(p: Node, id: String) -> bool:
 	var bag: Inventory = p.state.bag
+	if id == "bed":   # furniture is not dropped on the ground: it is set up at home
+		var home := p.get_tree().get_first_node_in_group("furnishing")
+		if bag.count(id) <= 0 or not home.place_bed(p):
+			return false
+		bag.counts[id] = bag.count(id) - 1
+		SaveManager.request(p.get_tree())
+		return true
 	if ItemData.is_gear(id):
 		if id not in bag.own or bag.is_worn(id) or ItemData.gear(id)["slot"] == "key":
 			return false

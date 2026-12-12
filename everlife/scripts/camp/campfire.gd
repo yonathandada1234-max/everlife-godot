@@ -11,7 +11,7 @@ var story: StoryState
 var until := 0.0
 var dur := 300.0
 var prio := 40
-var button_kind := "talk"
+var button_kind := "sleep"
 
 func _ready() -> void:
 	add_to_group("campfires")

@@ -75,6 +75,10 @@ func render() -> void:
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(gap)
+	var world := get_tree().get_first_node_in_group("worlds")
+	if world and world.story.clock < player.state.rested_until:   # web STATS(): the Rested status
+		var left := int(ceilf(player.state.rested_until - world.story.clock))
+		head.add_child(BagUI.label(self, "Rested +10%% · %dm" % left, 3.4, Color("5a6fb0")))
 	var clock := ClockWidget.new()
 	clock.screen = self
 	head.add_child(clock)

@@ -1,0 +1,6 @@
+{
+ "materials": ["branch", "rope", "fur", "coal"],
+ "recipes": [
+  { "out": "bed", "need": { "rope": 1, "fur": 2, "branch": 4 } }
+ ]
+}

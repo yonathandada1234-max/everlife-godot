@@ -44,6 +44,12 @@ func _build_room() -> void:
 		world.actors.add_child(f)
 		if f.kind == "book":
 			_book = f
+	var chest := ChestSpot.new()
+	chest.position = CHEST
+	add_child(chest)
+	var furnishing := HomeFurnishing.new()
+	furnishing.world = world
+	add_child(furnishing)
 	var crystal := CrystalSpot.new()
 	crystal.position = TABLE
 	add_child(crystal)

@@ -11,4 +11,5 @@ extends Resource
 @export var points: int = 0   # web PTS (attribute points)
 @export var classes: ClassState = ClassState.new()
 @export var mana: float = 100.0
+@export var rested_until: float = 0.0   # world clock (web RESTED): food heals 10% more until then
 @export var bag: Inventory = Inventory.new()   # items, equipment, Luz (web OWN, GEAR, CONS ...)

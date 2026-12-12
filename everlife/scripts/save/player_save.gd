@@ -14,7 +14,7 @@ static func write(p: Node) -> Dictionary:
 		"x": at.x, "y": at.y, "hp": s.hp, "die": 0 if s.hp > 0 else 1,
 		"attr": s.attr, "lv": s.level, "xp": s.xp, "pts": s.points,
 		"cls": {"unlocked": c.unlocked, "current": c.current, "data": c.data, "slots": c.slots},
-		"own": b.own, "gear": b.gear, "counts": b.counts, "known": b.known.keys(), "qs": b.quick, "bk": b.books.keys(),
+		"own": b.own, "gear": b.gear, "counts": b.counts, "known": b.known.keys(), "qs": b.quick, "bk": b.books.keys(), "rs": s.rested_until,
 	}
 
 static func apply(d: Dictionary, p: Node) -> void:
@@ -29,6 +29,7 @@ static func apply(d: Dictionary, p: Node) -> void:
 	s.mana = Stats.max_mana(s)
 	_classes(d["cls"], s.classes)
 	_bag(d, s.bag)
+	s.rested_until = float(d.get("rs", 0.0))
 	p.global_position = Vector2(d["x"], d["y"])
 	if int(d["die"]) != 0:   # web: a game saved while dead plays the end of the death again
 		s.hp = 0.0

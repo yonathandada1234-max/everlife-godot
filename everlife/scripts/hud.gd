@@ -55,6 +55,12 @@ func _draw_talk() -> void:
 	if _talk.button_kind == "crystal":   # web drawCrBtn()
 		_draw_crystal(c)
 		return
+	if _talk.button_kind == "chest":
+		_draw_chest(c)
+		return
+	if _talk.button_kind == "sleep":
+		_draw_moon(c)
+		return
 	if _talk.button_kind == "push":
 		ok = _talk.button_ok_for(player)
 		draw_circle(c, 26, Color(0.839, 0.788, 0.659, 0.96) if ok else Color(0.729, 0.698, 0.627, 0.9))
@@ -73,6 +79,27 @@ func _draw_crystal(c: Vector2) -> void:
 	draw_circle(o + Vector2(-1, -4), 6, Color("9cc8f2"))
 	draw_arc(o + Vector2(0, -3), 9, 0, TAU, 20, INK, 2.0)
 	draw_circle(o + Vector2(-3, -6), 2, Color.WHITE)
+
+func _draw_chest(c: Vector2) -> void:
+	draw_circle(c, 26, Color(0.769, 0.714, 0.941, 0.96))
+	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+	var o := c + Vector2(0, 2)
+	for part in [[[-11, 0], [11, 0], [11, -9], [-11, -9], "8f6b45"], [[-12, -9], [12, -9], [10, -15], [-10, -15], "a07a50"]]:
+		var pts := PackedVector2Array()
+		for i in 4:
+			pts.append(o + Vector2(part[i][0], part[i][1]))
+		draw_colored_polygon(pts, Color(part[4]))
+		pts.append(pts[0])
+		draw_polyline(pts, INK, 1.6)
+	draw_rect(Rect2(o.x - 2, o.y - 11, 4, 5), Color("c9a24a"))
+	for s in [Vector2(-12, -20), Vector2(13, -19), Vector2(0, -24)]:
+		draw_colored_polygon(PackedVector2Array([o + s + Vector2(0, -4), o + s + Vector2(1.4, 0), o + s + Vector2(0, 4), o + s + Vector2(-1.4, 0)]), Color("6a4fc0"))
+
+func _draw_moon(c: Vector2) -> void:
+	draw_circle(c, 26, Color("464f82"))
+	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+	draw_circle(c + Vector2(-2, 0), 11, Color("fff1bf"))
+	draw_circle(c + Vector2(4, -4), 9, Color("464f82"))
 
 func _dash_center() -> Vector2:
 	var s := get_viewport_rect().size

@@ -181,6 +181,9 @@ func _build_detail(right: VBoxContainer) -> void:
 	var text := ""
 	var drop := func() -> void:
 		if ItemActions.drop(screen.player, id):
+			if id == "bed":   # web: the bag closes so you see it
+				screen.close()
+				return
 			if not bag.has(id):
 				selected = ""
 			screen.render()
