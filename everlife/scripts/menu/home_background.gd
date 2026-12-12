@@ -24,15 +24,12 @@ func _ready() -> void:
 	ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ph)
 	if ResourceLoader.exists(GameFlow.HOME_VIDEO):
-		video = VideoStreamPlayer.new()
-		video.stream = load(GameFlow.HOME_VIDEO)
-		video.expand = true
+		var fit := VideoFit.new(load(GameFlow.HOME_VIDEO), true)   # web: cover
+		video = fit.player
 		video.loop = true
 		video.volume_db = -80.0           # web: muted
 		video.modulate.a = 0.0
-		video.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		video.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(video)
+		add_child(fit)
 		video.play()
 	var shade := TextureRect.new()
 	var g := Gradient.new()

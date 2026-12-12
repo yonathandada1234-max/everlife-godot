@@ -23,13 +23,10 @@ func _ready() -> void:
 		push_warning("intro.ogv missing - skipping the intro (see CLAUDE.md / README for the conversion)")
 		_end.call_deferred()
 		return
-	_video = VideoStreamPlayer.new()
-	_video.stream = load(GameFlow.INTRO_VIDEO)
-	_video.expand = true
-	_video.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_video.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fit := VideoFit.new(load(GameFlow.INTRO_VIDEO), false)   # web: contain
+	_video = fit.player
 	_video.finished.connect(_end)
-	add_child(_video)
+	add_child(fit)
 	_video.play()
 	_hint = Label.new()
 	_hint.text = "Tap to skip"
