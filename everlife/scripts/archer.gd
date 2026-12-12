@@ -13,6 +13,8 @@ var ARROW_DMG_MULT: float = EnemyData.of("archer")["ARROW_DMG_MULT"]  # web: n =
 var sd := 1.0   # web E._sd (strafe side)
 var ss := 0.0   # web E._ss
 var sk := 0.0   # web E._sk
+var speed := 1.0      # web E.spm
+var fiery := false     # web E.gf: throws fireballs
 
 func _enemy_ready() -> void:
 	max_hp = EnemyData.of("archer")["hp"]
@@ -80,7 +82,7 @@ func _physics_process(dt: float) -> void:
 		if ml > 0.05:
 			var k := minf(1.0, ml) / ml
 			var before := global_position
-			slide(Vector2(mx * k * MOVE_SPEED * dt, my * k * MOVE_SPEED * dt * TILT))
+			slide(Vector2(mx * k * MOVE_SPEED * speed * dt, my * k * MOVE_SPEED * speed * dt * TILT))
 			moved = global_position.distance_to(before) > 0.0
 		walk += dt * (10.0 if moved else 0.0)
 		cd -= dt
@@ -98,6 +100,7 @@ func _physics_process(dt: float) -> void:
 			a.dir = Vector2(ax, ay)
 			a.vel = Vector2(ax, ay * TILT) * ARROW_SPEED * DayNight.speed_mult()
 			a.n = ARROW_DMG_MULT * dmm * DayNight.damage_mult()
+			a.fiery = fiery
 			get_parent().add_child(a)
 			Snd.play("arrow", global_position)
 			st = "idle"

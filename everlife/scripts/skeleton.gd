@@ -111,6 +111,11 @@ func _swing_hit() -> void:
 			hurt_target(q, Vector2(ddx / l, ddy / l), PLAYER_KNOCK, ENEMY_DMG_MULT * dmm * DayNight.damage_mult(), 25.0 * DayNight.damage_mult())
 			if q.is_in_group("players") and q.state.hp < before:
 				Snd.play("hit_sword", q.global_position, false, 1.06)
+				_on_landed(q)
+
+## The blow drew blood (ghosts add their own curse).
+func _on_landed(_q: Node2D) -> void:
+	pass
 
 # ---- Look: port of drawF() ----
 func _draw() -> void:

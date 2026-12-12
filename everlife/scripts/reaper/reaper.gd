@@ -68,6 +68,7 @@ func _ready() -> void:
 	dark.area = self
 	add_child(dark)
 	_walls()
+	_people()
 
 func _prop(kind: String, info: Dictionary, at: Vector2) -> ReaperProp:
 	var p := ReaperProp.new()
@@ -108,6 +109,54 @@ func _walls() -> void:
 		cs.position = q[0]
 		body.add_child(cs)
 
+## The ghosts around the three hamlets and the seven lost souls (web GH, SOULS).
+func _people() -> void:
+	var d := ReaperLayout.data()
+	var i := 0
+	for q in d["ghosts"]:
+		var c: Array = d["clusters"][int(q[0])]
+		var at := Vector2(X0 + c[0] + q[2], c[1] + q[3])
+		for k in 60:
+			if walk(at):
+				break
+			at = Vector2(X0 + c[0] + q[2] + (randf() - 0.5) * 200.0, c[1] + q[3] + (randf() - 0.5) * 140.0)
+		var g: CharacterBody2D = GhostFrost.new() if q[1] == "frost" else (GhostFire.new() if q[1] == "fire" else GhostSupport.new())
+		g.collision_layer = 4
+		g.collision_mask = 1
+		var cs := CollisionShape2D.new()
+		var circle := CircleShape2D.new()
+		circle.radius = 9.0
+		cs.shape = circle
+		g.add_child(cs)
+		g.position = at
+		world.actors.add_child(g)
+	for k in 7:
+		var soul := LostSoul.new()
+		soul.woman = k % 2 == 1
+		world.actors.add_child(soul)
+		soul.reset()
+
+## Web ghReset: every arrival finds the land as it was.
+func reset() -> void:
+	get_tree().call_group("arrows", "queue_free")
+	for g in get_tree().get_nodes_in_group("ghosts"):
+		g.global_position = g.home
+		g.hp = g.max_hp
+		g.dead = 0.0
+		g.st = "idle" if g.kind == "fire" else "chase"
+		g.cd = 1.2
+		g.kx = 0.0
+		g.ky = 0.0
+		g.fl = 0.0
+		g.ag = 0.0
+		g.foe = null
+		g.burst_done = false
+		g.buffed = false
+		g.status.clear()
+		g.mark_rewarded()
+		HitFx.forget(g)
+	get_tree().call_group("souls", "reset")
+
 ## Purple motes rising from the black fires.
 func _process(dt: float) -> void:
 	_motes -= dt
@@ -120,6 +169,7 @@ func _process(dt: float) -> void:
 
 ## Bring a player here (web enterReaper).
 func enter(p: Node, delay := 0.2) -> void:
+	reset()
 	p.global_position = spawn_point()
 	p.facing = Vector2.DOWN
 	p.face_side = 1.0

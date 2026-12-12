@@ -153,6 +153,8 @@ func _melee_hit() -> void:
 				ward.hit(at)
 				break
 	var aim := facing.angle()
+	for soul in get_tree().get_nodes_in_group("souls"):
+		soul.try_hit(self, aim, rg)
 	var struck := false
 	for e in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("animals"):
 		var dx: float = e.global_position.x - global_position.x
@@ -173,6 +175,7 @@ func _melee_hit() -> void:
 
 func _respawn() -> void:
 	get_tree().call_group("bosses", "on_player_respawn")
+	Afflictions.of(self).clear()
 	state.hp = state.max_hp
 	global_position = spawn_pos
 	$Camera2D.position = Vector2.ZERO
@@ -207,7 +210,7 @@ func _physics_process(dt: float) -> void:
 		facing = move_intent / al
 		if absf(move_intent.x) > 0.2:
 			face_side = 1.0 if move_intent.x > 0.0 else -1.0
-	var mv := BASE_SPEED * Stats.move_mult(state)
+	var mv := BASE_SPEED * Stats.move_mult(state) * Afflictions.speed_mult(self)
 	velocity = Vector2(move_intent.x * mv, move_intent.y * mv * TILT)
 	if atk > 0.0:
 		atk -= dt

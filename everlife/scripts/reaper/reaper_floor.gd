@@ -11,32 +11,70 @@ const DARK := Color("17121a")
 
 var _s := 909
 var _cells := [{}, {}]     # layer -> cell -> ops
-var _blob := GradientTexture2D.new()
 
+## One 512px piece: all its shapes baked into a single mesh, so it costs one draw call.
 class Piece extends Node2D:
 	var ops: Array = []
-	var tex: Texture2D
+	var _mesh := ArrayMesh.new()
+	var _v := PackedVector2Array()
+	var _c := PackedColorArray()
 
-	func _draw() -> void:
-		var segs := {}    # [color, width] -> points, drawn together
+	func _tri(a: Vector2, b: Vector2, c: Vector2, ca: Color, cb: Color, cc: Color) -> void:
+		_v.append(a)
+		_v.append(b)
+		_v.append(c)
+		_c.append(ca)
+		_c.append(cb)
+		_c.append(cc)
+
+	## A shape that can be seen whole from its middle: a fan of triangles.
+	func _fan(pts: PackedVector2Array, mid: Color, rim: Color) -> void:
+		var o := Vector2.ZERO
+		for p in pts:
+			o += p
+		o /= pts.size()
+		for k in pts.size():
+			_tri(o, pts[k], pts[(k + 1) % pts.size()], mid, rim, rim)
+
+	func _seg(a: Vector2, b: Vector2, col: Color, w: float) -> void:
+		var d := (b - a).normalized()
+		var n := Vector2(-d.y, d.x) * w / 2.0
+		_tri(a + n, b + n, b - n, col, col, col)
+		_tri(a + n, b - n, a - n, col, col, col)
+
+	func _line(pts: PackedVector2Array, col: Color, w: float) -> void:
+		for k in pts.size() - 1:
+			_seg(pts[k], pts[k + 1], col, w)
+
+	func _ready() -> void:
 		for op in ops:
 			match op[0]:
-				"g": draw_texture_rect(tex, op[1], false, op[2])
+				"g":   # a soft blob: solid in the middle, clear at the edge
+					var r: Rect2 = op[1]
+					var col: Color = op[2]
+					_fan(SkelArt.ell_pts(r.get_center().x, r.get_center().y, r.size.x / 2.0, r.size.y / 2.0, 14), col, Color(col, 0.0))
 				"p":
-					draw_colored_polygon(op[1], op[2])
+					_fan(op[1], op[2], op[2])
 					if op[4] > 0.0:
 						var l: PackedVector2Array = op[1].duplicate()
 						l.append(l[0])
-						draw_polyline(l, op[3], op[4])
-				"l": draw_polyline(op[1], op[2], op[3])
-				"c": draw_circle(op[1], op[2], op[3])
+						_line(l, op[3], op[4])
+				"l": _line(op[1], op[2], op[3])
+				"c": _fan(SkelArt.ell_pts(op[1].x, op[1].y, op[2], op[2], 8), op[3], op[3])
 				"m":
-					var key := [op[2], op[3]]
-					if not segs.has(key):
-						segs[key] = PackedVector2Array()
-					segs[key].append_array(op[1])
-		for key in segs:
-			draw_multiline(segs[key], key[0], key[1])
+					for k in range(0, op[1].size(), 2):
+						_seg(op[1][k], op[1][k + 1], op[2], op[3])
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = _v
+		arrays[Mesh.ARRAY_COLOR] = _c
+		_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		ops = []
+		_v = PackedVector2Array()
+		_c = PackedColorArray()
+
+	func _draw() -> void:
+		draw_mesh(_mesh, null)
 
 func _q() -> float:
 	_s = (_s * 16807) % 2147483647
@@ -50,15 +88,6 @@ func _add(layer: int, at: Vector2, op: Array) -> void:
 
 func _ready() -> void:
 	z_index = -8
-	var g := Gradient.new()
-	g.set_color(0, Color.WHITE)
-	g.set_color(1, Color(1, 1, 1, 0))
-	_blob.gradient = g
-	_blob.fill = GradientTexture2D.FILL_RADIAL
-	_blob.fill_from = Vector2(0.5, 0.5)
-	_blob.fill_to = Vector2(1.0, 0.5)
-	_blob.width = 64
-	_blob.height = 64
 	_build()
 	var base := Polygon2D.new()
 	var W := float(ReaperLayout.data()["w"])
@@ -70,7 +99,6 @@ func _ready() -> void:
 		for c in _cells[layer]:
 			var p := Piece.new()
 			p.ops = _cells[layer][c]
-			p.tex = _blob
 			add_child(p)
 	_cells = [{}, {}]
 

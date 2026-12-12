@@ -181,15 +181,18 @@ func _process(dt: float) -> void:
 		_ground.queue_redraw()
 	_air.queue_redraw()
 
+## Circles squashed by a transform: tiny ellipses far from the origin cannot be triangulated.
 func _draw_ground() -> void:
 	for q in _splats:
 		var col: Color = q["col"]
 		col.a *= minf(1.0, q["life"] / 6.0) * 0.85
 		var at: Vector2 = q["at"]
-		_ground.draw_colored_polygon(SkelArt.ell_pts(at.x, at.y, q["r"], q["r"] * TILT * 0.75), col)
+		var squash := Vector2(1, TILT * 0.75)
+		_ground.draw_set_transform(at, 0, squash)
+		_ground.draw_circle(Vector2.ZERO, q["r"], col)
 		for b in q["blobs"]:
-			var c: Vector2 = at + b[0]
-			_ground.draw_colored_polygon(SkelArt.ell_pts(c.x, c.y, b[1], b[1] * TILT * 0.75), col)
+			_ground.draw_set_transform(at + b[0], 0, squash)
+			_ground.draw_circle(Vector2.ZERO, b[1], col)
 
 func _draw_air() -> void:
 	for q in _parts:

@@ -9,9 +9,15 @@ var vel := Vector2.ZERO
 var dir := Vector2.RIGHT
 var life := 1.0
 var n := 1.25   # damage multiplier: damage = n * 20
+var fiery := false   # a ghost's fireball: sets you burning
 
 func _ready() -> void:
 	add_to_group("arrows")
+	if fiery:
+		add_to_group("reaper_lights")
+
+func reaper_lights(add: Callable) -> void:
+	add.call(global_position, 110.0, 0.8)
 
 func _physics_process(dt: float) -> void:
 	if DialogBox.is_open:
@@ -19,6 +25,8 @@ func _physics_process(dt: float) -> void:
 	position += vel * dt
 	life -= dt
 	var dead := life <= 0.0
+	if not dead and Reaper.inside(position):
+		dead = not Reaper.walk(position + Vector2(0, 20), true)
 	if not dead:
 		var q := PhysicsPointQueryParameters2D.new()
 		q.position = Vector2(position.x, position.y + 20.0)
@@ -33,6 +41,8 @@ func _physics_process(dt: float) -> void:
 				if p.inv <= 0.0 and p.state.hp > 0:
 					Snd.play("hit_arrow", p.global_position)
 					p.take_damage(dir, 14.0, n)
+					if fiery:
+						Afflictions.of(p).ignite(3.0)
 				dead = true
 				break
 	if not dead:
@@ -46,9 +56,23 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if fiery:
+		_draw_fireball()
+		return
 	draw_set_transform(Vector2(0, 20), 0, Vector2(1, 3.0 / 8.0))
 	draw_circle(Vector2.ZERO, 8.0, Color(INK, 0.2))
 	draw_set_transform(Vector2.ZERO, atan2(dir.y * TILT, dir.x), Vector2.ONE)
 	draw_line(Vector2(-14, 0), Vector2(10, 0), INK, 4.0)
 	draw_line(Vector2(-14, 0), Vector2(10, 0), Color("e8e0c8"), 2.0)
 	SkelArt.poly(self, [[10, -4], [17, 0], [10, 4]], INK)
+
+## Web drawFireball.
+func _draw_fireball() -> void:
+	draw_colored_polygon(SkelArt.ell_pts(0, 20, 7, 2.6), Color(0, 0, 0, 0.25))
+	var back := Vector2.from_angle(atan2(dir.y * TILT, dir.x))
+	for i in [3, 2, 1]:
+		draw_circle(-back * i * 7.0, 7.0 - i, Color(224 / 255.0, 96 / 255.0, 46 / 255.0, [0.0, 0.5, 0.32, 0.18][i]))
+	var r := 7.5 + sin(Time.get_ticks_msec() / 1000.0 * 20.0) * 0.8
+	draw_circle(Vector2.ZERO, r + 1.0, INK)
+	draw_circle(Vector2.ZERO, r - 1.0, Color("e0602e"))
+	draw_circle(back * 1.5, 3.4, Color("ffd27a"))
