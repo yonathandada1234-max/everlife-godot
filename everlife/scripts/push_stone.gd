@@ -192,3 +192,7 @@ func _draw() -> void:
 			var a := TAU * i / 16.0
 			moss.append(Vector2(8 + cos(a) * 12.0, -32 + sin(a) * 5.0))
 		draw_colored_polygon(moss, Color("6f8c45"))
+	if Frostmore.inside(global_position):   # web rnSnow: a cap of snow that stays on top while it rolls
+		draw_set_transform(off + Vector2(0, -34.0 * sc), 0.0, Vector2(sc, sc))
+		draw_colored_polygon(Transform2D(-0.15, Vector2(-6, -24)) * SkelArt.ell_pts(0, 0, 27, 12, 16), Color("f3f7fb"))
+		draw_colored_polygon(Transform2D(-0.1, Vector2(4, -20)) * SkelArt.ell_pts(0, 0, 16, 6, 14), Color("dfe8f1"))

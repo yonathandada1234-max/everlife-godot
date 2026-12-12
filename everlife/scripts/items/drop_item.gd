@@ -8,6 +8,8 @@ const INK := Color("2e2418")
 var id := ""
 var by: Node = null    # who just dropped it: they must step away before picking it up again
 var natural := false   # a branch that grew by itself (counted by ForestLife)
+var fall_h := 0.0      # fruit shaken from a tree: the height it still falls from (web q.fh)
+var fall_t := 0.0
 var _t := 0.0
 var _rot := (randf() - 0.5) * 1.4
 
@@ -24,6 +26,11 @@ func _ready() -> void:
 
 func _physics_process(dt: float) -> void:
 	_t += dt
+	if fall_h > 0.0:   # not to be picked up in mid air
+		fall_t += dt
+		if fall_t >= 0.42:
+			fall_h = 0.0
+		return
 	var luz := id == "luz"
 	for p in get_tree().get_nodes_in_group("players"):
 		var pd := Vector2(p.global_position.x - position.x, (p.global_position.y - position.y) / TILT).length()
@@ -56,7 +63,11 @@ func _draw() -> void:
 	var now := Time.get_ticks_msec()
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
 	draw_circle(Vector2.ZERO, 7.0 if luz else 9.0, Color(INK, 0.22))
-	draw_set_transform(Vector2.ZERO)
+	var fall := 0.0
+	if fall_h > 0.0:
+		var k := minf(1.0, fall_t / 0.42)
+		fall = (1.0 - k * k) * fall_h
+	draw_set_transform(Vector2(0, -fall))
 	if luz:
 		var t := fmod(now / 1000.0 + position.x * 0.017, 2.6)
 		if t < 0.3:

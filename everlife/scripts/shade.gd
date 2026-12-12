@@ -93,7 +93,7 @@ func _wait_for_night(dt: float) -> void:
 	if spawn_t > 0.0:
 		return
 	var p := nearest_player()
-	if p == null or House.inside(p.global_position):
+	if p == null or House.inside(p.global_position) or Frostmore.inside(p.global_position):
 		return
 	var world: ForestWorld = get_tree().get_first_node_in_group("worlds")
 	for k in 25:

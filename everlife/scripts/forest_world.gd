@@ -36,12 +36,16 @@ var stones: Array = []
 func music_track(p: Node2D) -> String:
 	if Reaper.inside(p.global_position):
 		return "reaper"
+	if Frostmore.inside(p.global_position):
+		return "frost"
 	return "" if House.inside(p.global_position) else "forest"
 
 ## What the ground sounds like under a step (web SND.update).
 func step_surface(at: Vector2) -> String:
 	if Reaper.inside(at):
 		return "grass"
+	if Frostmore.inside(at):
+		return "snow"
 	if Cave.inside(at) or Tomb.inside(at):
 		return "path"
 	if House.inside(at) or (absf(at.y - BY) < WaterRules.BW and absf(at.x - river_x(BY)) < WaterRules.RHW + 34.0):
@@ -73,7 +77,7 @@ var water: WaterRules
 
 ## Called by every player after it moves: map rules that correct its position (co-op: any number of players).
 func constrain_player(p: Node2D) -> void:
-	if not House.inside(p.global_position):
+	if not House.inside(p.global_position) and not Frostmore.inside(p.global_position):
 		water.apply(p)
 
 func _ready() -> void:
@@ -135,6 +139,9 @@ func _ready() -> void:
 	var tomb := Tomb.new()
 	tomb.world = self
 	add_child(tomb)
+	var frost := Frostmore.new()
+	frost.world = self
+	add_child(frost)
 	var cave := Cave.new()
 	cave.world = self
 	add_child(cave)
@@ -284,6 +291,14 @@ func stone_spot_bad(cx: float, cy: float, q: Node) -> bool:
 
 var _trees: Array = []
 
+## A tree of another region that should sway like the rest.
+func add_tree(t: ForestObject) -> void:
+	_trees.append(t)
+
+## The world map's "Travel" button (web travel()).
+func travel(p: Node, to: String) -> void:
+	get_tree().call_group("frostmores", "travel", p, to)
+
 func _process(dt: float) -> void:
 	# tree sway: only trees near the screen (the rest are not visible anyway)
 	var vr := ViewUtil.visible_rect(self).grow(120.0)
@@ -356,6 +371,8 @@ func camera_for(p: Node) -> void:
 		get_tree().call_group("tombs", "camera", p)
 	elif House.inside(p.global_position):
 		camera_room(p)
+	elif Frostmore.inside(p.global_position):
+		get_tree().call_group("frostmores", "camera", p)
 	else:
 		camera_outside(p)
 

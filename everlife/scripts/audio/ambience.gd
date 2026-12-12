@@ -45,6 +45,8 @@ func _process(dt: float) -> void:
 					Snd.ambient("drip", 1.0, randf_range(-0.7, 0.7))
 		elif House.inside(at):
 			fire = maxf(0.0, 1.0 - _far(at, House.HEARTH) / 560.0) * 0.75
+		elif Frostmore.inside(at):   # web: a harder wind, and no birds or crickets
+			wind = 0.09 + _wind_strength(world) * 0.17
 		else:
 			outside = true
 			wind = 0.035 + _wind_strength(world) * 0.13

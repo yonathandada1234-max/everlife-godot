@@ -74,7 +74,7 @@ func bar_on() -> bool:
 	return on and hp > 0
 
 func music_track(p: Node2D) -> String:
-	return "bone" if bar_on() and not House.inside(p.global_position) else ""
+	return "bone" if bar_on() and not House.inside(p.global_position) and not Frostmore.inside(p.global_position) else ""
 
 # ---- being hit: no knockback, and it wakes him ----
 func take_hit(dmg: int, _dir: Vector2) -> void:

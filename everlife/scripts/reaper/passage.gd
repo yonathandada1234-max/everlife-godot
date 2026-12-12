@@ -41,6 +41,10 @@ func die(p: Node) -> void:
 	_arrive[p] = 1.8
 	SaveManager.request(get_tree())
 
+## A short fade from black, for arriving somewhere.
+func fade_in(p: Node, seconds: float) -> void:
+	_black[p] = seconds
+
 func boss_down() -> void:
 	_pending = 1.4
 
@@ -62,7 +66,7 @@ func _revive(p: Node) -> void:
 	p.state.death_at = []
 	world.camera_for(p)
 	if not House.inside(to):
-		get_tree().call_group("area_titles", "show_title", "forest", 0.0)
+		get_tree().call_group("area_titles", "show_title", "frost" if Frostmore.inside(to) else "forest", 0.0)
 	_gold[p] = 1.3
 	SpellFx.burst(world.actors, to, [Color("ffe27a"), Color("fff3c4"), Color("f2c94c")], 30, 120.0, 20.0)
 	SaveManager.request(get_tree())

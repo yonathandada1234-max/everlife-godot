@@ -26,13 +26,17 @@ func _ready() -> void:
 	shade.color = Color(0.18, 0.14, 0.09, 0.55)
 	_screen.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_sheet.draw.connect(func(): MapArt.draw(_sheet, "forest", _open_regions(), _picked))
+	_sheet.draw.connect(func(): MapArt.draw(_sheet, _here(), _open_regions(), _picked))
 	_sheet.gui_input.connect(_on_sheet_input)
 	_screen.add_child(_sheet)
 
 func _story() -> StoryState:
 	var w := get_tree().get_first_node_in_group("worlds")
 	return w.story if w else null
+
+## Web wmHere().
+func _here() -> String:
+	return "frost" if player and Frostmore.inside(player.global_position) else "forest"
 
 func _center() -> Vector2:
 	return Vector2(get_viewport_rect().size.x - 140.0, 34.0)
@@ -94,14 +98,20 @@ func _show_info(k: String) -> void:
 	var v := VBoxContainer.new()
 	card.add_child(v)
 	v.add_child(BagUI.label(self, r["n"] if known else "Unexplored", 4.4))
-	v.add_child(BagUI.label(self, ("You are here" if k == "forest" else "Discovered") if known else "Locked", 2.8, Color(MenuStyle.INK, 0.7)))
+	v.add_child(BagUI.label(self, ("You are here" if k == _here() else "Discovered") if known else "Locked", 2.8, Color(MenuStyle.INK, 0.7)))
 	var text := BagUI.label(self, r["d"] if known else "Blank on the old map. Whoever went that way never came back to fill it in.", 3.1)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = width * 0.31
 	v.add_child(text)
+	if known and k != _here() and not Cave.inside(player.global_position):
+		v.add_child(BagUI.button(self, "Travel", 3.4, _travel.bind(k)))
 	_screen.add_child(card)
 	_info = card
 	card.position = _sheet.position + Vector2(width * (0.63 if r["cx"] < 520 else 0.04), _sheet.size.y * _sheet.scale.y * 0.62)
+
+func _travel(to: String) -> void:
+	close()
+	get_tree().call_group("worlds", "travel", player, to)
 
 func _can_open() -> bool:
 	return _has_button() and not get_tree().paused and not DialogBox.is_open and player.is_alive()
