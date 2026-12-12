@@ -37,3 +37,9 @@ Build for it from the first line, even though only one player exists at first:
 
 ## Mobile and performance
 - Touch controls from the start. Keep textures small (the web version once froze in the Frostmore snow world because of a huge background canvas). Test the performance of heavy scenes.
+
+## Modular code rules (permanent)
+- Never put the game in one giant script. Keep it modular: separate scenes and scripts for player, enemies, weapons, classes, abilities, maps/worlds and quests. Build only the systems that exist in the original game.
+- Shared numbers and definitions (enemy stats, class stats, ability data, quests) go in data files/resources (JSON or `.tres`), not hardcoded in logic.
+- One responsibility per script. Keep scripts short and readable.
+- If an existing script has grown too big or mixes several jobs, tell the user and propose a split. Do not rewrite working parts without asking.
