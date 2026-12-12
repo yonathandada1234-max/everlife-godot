@@ -82,6 +82,7 @@ func _ready() -> void:
 	WH = d["WH"]
 	gate_x = d["GATE"]["x"]
 	add_child(wind)
+	add_child(HitFx.new())
 	var leaves := Leaves.new()
 	leaves.wind = wind
 	add_child(leaves)

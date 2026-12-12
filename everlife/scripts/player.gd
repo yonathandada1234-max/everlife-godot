@@ -10,6 +10,7 @@ const TILT := 0.78         # web: vertical speed is multiplied by TILT (top-down
 
 var move_intent := Vector2.ZERO  # length 0..1
 var facing := Vector2.RIGHT
+var hurt_dir := Vector2.ZERO   # web P.hdx/hdy: which way the last blow pushed (see HitFx)
 var face_side := 1.0             # web: P.fs (+1 right / -1 left)
 var walk := 0.0                  # web: P.walk phase
 var moving_blend := 0.0          # web: P._mv
@@ -119,8 +120,8 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 		return
 	n *= float(share)
 	var dmg := maxf(1.0, n * 20.0 - state.bag.armor())  # web: damage minus worn armor (not rounded)
+	hurt_dir = dir
 	state.hp = maxf(0.0, state.hp - dmg)
-	ScreenFx.player_hit()
 	Snd.play("hurt")
 	flash = 0.5
 	inv = 1.0

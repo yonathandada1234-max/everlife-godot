@@ -61,6 +61,9 @@ func shot_lift() -> float:
 func is_minion() -> bool:
 	return false
 
+func hit_scale() -> float:
+	return 2.2
+
 func is_big() -> bool:
 	return true
 

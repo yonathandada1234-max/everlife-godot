@@ -58,12 +58,11 @@ func hurt(dmg: int, dir: Vector2, who: Node, fire := false) -> void:
 	t = 2.5
 	sleep = false
 	burnt = fire
-	ScreenFx.impact(hp <= 0, false)
+	HitFx.hit_animal(self, dmg, dir.normalized(), deer, fire and dir == Vector2.ZERO)
 	if quiet_hit:
 		quiet_hit = false
 	else:
 		Snd.play("flesh", global_position)
-	SpellFx.burst(get_parent(), global_position, [Color("b8332c"), Color("8a2420")], 8, 110.0, 18.0 if deer else 8.0)
 	if hp <= 0:
 		_die(who)
 

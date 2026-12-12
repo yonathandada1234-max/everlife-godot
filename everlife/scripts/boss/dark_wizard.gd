@@ -64,6 +64,12 @@ func bar_colors() -> Array:
 func music_track(p: Node2D) -> String:
 	return "wiz" if bar_on() and Cave.inside(p.global_position) else ""
 
+func hit_kind() -> String:
+	return "blood"
+
+func hit_scale() -> float:
+	return 1.25
+
 func hit_sound() -> String:
 	return "flesh"
 

@@ -14,7 +14,7 @@ static func spawn(parent: Node, pos: Vector2, z: float, s: String, col: Color, t
 	f.height = z
 	f.life = t
 	f.position = pos
-	f.z_index = 50
+	f.z_index = 2200   # over the dark of the cave
 	parent.add_child(f)
 
 func _process(dt: float) -> void:
@@ -25,8 +25,10 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
-	var at := Vector2(-60, -height)
-	var a := clampf(life * 2.0, 0.0, 1.0)
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, 4, Color(0.18, 0.14, 0.09, a))
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color(color, a))
+	var font: Font = MenuStyle.FONT_TEXT   # web: 21px Patrick Hand, popping in
+	var grow := 1.0 + maxf(0.0, life - 0.65) * 2.2
+	var a := clampf(life * 2.5, 0.0, 1.0)
+	draw_set_transform(Vector2(0, -height), 0, Vector2(grow, grow))
+	var at := Vector2(-80, (font.get_ascent(21) - font.get_descent(21)) / 2.0)
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 21, 4, Color(0.18, 0.14, 0.09, a))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 21, Color(color, a))

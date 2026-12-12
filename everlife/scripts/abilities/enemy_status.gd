@@ -53,6 +53,7 @@ func _poison(e: EnemyBase, dt: float) -> void:
 		var n := maxi(1, int(roundf(pdps + e.max_hp * prt)))
 		FloatText.spawn(e.get_parent(), e.global_position, 60.0, "-%d" % n, Color("a6e36a"), 0.7)
 		e.magic_hit(n, Vector2.ZERO, 0.0, psn_by, true)
+		e.soft_hit = 2
 	if psn <= 0.0:
 		psn = 0.0
 		sb = 0.0

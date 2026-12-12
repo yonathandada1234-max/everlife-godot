@@ -28,6 +28,7 @@ var mvb := 0.0    # smoothed "is moving" (web aMv)
 var home := Vector2.ZERO
 var target: Node2D
 var foe: Node2D          # web o.foe: the bandit, if the bandit hit this enemy
+var soft_hit := 0        # web o._soft / o._pz: 1 = burning, 2 = poison (see HitFx)
 var quiet_hit := false    # the weapon sample already covered this blow
 var hit_reach := 80.0    # player melee reach before the fists factor
 var _aph := 0.0
@@ -64,13 +65,19 @@ func _check_kill() -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		p.abilities.on_kill(self, by_player)
 
+## What flies off this body (web TR: k and s).
+func hit_kind() -> String:
+	return "bone"
+
+func hit_scale() -> float:
+	return 1.0
+
 ## What a blow on this body sounds like (web impact()).
 func hit_sound() -> String:
 	return "bone"
 
 func _impact(soft := false) -> void:
-	if not soft:
-		ScreenFx.impact(hp <= 0, is_big())
+	soft_hit = 1 if soft else 0
 	if quiet_hit:
 		quiet_hit = false
 		return

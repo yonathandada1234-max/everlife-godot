@@ -16,6 +16,7 @@ static func gain_xp(player: Node, amount: float) -> void:
 		up = true
 	if up:
 		Snd.play("lvl")
+		HitFx.level_up(player)
 		_toast(player, "Feid Level up! Feid Level %d" % s.level)
 
 ## The "+" button on the attribute screen. Returns true if a point was spent.

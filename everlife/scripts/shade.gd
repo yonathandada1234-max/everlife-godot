@@ -30,6 +30,12 @@ func xp_value() -> float:
 func _drop_loot() -> void:
 	pass   # nothing is left of a shade
 
+func hit_kind() -> String:
+	return "shade"
+
+func hit_scale() -> float:
+	return 1.15
+
 func hit_sound() -> String:
 	return "flesh"
 
@@ -49,6 +55,7 @@ func _physics_process(dt: float) -> void:
 		if DayNight.night < 0.3:   # dawn
 			mark_rewarded()
 			hp = 0
+			HitFx.forget(self)   # it melts away, nobody struck it
 			dying = 0.0
 			_smoke(14)
 			return

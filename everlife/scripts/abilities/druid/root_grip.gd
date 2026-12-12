@@ -80,6 +80,7 @@ func _under(dt: float) -> void:
 
 func _hurt(n: int) -> void:
 	foe.magic_hit(n, Vector2.ZERO, 0.0, powers.player, true)
+	foe.soft_hit = 2
 
 func _curl(base: Vector2, h: float, ang: float, p: float, w: float) -> void:
 	if p <= 0.0:

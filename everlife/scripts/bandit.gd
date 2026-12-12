@@ -31,6 +31,9 @@ func _on_hit() -> void:
 func take_hit(dmg: int, dir: Vector2) -> void:
 	bandit_damage(dir.angle(), 260.0, float(dmg), false)
 
+func hit_kind() -> String:
+	return "blood"
+
 func hit_sound() -> String:
 	return "flesh"
 
