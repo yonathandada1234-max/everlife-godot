@@ -117,7 +117,7 @@ func _slot(kind: String, id: String, title: String, sub: String, icon_u: float, 
 		t.custom_minimum_size = Vector2(u * icon_u, u * icon_u)
 		parts.append(t)
 		if FeidStones.in_weapon(screen.player.state, id) != "":
-			_stone_mark(t)
+			_stone_mark(t, FeidStones.in_weapon(screen.player.state, id))
 	parts.append(BagUI.label(self, title, 3.6))
 	parts.append(BagUI.label(self, sub, 3.0, Color(MenuStyle.INK, 0.8)))
 	for p in parts:
@@ -156,7 +156,7 @@ func _build_grid(right: VBoxContainer, px: float) -> void:
 		var icon_id: String = "fs_%s%d" % [id.substr(3), stones[id.substr(3)]["r"]] if id.begins_with("fs:") else id
 		var b := BagUI.tile(px, icon_id, selected == id, tap.bind(id))
 		if FeidStones.in_weapon(screen.player.state, id) != "":
-			_stone_mark(b)
+			_stone_mark(b, FeidStones.in_weapon(screen.player.state, id))
 		if bag.count(id) > 0:
 			BagUI.badge(self, b, str(bag.count(id)), Vector2(px * 0.55, px * 0.55))
 		if id in bag.quick:
@@ -168,9 +168,9 @@ func _build_grid(right: VBoxContainer, px: float) -> void:
 		grid.add_child(BagUI.tile(px, "", false, Callable(), true))
 
 ## A small mark on a weapon that holds a stone (web fsMark).
-func _stone_mark(on: Control) -> void:
+func _stone_mark(on: Control, stone: String) -> void:
 	var t := TextureRect.new()
-	t.texture = CrystalUI.icon("fs_mark")
+	t.texture = CrystalUI.icon("fs_mark" if stone == "mewen" else "fs_mark_" + stone)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

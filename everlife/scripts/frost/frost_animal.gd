@@ -19,6 +19,7 @@ func _enemy_ready() -> void:
 	circle.radius = 9.0
 	cs.shape = circle
 	add_child(cs)
+	add_to_group("frost_reset")
 	max_hp = int(info()["hp"])
 	hp = max_hp
 	speed = info()["spm"]
@@ -41,6 +42,21 @@ func _on_respawn() -> void:
 	super()
 	burnt = false
 	_roam.clear()
+
+## The player died or came back (web faReset).
+func reset() -> void:
+	global_position = home
+	hp = max_hp
+	st = "chase"
+	cd = 1.0
+	kx = 0.0
+	ky = 0.0
+	ag = 0.0
+	dead = 0.0
+	foe = null
+	status.clear()
+	mark_rewarded()
+	_on_respawn()
 
 func _drop_loot() -> void:
 	var fire: bool = burnt or get_children().any(func(c): return c is Burning)

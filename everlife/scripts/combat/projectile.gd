@@ -98,6 +98,7 @@ func _strike(o: Node) -> void:
 	var dmg: int = p.attack_damage(charge_mult)
 	var dir := Vector2(cos(angle), sin(angle))
 	o.last_hit_by = p
+	var before := FeidStones.snapshot(p)
 	if not fire:
 		Snd.play("hit_arrow", o.global_position)
 		o.quiet_hit = true
@@ -107,6 +108,7 @@ func _strike(o: Node) -> void:
 		if o is FrostAnimal:
 			o.burnt = fire
 		o.take_hit(dmg, dir)
+	FeidStones.steal(p, before)
 	if fire:
 		Burning.ignite(o, p)
 

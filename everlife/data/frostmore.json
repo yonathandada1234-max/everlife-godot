@@ -201,5 +201,22 @@
    2950,
    1200
   ]
- ]
+ ],
+ "granny_tree": {
+  "at": [
+   14,
+   -30
+  ],
+  "cr": 26,
+  "sz": 2.1,
+  "ph": 1,
+  "seed": 909
+ },
+ "granny_talk": {
+  "ask": "Oh! A human? My old eyes must be playing tricks... Dear, have you seen my cat? Big, fat, terribly grumpy. Mitzi. He wandered off toward the mountains in the south and hasn’t come back.",
+  "waiting": "Any sign of Mitzi? He likes the foot of the mountains, down south. Don’t ask me why.",
+  "thanks": "Mitzi’s home, sleeping like nothing happened, the old fool. Thank you for... not. Well. Thank you.",
+  "stop": "Mitzi, stop! Come, let’s go.",
+  "shock": "...Mitzi?"
+ }
 }

@@ -156,6 +156,7 @@ func _melee_hit() -> void:
 	var aim := facing.angle()
 	for soul in get_tree().get_nodes_in_group("souls") + get_tree().get_nodes_in_group("strikables"):
 		soul.try_hit(self, aim, rg)
+	var before := FeidStones.snapshot(self)
 	var struck := false
 	for e in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("animals"):
 		var dx: float = e.global_position.x - global_position.x
@@ -173,6 +174,7 @@ func _melee_hit() -> void:
 					Snd.play("hit_punch" if w in ["", "fists"] else ("hit_lsword" if w == "lsword" else ("hit_hammer" if w == "yhammer" else "hit_sword")), e.global_position)
 				e.quiet_hit = true
 				e.take_hit(dmg, Vector2(dx / l, dy / l))
+	FeidStones.steal(self, before)
 
 func _respawn() -> void:
 	get_tree().call_group("bosses", "on_player_respawn")

@@ -28,12 +28,14 @@ extends Resource
 @export var stranger_met := false  # web ST.met: the hooded stranger of Frostmore
 @export var giant_gone := false    # web GI.gone
 @export var yeti_boss_dead := false  # web YB.dead
+@export var granny_st := 0      # web GR.st: 0 not asked, 1 looking, 2 Mitzi home, 3 gone
+@export var life_found := false # web FS.life
 @export var reaper_dead := false   # web RKDEAD
 @export var reaper_twice := false  # web RK2: beaten once, and the player died again
 
 const KEYS := ["quest", "tom_met", "tom_stone", "bone_done", "crown_taken",
 	"clock", "deer_state", "deer_seen", "deer_sit", "deer_sorry", "deer_asked_again", "deer_compass",
-	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen", "mermaid_done", "bed", "gate_fire", "gate_open", "tomb_done", "wizard_done", "reaper_dead", "reaper_twice", "stranger_met", "giant_gone", "yeti_boss_dead"]
+	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen", "mermaid_done", "bed", "gate_fire", "gate_open", "tomb_done", "wizard_done", "reaper_dead", "reaper_twice", "stranger_met", "giant_gone", "yeti_boss_dead", "granny_st", "life_found"]
 
 func to_dict() -> Dictionary:
 	var d := {}

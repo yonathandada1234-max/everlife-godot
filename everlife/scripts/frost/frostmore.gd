@@ -33,7 +33,7 @@ static func walk(p: Vector2, fly := false) -> bool:
 		return false
 	if x > FrostLayout.mountain_x(p.y) + (30.0 if fly else -10.0):
 		return false
-	for o in FrostLayout.get_layout()["pines"]:
+	for o in FrostLayout.get_layout()["pines"] + [FrostLayout.granny_tree()]:
 		if absf(o["x"] - x) < 34.0 and Vector2(x - o["x"], (p.y - o["y"]) / TILT).length() < o["cr"] + (2.0 if fly else 6.0):
 			return false
 	return true
@@ -75,6 +75,12 @@ func _people() -> void:
 		var y := Yeti.new()
 		y.position = at
 		world.actors.add_child(y)
+	var granny := Granny.new()
+	granny.world = world
+	world.actors.add_child(granny)
+	var stone := LifeStone.new()
+	stone.world = world
+	world.actors.add_child(stone)
 	var tribe := HornedTribe.new()
 	tribe.world = world
 	add_child(tribe)
@@ -94,7 +100,7 @@ func _pines() -> void:
 	var body := StaticBody2D.new()
 	body.collision_layer = 9   # like the forest: blocks bodies and arrows
 	add_child(body)
-	for o in FrostLayout.get_layout()["pines"]:
+	for o in FrostLayout.get_layout()["pines"] + [FrostLayout.granny_tree()]:
 		var f := FrostPine.new()
 		f.kind = "pine"
 		f.data = o

@@ -111,6 +111,11 @@ static func _radius(o: Node) -> float:
 	return o.shot_radius() if o.has_method("shot_lift") and o.shot_lift() > 0.0 else 24.0
 
 static func _hit(o: Node, n: int, u: Vector2, p: Node) -> void:
+	var before := FeidStones.snapshot(p)
+	_blow(o, n, u, p)
+	FeidStones.steal(p, before)
+
+static func _blow(o: Node, n: int, u: Vector2, p: Node) -> void:
 	o.last_hit_by = p
 	if o is Animal:
 		o.hurt(n, u, p, true)

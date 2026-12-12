@@ -26,7 +26,8 @@ static func value(id: String, rank: int) -> float:
 	return float(def(id)["val"][clampi(rank, 1, max_rank()) - 1])
 
 static func effect_text(id: String, rank: int) -> String:
-	return "+%d%% Strength" % int(roundf(value(id, rank) * 100.0))
+	var v := int(roundf(value(id, rank) * 100.0))
+	return "+%d%% Strength" % v if def(id)["eff"] == "str" else "%d%% Lifesteal" % v
 
 ## The stone set in this weapon, or "".
 static func in_weapon(s: PlayerState, w: String) -> String:
@@ -41,6 +42,50 @@ static func str_mult(s: PlayerState) -> float:
 	if id == "" or def(id)["eff"] != "str":
 		return 1.0
 	return 1.0 + value(id, int(s.stones[id]["r"]))
+
+## Lifesteal (web fsSnap / fsSteal): the health of every foe just before a weapon blow... Empty without
+## the stone in the weapon in hand.
+static func snapshot(p: Node) -> Dictionary:
+	var out := {}
+	var id := in_weapon(p.state, p.state.bag.weapon_id())
+	if id == "" or def(id)["eff"] != "steal" or not p.is_alive():
+		return out
+	for o in p.get_tree().get_nodes_in_group("enemies") + p.get_tree().get_nodes_in_group("bosses"):
+		if o is FrostAnimal or o.hp <= 0 or (o.is_in_group("bandit") and not o.hostile):
+			continue
+		out[o] = o.hp
+	return out
+
+## ...and right after it: a share of what was taken comes back as health.
+static func steal(p: Node, before: Dictionary) -> void:
+	if before.is_empty():
+		return
+	var id := in_weapon(p.state, p.state.bag.weapon_id())
+	var total := 0.0
+	var best := 0.0
+	var from: Node2D = null
+	for o in before:
+		if not is_instance_valid(o):
+			continue
+		var d: float = before[o] - maxf(0.0, o.hp)
+		if d > 0.0:
+			total += d
+			if d > best:
+				best = d
+				from = o
+	if total <= 0.0 or id == "" or not p.is_alive():
+		return
+	var s: PlayerState = p.state
+	s.steal_acc += total * value(id, int(s.stones[id]["r"]))
+	var n := int(floorf(s.steal_acc))
+	if n >= 1:
+		s.steal_acc -= n
+		var heal := minf(n, s.max_hp - s.hp)
+		if heal > 0.0:
+			s.hp += heal
+			FloatText.spawn(p.get_parent(), p.global_position, 70.0, "+%d" % int(heal), Color("7fe05a"), 0.9)
+	if from:
+		SpellFx.burst(p.get_parent(), from.global_position.lerp(p.global_position, 0.3), [Color("ff4a5a"), Color("ffb0b8")], 6, 60.0, 30.0)
 
 ## Central actions.
 static func give(p: Node, id: String) -> void:

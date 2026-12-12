@@ -47,6 +47,13 @@ static func _skirts(d: Dice) -> Array:
 		out.append(p)
 	return out
 
+## The great pine the old woman sits under (web BT).
+static func granny_tree() -> Dictionary:
+	var d := data()
+	var g: Dictionary = d["granny_tree"]
+	return {"k": "pine", "x": d["granny"][0] + g["at"][0], "y": d["granny"][1] + g["at"][1], "cr": g["cr"], "sz": g["sz"], "ph": g["ph"],
+			"L": _skirts(Dice.new(int(g["seed"]))), "fruit": false}
+
 ## {"pines": [...], "edge": [...]}; positions are relative to the region's west edge.
 static func get_layout() -> Dictionary:
 	if _made.is_empty():
