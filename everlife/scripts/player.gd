@@ -35,6 +35,9 @@ var dash := 0.0
 var _step_k := 0
 var abilities := AbilityCaster.new()
 
+var slip := 0.0
+var slip_vel := Vector2.ZERO
+
 func _ready() -> void:
 	add_to_group("players")
 	spawn_pos = global_position
@@ -187,9 +190,16 @@ func _respawn() -> void:
 	dead_t = 0.0
 	atk = 0.0
 	dash = 0.0
+	slip = 0.0
 	rotation = 0.0
 
 var river_side := 1.0   # web P.rs: which river bank the player was last on (see WaterRules)
+
+## Lost footing on ice: carried the way you were going, a little faster, for a moment (web P.slip, P.sv).
+func start_slip(v: Vector2) -> void:
+	slip = 0.75
+	slip_vel = v * 1.15
+	atk = 0.0
 
 ## Central action: apply a movement request (called by input controllers).
 func request_move(dir: Vector2) -> void:
@@ -215,6 +225,7 @@ func _physics_process(dt: float) -> void:
 		velocity = Vector2.ZERO
 		atk = 0.0
 		dash = 0.0
+		slip = 0.0
 		queue_redraw()
 		return
 	modulate.a = 0.5 if (dash > 0.0 or (flash > 0.0 and int(floor(flash * 20.0)) % 2 == 1)) else 1.0
@@ -234,6 +245,12 @@ func _physics_process(dt: float) -> void:
 	if dash > 0.0:
 		dash -= dt
 		velocity = Vector2(facing.x * DASH_SPEED, facing.y * DASH_SPEED * TILT)
+	if slip > 0.0:   # no steering on ice; a dash breaks out of it
+		slip -= dt
+		if dash > 0.0:
+			slip = 0.0
+		else:
+			velocity = slip_vel
 	var before := global_position
 	move_and_slide()
 	for world in get_tree().get_nodes_in_group("worlds"):

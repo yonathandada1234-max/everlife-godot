@@ -74,7 +74,7 @@ func _slide(dt: float) -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		if p.is_alive() and not _slip.has(p) and p.dash <= 0.0 and p.velocity.length() > 5.0 and covers(p.global_position) and randf() < dt * 0.9:
 			_slip[p] = 0.75
-			p.atk = 0.0
+			p.start_slip(p.velocity)
 			Snd.play("dash", p.global_position)
 			p.abilities.toast("You slipped on the ice!")
 	for o in AbilityWorld.foes(get_tree()) + get_tree().get_nodes_in_group("animals"):

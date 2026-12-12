@@ -42,6 +42,11 @@ static func hit_animal(o: Node2D, dmg: float, dir: Vector2, deer: bool, soft: bo
 	if _now:
 		_now._impact(o.global_position, dmg, dir, "blood", 1.05 if deer else 0.6, o.hp <= 0, false, 1 if soft else 0)
 
+## A chip thrown into the air that falls and slides (snow under a dash).
+static func toss(at: Vector2, z: float, v: Vector2, vz: float, col: Color, size: float, life: float) -> void:
+	if _now:
+		_now._parts.append({"x": at.x, "y": at.y, "z": z, "vx": v.x, "vy": v.y, "vz": vz, "blood": false, "col": col, "sz": size, "life": life, "land": false, "rot": 0.0})
+
 ## Gold burst around a player who gained a level (web gainXP).
 static func level_up(p: Node2D) -> void:
 	if _now == null:
