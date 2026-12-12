@@ -49,6 +49,30 @@ func _ready() -> void:
 	_pines()
 	_edge()
 	_walls()
+	_people()
+
+## The hooded stranger, the giant, the horned ones at their fire, and the animals of the snow.
+func _people() -> void:
+	var stranger := Stranger.new()
+	stranger.world = world
+	world.actors.add_child(stranger)
+	var giant := Giant.new()
+	giant.world = world
+	add_child(giant)
+	var tribe := HornedTribe.new()
+	tribe.world = world
+	add_child(tribe)
+	var d := FrostLayout.data()
+	for q in d["animals"]:
+		var at := Vector2(x0() + q[1], q[2])
+		for k in 60:
+			if walk(at):
+				break
+			at = Vector2(x0() + q[1] + randf_range(-180, 180), q[2] + randf_range(-120, 120))
+		var a := FrostAnimal.new()
+		a.kind = q[0]
+		a.position = at
+		world.actors.add_child(a)
 
 func _pines() -> void:
 	var body := StaticBody2D.new()

@@ -62,12 +62,6 @@ func _start() -> void:
 		var at: Variant = _free_spot(0.0)
 		if at != null:
 			_branch(at)
-	if GameFlow.editor:
-		# The house key is dropped by the giant at the south gate, who is not built yet:
-		# in Editor Mode it lies just by the start so the house can be tested.
-		for p in get_tree().get_nodes_in_group("players"):
-			if not p.state.bag.has("hkey"):
-				DropItem.spawn(world.actors, p.global_position + Vector2(90, 30), "hkey")
 
 ## For the save: seconds left before each missing plant sprouts.
 func grow_times() -> Array:

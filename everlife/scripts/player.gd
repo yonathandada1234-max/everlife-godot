@@ -64,7 +64,7 @@ func request_attack(charged := 0.0, aim := Vector2.ZERO) -> void:
 		facing = aim
 		if absf(aim.x) > 0.2:
 			face_side = 1.0 if aim.x > 0.0 else -1.0
-	if scripted or state.hp <= 0 or acd > 0.0 or atk > 0.0 or dash > 0.0:
+	if scripted or state.hp <= 0 or acd > 0.0 or atk > 0.0 or dash > 0.0 or Afflictions.is_frozen(self):
 		return
 	if aim == Vector2.ZERO:
 		LockOn.face(self)
@@ -88,7 +88,8 @@ func _brush_plants() -> void:
 
 ## Central action: use the ability in slot 0 or 1.
 func request_ability(slot: int) -> void:
-	abilities.request_cast(slot)
+	if not Afflictions.is_frozen(self):
+		abilities.request_cast(slot)
 
 ## Central action: dash request (keyboard / touch button / later the network). No cooldown in the web game.
 ## Web talk/interact button: acts on the best nearby interactable (bandit, pushable stone, ...).
@@ -98,7 +99,7 @@ func request_interact() -> void:
 		t.interact(self)
 
 func request_dash() -> void:
-	if scripted or state.hp <= 0 or dash > 0.0:
+	if scripted or state.hp <= 0 or dash > 0.0 or Afflictions.is_frozen(self):
 		return
 	dash = DASH_TIME
 	Snd.play("dash")
@@ -153,7 +154,7 @@ func _melee_hit() -> void:
 				ward.hit(at)
 				break
 	var aim := facing.angle()
-	for soul in get_tree().get_nodes_in_group("souls"):
+	for soul in get_tree().get_nodes_in_group("souls") + get_tree().get_nodes_in_group("strikables"):
 		soul.try_hit(self, aim, rg)
 	var struck := false
 	for e in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("animals"):
@@ -206,6 +207,12 @@ func _physics_process(dt: float) -> void:
 				passage.die(self)   # web: every death leads to Reaper's Gate
 			else:
 				_respawn()
+		queue_redraw()
+		return
+	if Afflictions.is_frozen(self):   # no moving, no striking
+		velocity = Vector2.ZERO
+		atk = 0.0
+		dash = 0.0
 		queue_redraw()
 		return
 	modulate.a = 0.5 if (dash > 0.0 or (flash > 0.0 and int(floor(flash * 20.0)) % 2 == 1)) else 1.0

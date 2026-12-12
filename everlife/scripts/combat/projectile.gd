@@ -104,6 +104,8 @@ func _strike(o: Node) -> void:
 	if o is Animal:
 		o.hurt(dmg, dir, p, fire)
 	else:
+		if o is FrostAnimal:
+			o.burnt = fire
 		o.take_hit(dmg, dir)
 	if fire:
 		Burning.ignite(o, p)
