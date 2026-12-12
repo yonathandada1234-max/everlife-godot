@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/player_input.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/touch_joystick.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/skeleton.tscn" id="6"]
 
 [node name="Main" type="Node2D"]
 y_sort_enabled = true
@@ -28,3 +30,14 @@ script = ExtResource("4")
 script = ExtResource("3")
 player_path = NodePath("../Player")
 joystick_path = NodePath("../UI/Joystick")
+
+[node name="Hud" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("5")
+player_path = NodePath("../../Player")
+
+[node name="Skeleton" parent="." instance=ExtResource("6")]
+position = Vector2(700, 450)

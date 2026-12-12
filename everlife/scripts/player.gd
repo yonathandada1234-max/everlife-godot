@@ -13,27 +13,103 @@ var facing := Vector2.RIGHT
 var face_side := 1.0             # web: P.fs (+1 right / -1 left)
 var walk := 0.0                  # web: P.walk phase
 var moving_blend := 0.0          # web: P._mv
+var atk := 0.0        # web: P.atk (attack animation time left)
+var acd := 0.0        # web: P.acd (attack cooldown)
+var hit_done := true
+var inv := 0.0        # web: P.inv (invincibility after a hit)
+var flash := 0.0      # web: P.flash
+var dead_t := 0.0
+var spawn_pos := Vector2.ZERO
+
+# Fists (web FISTS): dmg 5, cd .3. Range 80 * RG(); RG() = 0.65 without a weapon.
+const FISTS_DMG := 5
+const FISTS_CD := 0.3
+const ATK_TIME := 0.25
+const DEATH_TIME := 3.8  # web DS.T
 
 func _ready() -> void:
 	add_to_group("players")
+	spawn_pos = global_position
+
+func is_alive() -> bool:
+	return state.hp > 0
+
+## Central action: attack request (keyboard / touch button / later the network).
+func request_attack() -> void:
+	if state.hp <= 0 or acd > 0.0 or atk > 0.0:
+		return
+	atk = ATK_TIME
+	acd = FISTS_CD / (1.0 + state.agi * 0.005)
+	hit_done = false
+
+## Central action: take damage. Port of hurt(dx,dy,k,n): damage = max(1, n*20 - defense).
+func take_damage(dir: Vector2, knock: float, n: float) -> void:
+	if inv > 0.0 or state.hp <= 0:
+		return
+	var dmg := maxi(1, int(round(n * 20.0)) - 0)  # defense is 0 for now
+	state.hp = maxi(0, state.hp - dmg)
+	flash = 0.5
+	inv = 1.0
+	move_and_collide(Vector2(dir.x, dir.y * TILT) * knock)
+	if state.hp <= 0:
+		dead_t = 0.0
+		atk = 0.0
+
+func _melee_hit() -> void:
+	var aim := facing.angle()
+	var reach := 80.0 * 0.65  # RG() without weapon
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var dx: float = e.global_position.x - global_position.x
+		var dy: float = (e.global_position.y - global_position.y) / TILT
+		var l := maxf(sqrt(dx * dx + dy * dy), 0.0001)
+		if l < reach and e.has_method("take_hit"):
+			var d := absf(angle_difference(atan2(dy, dx), aim))
+			if d < 1.3:
+				e.take_hit(FISTS_DMG, Vector2(dx / l, dy / l))
+
+func _respawn() -> void:
+	state.hp = state.max_hp
+	global_position = spawn_pos
+	inv = 1.0
+	dead_t = 0.0
+	atk = 0.0
+	rotation = 0.0
 
 ## Central action: apply a movement request (called by input controllers).
 func request_move(dir: Vector2) -> void:
 	move_intent = dir.limit_length(1.0)
 
 func _physics_process(dt: float) -> void:
+	inv -= dt
+	flash -= dt
+	acd -= dt
+	if state.hp <= 0:
+		dead_t += dt
+		velocity = Vector2.ZERO
+		rotation = 1.4 * minf(1.0, dead_t / 0.35)  # web: g.rotate(1.4*min(1,DS.t/.35))
+		if dead_t >= DEATH_TIME:
+			_respawn()
+		queue_redraw()
+		return
+	modulate.a = 0.5 if (flash > 0.0 and int(floor(flash * 20.0)) % 2 == 1) else 1.0
 	var al := move_intent.length()
-	if al > 0.12:
+	if al > 0.12 and atk <= 0.0:
 		facing = move_intent / al
 		if absf(move_intent.x) > 0.2:
 			face_side = 1.0 if move_intent.x > 0.0 else -1.0
 	var mv := BASE_SPEED * state.move_speed_mult()
 	velocity = Vector2(move_intent.x * mv, move_intent.y * mv * TILT)
+	if atk > 0.0:
+		atk -= dt
+		velocity = Vector2(velocity.x * 0.35 + facing.x * 70.0, velocity.y * 0.35 + facing.y * 70.0 * TILT)
+		if not hit_done and atk < 0.17:
+			hit_done = true
+			_melee_hit()
 	var before := global_position
 	move_and_slide()
 	var moved := global_position.distance_to(before)
 	walk += dt * (12.0 if al > 0.12 else 0.0)
-	moving_blend += ((1.0 if moved > 0.15 else 0.0) - moving_blend) * 0.15
+	moving_blend += ((1.0 if (moved > 0.15 or atk > 0.0) else 0.0) - moving_blend) * 0.15
 	queue_redraw()
 
 # ---- Look: ported from drawPlayer() in the web game (no armor/gear yet) ----
@@ -94,6 +170,21 @@ func _draw() -> void:
 		draw_circle(Vector2(6.8, -45.6), 1.5, INK)
 	draw_line(Vector2(1.2, -48.6), Vector2(3.8, -49.1), HC, 1.5)
 	draw_line(Vector2(5.6, -49.1), Vector2(8.2, -48.6), HC, 1.5)
+	# front arm + fist (punch reaches toward the aim while attacking)
+	draw_set_transform(Vector2(sin(walk) * 0.9 * moving_blend, bob + br * 1.3 * iw), 0, Vector2(1.0 + 0.025 * br * iw, 1.0 + 0.035 * br * iw))
+	var hx := f * 10.0
+	var hy := -22.0
+	var hpx := hx + f
+	var hpy := hy + 4.0
+	if atk > 0.0:
+		var pp := sin(PI * (1.0 - atk / ATK_TIME))
+		var ang := facing.angle()
+		hpx = hx + cos(ang) * (6.0 + pp * 14.0)
+		hpy = hy + sin(ang) * (6.0 + pp * 14.0) * TILT
+	draw_line(Vector2(f * 6.5, -31), Vector2(hpx, hpy), INK, 6.4, true)
+	draw_line(Vector2(f * 6.5, -31), Vector2(hpx, hpy), SK, 3.6, true)
+	draw_circle(Vector2(hpx, hpy), 4.2, INK)
+	draw_circle(Vector2(hpx, hpy), 2.9, SK)
 
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	var pts := PackedVector2Array()

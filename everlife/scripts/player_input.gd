@@ -15,6 +15,12 @@ func _ready() -> void:
 	if player == null:
 		push_error("PlayerInput: player not found at " + str(player_path))
 
+func _unhandled_input(e: InputEvent) -> void:
+	# web: J or K = attack
+	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_J or e.keycode == KEY_K or e.physical_keycode == KEY_J or e.physical_keycode == KEY_K):
+		if player:
+			player.request_attack()
+
 func _key(k: Key) -> float:
 	return 1.0 if (Input.is_physical_key_pressed(k) or Input.is_key_pressed(k)) else 0.0
 
