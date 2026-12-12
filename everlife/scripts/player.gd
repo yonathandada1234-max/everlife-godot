@@ -59,8 +59,17 @@ func request_attack() -> void:
 	atk = ATK_TIME
 	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / Stats.attack_speed_mult(state)
 	hit_done = false
+	_brush_plants()
 	var w: String = state.bag.weapon_id()
 	Snd.play("swing_fists" if w in ["", "fists"] else ("swing_lsword" if w == "lsword" else ("swing_hammer" if w == "yhammer" else "swing")))
+
+func _brush_plants() -> void:
+	for o in get_tree().get_nodes_in_group("trees"):
+		var v := Vector2(o.global_position.x - global_position.x, (o.global_position.y - global_position.y) / 0.78)
+		if v.length() < 75.0 and absf(v.angle_to(Vector2(facing.x, facing.y))) < 1.3:
+			o.hit_shake()
+			if o.data.get("lk", 0):
+				get_tree().call_group("mermaid", "reed_hit", self)
 
 ## Central action: use the ability in slot 0 or 1.
 func request_ability(slot: int) -> void:

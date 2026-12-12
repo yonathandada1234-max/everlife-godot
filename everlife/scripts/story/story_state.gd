@@ -19,10 +19,11 @@ extends Resource
 @export var shop_rope := 3
 @export var map_got := false        # web MAPQ
 @export var map_seen := false
+@export var mermaid_done := false   # web MM.st >= 3
 
 const KEYS := ["quest", "tom_met", "tom_stone", "bone_done", "crown_taken",
 	"clock", "deer_state", "deer_seen", "deer_sit", "deer_sorry", "deer_asked_again", "deer_compass",
-	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen"]
+	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen", "mermaid_done"]
 
 func to_dict() -> Dictionary:
 	var d := {}

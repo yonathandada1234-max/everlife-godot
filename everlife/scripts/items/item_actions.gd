@@ -54,7 +54,10 @@ static func toggle(p: Node, id: String) -> String:
 				if bag.gear[k] == id:
 					bag.gear[k] = null
 		else:
-			bag.gear[slot if bag.gear[slot] == null else slot + "2"] = id
+			var cs: ClassState = p.state.classes
+			var key := slot if bag.gear.get(slot) == null and cs.slots.get(slot, "") == "" else slot + "2"
+			bag.gear[key] = id
+			cs.slots[key] = ""
 	else:
 		bag.gear[slot] = null if bag.is_worn(id) else id
 	bag.fresh.erase(id)

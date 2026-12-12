@@ -28,6 +28,9 @@ static func tree_has_crown(world: ForestWorld) -> bool:
 
 static func apply(d: Dictionary, world: ForestWorld) -> void:
 	world.story.from_dict(d.get("story", {}))
+	if world.story.mermaid_done:
+		for m in world.get_tree().get_nodes_in_group("mermaid"):
+			m.st = 4
 	if world.story.bone_done:
 		world.king.settle()
 		if not tree_has_crown(world):   # web d.dr: still lying by the throne

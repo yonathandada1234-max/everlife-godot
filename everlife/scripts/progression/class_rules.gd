@@ -109,7 +109,10 @@ static func equip(player: Node, id: String) -> void:
 			if cs.slots[k] == id:
 				cs.slots[k] = ""
 	else:
-		cs.slots[a if cs.slots[a] == "" else b] = id
+		var free := func(k: String) -> bool: return cs.slots[k] == "" and player.state.bag.gear.get(k) == null
+		var key := a if free.call(a) else b
+		cs.slots[key] = id
+		player.state.bag.gear[key] = null
 
 ## Web clsKill(): the walked class gets max(4, round(xp*.8)) class XP.
 static func kill_xp(player: Node, enemy_xp: float) -> void:

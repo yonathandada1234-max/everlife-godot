@@ -8,6 +8,7 @@ const FLASH := 0.7
 var player: Player
 var druid := DruidPowers.new()
 var feid := FeidPowers.new()
+var charms := CharmPowers.new()   # item charms (Tide, Hart)
 var run: Dictionary = {}      # ability id -> {t, dur, nope}
 var flash := 0.0              # mana bar blink when there is not enough
 var xp_pool := 60.0
@@ -20,6 +21,8 @@ func _ready() -> void:
 	add_child(druid)
 	feid.caster = self
 	add_child(feid)
+	charms.caster = self
+	add_child(charms)
 	xp_pool = float(GameData.of("classes")["ability_xp_pool"])
 	player.state.mana = Stats.max_mana(player.state)
 
@@ -36,7 +39,13 @@ func info(id: String) -> Dictionary:
 	return run[id]
 
 func slot_ability(slot: int) -> String:
-	return state().classes.slots["active2" if slot == 1 else "active"]
+	var key := "active2" if slot == 1 else "active"
+	var id: String = state().classes.slots[key]
+	if id == "":   # an item charm may sit in the same slot
+		var item: Variant = state().bag.gear.get(key)
+		if item != null and CharmPowers.is_charm(item):
+			id = item
+	return id
 
 # ---- mana ----
 func cost(id: String) -> int:
@@ -105,6 +114,8 @@ func request_cast(slot: int, target: Dictionary = {}) -> bool:
 	return cast(id, target)
 
 func cast(id: String, target: Dictionary = {}) -> bool:
+	if CharmPowers.is_charm(id):
+		return charms.cast(id)
 	if not ready_check(id):
 		return false
 	var ok := druid.cast(id, target) if id.begins_with("d_") else feid.cast(id, target)
@@ -222,7 +233,8 @@ func _physics_process(dt: float) -> void:
 	for id in run:
 		var s: Dictionary = run[id]
 		s["nope"] -= dt
-		s["cd"] -= dt
+		if not (CharmPowers.is_charm(id) and CharmPowers.CHARMS[id]["hold_cd"] and s["t"] > 0.0):
+			s["cd"] -= dt
 		if s["t"] > 0.0:
 			s["t"] -= dt
 			if s["t"] <= 0.0:

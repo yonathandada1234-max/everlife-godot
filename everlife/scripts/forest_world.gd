@@ -100,6 +100,11 @@ func _ready() -> void:
 	var bambi := Bambi.new()
 	bambi.story = story
 	actors.add_child(bambi)
+	var mermaid := Mermaid.new()
+	mermaid.story = story
+	mermaid.lake = Vector2(d["AR"]["x"], d["AR"]["y"])
+	mermaid.lake_r = d["LR"]
+	actors.add_child(mermaid)
 	var tom := Tom.new()
 	tom.story = story
 	actors.add_child(tom)

@@ -74,7 +74,26 @@ func _mana_bar(caster: AbilityCaster) -> void:
 	if fl > 0.0:
 		draw_style_box(CrystalUI.box(Color.TRANSPARENT, Color(Color("c9b4ff"), 0.55 * fl), 2, 8, 8, 0), Rect2(28, 40, 144, 19))
 
+## Web drawAbility() for an item charm.
+func _charm_button(caster: AbilityCaster, id: String, slot: int) -> void:
+	var s: Dictionary = caster.info(id)
+	var c := _center(slot)
+	if s["nope"] > 0.0:
+		c.x += sin(s["nope"] * 90.0) * 3.0
+	var charm: Dictionary = CharmPowers.CHARMS[id]
+	var cooling: bool = s["cd"] > 0.0 and s["t"] <= 0.0
+	draw_circle(c, 24.0, Color(120 / 255.0, 110 / 255.0, 95 / 255.0, 0.75) if cooling else charm["col"])
+	draw_arc(c, 24.0, 0, TAU, 36, INK, 3.5, true)
+	draw_texture_rect(CrystalUI.icon(id), Rect2(c.x - 16, c.y - 17, 32, 32), false, Color(1, 1, 1, 0.55 if cooling else 1.0))
+	if s["t"] > 0.0:
+		draw_arc(c, 29.0, -PI / 2, -PI / 2 + TAU * s["t"] / s["dur"], 32, charm["ring"], 4.5, true)
+	elif cooling:
+		_text(c + Vector2(0, 1), str(int(ceilf(s["cd"]))), 17, Color("fff7dc"), 4)
+
 func _button(caster: AbilityCaster, id: String, slot: int) -> void:
+	if CharmPowers.is_charm(id):
+		_charm_button(caster, id, slot)
+		return
 	var s: Dictionary = caster.info(id)
 	var c := _center(slot)
 	if s["nope"] > 0.0:
