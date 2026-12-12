@@ -12,7 +12,7 @@ var _wait := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	_player.bus = "SFX"
+	_player.bus = "Voice"   # its own bus, so mouths can follow the recording
 	_player.volume_db = linear_to_db(GAIN)
 	add_child(_player)
 
@@ -49,6 +49,10 @@ func say(ids: Array, rate := 1.0) -> bool:
 func stop() -> void:
 	_queue = []
 	_player.stop()
+
+## How loud the voice is right now (web vLvl).
+func level() -> float:
+	return db_to_linear(AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Voice"), 0)) * 0.4
 
 func speaking() -> bool:
 	return _player.playing or _queue.size() > 0

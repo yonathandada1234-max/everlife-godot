@@ -20,9 +20,10 @@ static func write(world: ForestWorld) -> Dictionary:
 	for q in tree.get_nodes_in_group("drops"):
 		if not q.is_queued_for_deletion():
 			drops.append([q.position.x, q.position.y, q.id, q.natural])
-	return {"bn": world.bandit.hp <= 0, "pk": stones, "cv": world.rock_moved, "pl": plants, "gq": world.life.grow_times(), "dp": drops}
+	return {"story": world.story.to_dict(), "bn": world.bandit.hp <= 0, "pk": stones, "cv": world.rock_moved, "pl": plants, "gq": world.life.grow_times(), "dp": drops}
 
 static func apply(d: Dictionary, world: ForestWorld) -> void:
+	world.story.from_dict(d.get("story", {}))
 	var stones: Array = d["pk"]
 	for i in mini(stones.size(), world.stones.size()):
 		world.stones[i].put(Vector2(stones[i][0], stones[i][1]))

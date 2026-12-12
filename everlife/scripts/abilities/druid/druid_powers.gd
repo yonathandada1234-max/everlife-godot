@@ -112,7 +112,7 @@ func cast(id: String, target: Dictionary) -> bool:
 	return false
 
 func wake_ok(o: ForestObject) -> bool:
-	return not o.awake and o.kind in ["pine", "round", "bush"]
+	return not o.awake and o.kind in ["pine", "round", "bush"] and o.global_position.distance_to(Tom.FOOT) >= 4.0   # not Tom's tree
 
 func wake_target() -> ForestObject:
 	var best: ForestObject = null

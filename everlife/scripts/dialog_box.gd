@@ -4,11 +4,26 @@ extends Control
 ## Usage: dialog.show_dialog("Bandit", "text", [["Label", Callable], ...]). Enemies pause while it is open.
 
 static var is_open := false
+static var speaker := ""
+static var _since := 0
+static var _length := 0.0
+
+## Web talkAmt(): how far the speaker's mouth is open now (0 = shut). Follows the recorded voice when there is one.
+static func talk_amount(names: Array) -> float:
+	if not is_open or speaker not in names:
+		return 0.0
+	if Snd.voice.speaking():
+		var l := Snd.voice.level()
+		return 0.0 if l < 0.012 else minf(1.0, l * 8.0)
+	if Time.get_ticks_msec() - _since > _length:
+		return 0.0
+	var t := Time.get_ticks_msec() / 1000.0
+	return maxf(0.0, sin(t * 17.0) * 0.6 + sin(t * 7.3) * 0.5)
 
 var _panel: PanelContainer
 var _name: Label
 var _text: Label
-var _opts: HBoxContainer
+var _opts: HFlowContainer   # web #dop: flex-wrap
 
 func _ready() -> void:
 	add_to_group("dialog")
@@ -51,8 +66,10 @@ func _ready() -> void:
 	_text.add_theme_font_size_override("font_size", 15)
 	_text.add_theme_color_override("font_color", Color("2e2418"))
 	v.add_child(_text)
-	_opts = HBoxContainer.new()
-	_opts.add_theme_constant_override("separation", 6)
+	_opts = HFlowContainer.new()
+	_opts.add_theme_constant_override("h_separation", 6)
+	_opts.add_theme_constant_override("v_separation", 6)
+	_opts.custom_minimum_size.x = 346
 	v.add_child(_opts)
 	add_child(_panel)
 	_panel.visible = false
@@ -60,6 +77,9 @@ func _ready() -> void:
 func show_dialog(who: String, text: String, options: Array) -> void:
 	Snd.say(who, text)
 	is_open = true
+	speaker = who
+	_since = Time.get_ticks_msec()
+	_length = minf(9000.0, 600.0 + text.length() * 55.0)
 	_name.text = who
 	_text.text = text
 	for c in _opts.get_children():
@@ -68,6 +88,9 @@ func show_dialog(who: String, text: String, options: Array) -> void:
 		var b := Button.new()
 		b.text = o[0]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if b.text.length() > 42:   # a long answer wraps on its own row
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size.x = 346
 		b.add_theme_font_size_override("font_size", 14)
 		b.add_theme_color_override("font_color", Color("2e2418"))
 		var nb := StyleBoxFlat.new()

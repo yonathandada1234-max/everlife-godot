@@ -16,6 +16,9 @@ func _ready() -> void:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master" if bus == "Game" else "Game")
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(AudioServer.bus_count - 1, "Voice")
+	AudioServer.set_bus_send(AudioServer.bus_count - 1, "SFX")
 	var comp := AudioEffectCompressor.new()
 	comp.threshold = -12.0
 	comp.ratio = 4.0
