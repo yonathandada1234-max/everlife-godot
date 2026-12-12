@@ -94,6 +94,7 @@ func _stone_line(lines: Array, i: int) -> void:
 	else:
 		_say(lines[i], [["Thank you, Tom.", func():
 			story.tom_stone = true
+			FeidStones.give(_asker, "mewen")
 			SaveManager.request(get_tree())
 			_dlg().close()]])
 

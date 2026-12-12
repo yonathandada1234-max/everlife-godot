@@ -58,6 +58,11 @@ static func apply(d: Dictionary, world: ForestWorld) -> void:
 			if not p.state.bag.own.has("twand"):   # web: his staff is yours even if it was left behind
 				p.state.bag.own.append("twand")
 				p.state.bag.fresh["twand"] = true
+	if world.story.tom_stone:   # Tom's gift from before the stones existed
+		for p in world.get_tree().get_nodes_in_group("players"):
+			if not p.state.stones.has("mewen"):
+				p.state.stones["mewen"] = {"r": 1, "w": ""}
+				p.state.bag.fresh["fs:mewen"] = true
 	var stones: Array = d["pk"]
 	for i in mini(stones.size(), world.stones.size()):
 		world.stones[i].put(Vector2(stones[i][0], stones[i][1]))

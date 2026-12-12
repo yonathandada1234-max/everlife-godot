@@ -47,6 +47,9 @@ func _build_room() -> void:
 		world.actors.add_child(f)
 		if f.kind == "book":
 			_book = f
+	var table := EnchantSpot.new()
+	table.position = ENCHANT
+	add_child(table)
 	var chest := ChestSpot.new()
 	chest.position = CHEST
 	add_child(chest)

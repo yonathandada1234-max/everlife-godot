@@ -21,7 +21,7 @@ func _ready() -> void:
 ## Tap selects; a second tap within 0.42 s equips / removes / eats (web tapItem).
 func tap(id: String) -> void:
 	var now := Time.get_ticks_msec()
-	if id != "fists" and screen.last_tap["id"] == id and now - screen.last_tap["t"] < 420:
+	if id != "fists" and not id.begins_with("fs:") and screen.last_tap["id"] == id and now - screen.last_tap["t"] < 420:
 		screen.last_tap = {"id": "", "t": 0}
 		_toggle(id)
 		return
@@ -116,6 +116,8 @@ func _slot(kind: String, id: String, title: String, sub: String, icon_u: float, 
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size = Vector2(u * icon_u, u * icon_u)
 		parts.append(t)
+		if FeidStones.in_weapon(screen.player.state, id) != "":
+			_stone_mark(t)
 	parts.append(BagUI.label(self, title, 3.6))
 	parts.append(BagUI.label(self, sub, 3.0, Color(MenuStyle.INK, 0.8)))
 	for p in parts:
@@ -146,8 +148,15 @@ func _build_grid(right: VBoxContainer, px: float) -> void:
 	for id in ["luz", "coal", "branch"] + db["materials"].keys() + db["food"].keys():
 		if bag.count(id) > 0:
 			ids.append(id)
+	var stones: Dictionary = screen.player.state.stones
+	for id in stones:
+		if stones[id]["w"] == "":
+			ids.append("fs:" + id)
 	for id in ids:
-		var b := BagUI.tile(px, id, selected == id, tap.bind(id))
+		var icon_id: String = "fs_%s%d" % [id.substr(3), stones[id.substr(3)]["r"]] if id.begins_with("fs:") else id
+		var b := BagUI.tile(px, icon_id, selected == id, tap.bind(id))
+		if FeidStones.in_weapon(screen.player.state, id) != "":
+			_stone_mark(b)
 		if bag.count(id) > 0:
 			BagUI.badge(self, b, str(bag.count(id)), Vector2(px * 0.55, px * 0.55))
 		if id in bag.quick:
@@ -158,8 +167,38 @@ func _build_grid(right: VBoxContainer, px: float) -> void:
 	for i in range(ids.size(), maxi(18, int(ceilf(ids.size() / 6.0)) * 6)):
 		grid.add_child(BagUI.tile(px, "", false, Callable(), true))
 
+## A small mark on a weapon that holds a stone (web fsMark).
+func _stone_mark(on: Control) -> void:
+	var t := TextureRect.new()
+	t.texture = CrystalUI.icon("fs_mark")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	on.add_child(t)
+
+func _build_stone_detail(right: VBoxContainer, id: String) -> void:
+	var st: Dictionary = screen.player.state.stones[id]
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", BagUI.box(BagUI.FILL, 2, 10))
+	right.add_child(frame)
+	var v := VBoxContainer.new()
+	frame.add_child(v)
+	v.add_child(BagUI.paragraph(self, FeidStones.def(id)["n"], 5.0))
+	var chips := HFlowContainer.new()
+	v.add_child(chips)
+	chips.add_child(BagUI.chip(self, "Feid Stone · Rank " + FeidStones.RANKS[int(st["r"]) - 1], "m"))
+	chips.add_child(BagUI.chip(self, FeidStones.effect_text(id, st["r"]), "d"))
+	v.add_child(BagUI.paragraph(self, FeidStones.def(id)["d"], 3.6))
+	v.add_child(BagUI.paragraph(self, "Set it into a weapon or upgrade it at the Enchantment Table in your cabin.", 3.4, Color(MenuStyle.INK, 0.7)))
+
 func _build_detail(right: VBoxContainer) -> void:
 	var id := selected
+	if id.begins_with("fs:"):
+		var stone: Dictionary = screen.player.state.stones.get(id.substr(3), {})
+		if not stone.is_empty() and stone["w"] == "":
+			_build_stone_detail(right, id.substr(3))
+		return
 	if id == "" or (id != "fists" and not bag.has(id)):
 		if message != "":
 			right.add_child(BagUI.paragraph(self, message, 3.8))
@@ -236,4 +275,8 @@ func _build_detail(right: VBoxContainer) -> void:
 		text = m["d"]
 		buttons.add_child(BagUI.button(self, "Drop", 5.0, drop, BagUI.FILL))
 	v.add_child(BagUI.paragraph(self, text, 3.6))
+	var gem := FeidStones.in_weapon(screen.player.state, id)
+	if gem != "":   # web fsWeaponHTML()
+		var st: Dictionary = screen.player.state.stones[gem]
+		v.add_child(BagUI.paragraph(self, "%s · Rank %s\n%s: %s" % [FeidStones.def(gem)["n"], FeidStones.RANKS[int(st["r"]) - 1], FeidStones.def(gem)["effN"], FeidStones.effect_text(gem, st["r"])], 3.6, Color("8a5a14")))
 	v.add_child(buttons)

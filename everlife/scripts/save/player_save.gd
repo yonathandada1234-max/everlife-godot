@@ -20,13 +20,18 @@ static func write(p: Node) -> Dictionary:
 		"x": at.x, "y": at.y, "hp": s.hp, "die": 0 if s.hp > 0 else 1,
 		"attr": s.attr, "lv": s.level, "xp": s.xp, "pts": s.points,
 		"cls": {"unlocked": c.unlocked, "current": c.current, "data": c.data, "slots": c.slots},
-		"own": b.own, "gear": b.gear, "counts": b.counts, "known": b.known.keys(), "qs": b.quick, "bk": b.books.keys(), "rs": s.rested_until,
+		"own": b.own, "gear": b.gear, "counts": b.counts, "known": b.known.keys(), "qs": b.quick, "bk": b.books.keys(), "rs": s.rested_until, "fs": s.stones,
 	}
 
 static func apply(d: Dictionary, p: Node) -> void:
 	var s: PlayerState = p.state
 	for k in s.attr:
 		s.attr[k] = clampi(int(d["attr"].get(k, 0)), 0, int(GameData.of("progression")["attr_max"]))
+	s.stones = {}
+	for id in d.get("fs", {}):
+		if id in FeidStones.data()["stones"]:
+			var st: Dictionary = d["fs"][id]
+			s.stones[id] = {"r": clampi(int(st["r"]), 1, FeidStones.max_rank()), "w": str(st["w"])}
 	s.level = maxi(1, int(d["lv"]))
 	s.xp = int(d["xp"])
 	s.points = int(d["pts"])

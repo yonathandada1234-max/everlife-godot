@@ -1,0 +1,14 @@
+{
+ "max_rank": 5,
+ "stones": {
+  "mewen": {
+   "n": "Mewen’s Stone",
+   "d": "A weathered stone once owned by Mewen. Despite its age, a faint warmth still lingers within its carving.",
+   "eff": "str",
+   "effN": "Strength Enchantment",
+   "val": [0.05, 0.08, 0.11, 0.15, 0.2],
+   "lv": [0, 5, 10, 15, 20],
+   "cost": [0, 30, 75, 150, 300]
+  }
+ }
+}

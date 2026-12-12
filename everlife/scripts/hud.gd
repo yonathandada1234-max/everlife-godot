@@ -55,6 +55,9 @@ func _draw_talk() -> void:
 	if _talk.button_kind == "crystal":   # web drawCrBtn()
 		_draw_crystal(c)
 		return
+	if _talk.button_kind == "enchant":   # web drawEtBtn()
+		_draw_enchant(c)
+		return
 	if _talk.button_kind == "chest":
 		_draw_chest(c)
 		return
@@ -79,6 +82,20 @@ func _draw_crystal(c: Vector2) -> void:
 	draw_circle(o + Vector2(-1, -4), 6, Color("9cc8f2"))
 	draw_arc(o + Vector2(0, -3), 9, 0, TAU, 20, INK, 2.0)
 	draw_circle(o + Vector2(-3, -6), 2, Color.WHITE)
+
+func _draw_enchant(c: Vector2) -> void:
+	draw_circle(c, 26, Color(206 / 255.0, 196 / 255.0, 240 / 255.0, 0.96))
+	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+	var o := c + Vector2(0, 2)
+	var top := PackedVector2Array([o + Vector2(-14, 4), o + Vector2(-10, -6), o + Vector2(10, -6), o + Vector2(14, 4)])
+	draw_colored_polygon(top, Color("9a7048"))
+	top.append(top[0])
+	draw_polyline(top, INK, 1.6)
+	var stone := Transform2D(0.3, o + Vector2(0, -10)) * SkelArt.ell_pts(0, 0, 6, 4.4)
+	draw_colored_polygon(stone, Color("8f8a7f"))
+	stone.append(stone[0])
+	draw_polyline(stone, INK, 2.0)
+	draw_polyline(PackedVector2Array([o + Vector2(-3, -9), o + Vector2(0, -13), o + Vector2(3, -9)]), Color("b69cff"), 2.0)
 
 func _draw_chest(c: Vector2) -> void:
 	draw_circle(c, 26, Color(0.769, 0.714, 0.941, 0.96))

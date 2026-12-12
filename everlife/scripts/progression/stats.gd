@@ -5,7 +5,8 @@ extends RefCounted
 ## AV(k) = ATTR[k] * 99 / AMAX
 static func av(s: PlayerState, key: String) -> float:
 	var d := GameData.of("progression")
-	return float(s.attr.get(key, 0)) * float(d["av_scale"]) / float(d["attr_max"])
+	var v := float(s.attr.get(key, 0)) * float(d["av_scale"]) / float(d["attr_max"])
+	return v * FeidStones.str_mult(s) if key == "str" else v   # Mewen's Stone
 
 static func max_hp(s: PlayerState) -> float:
 	return 140.0 + av(s, "hp") * 12.0
