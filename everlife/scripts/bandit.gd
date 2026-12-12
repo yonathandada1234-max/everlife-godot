@@ -196,3 +196,15 @@ func _physics_process(dt: float) -> void:
 				cd = 0.2
 
 # ---- Look: port of drawBandit() / drawBNTele() ----
+
+## The bandit leaves his longsword (web dmgBN) instead of Luz bones.
+func _drop_loot() -> void:
+	for p in get_tree().get_nodes_in_group("players"):
+		if p.state.bag.has("lsword"):
+			return
+	if get_tree().get_nodes_in_group("drops").any(func(d): return d.id == "lsword"):
+		return
+	var h := _hud()
+	if h:
+		h.toast("Bandit defeated! He dropped his longsword.")
+	DropItem.spawn(get_parent(), global_position + Vector2(22, 10), "lsword")

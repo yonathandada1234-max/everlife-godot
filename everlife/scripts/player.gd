@@ -21,9 +21,7 @@ var flash := 0.0      # web: P.flash
 var dead_t := 0.0
 var spawn_pos := Vector2.ZERO
 
-# Fists (web FISTS): dmg 5, cd .3. Range 80 * RG(); RG() = 0.65 without a weapon.
-const FISTS_DMG := 5
-const FISTS_CD := 0.3
+# Weapon damage and cooldown come from the equipped item (data/items.json). Range 80 * RG(): 1 armed, 0.65 bare-handed.
 const ATK_TIME := 0.25
 const DEATH_TIME := 3.8  # web DS.T
 # Dash (web): Space / dash button. P.dash=.17 s at 560 px/s (vertical * TILT), invulnerable, cancels attack.
@@ -58,7 +56,7 @@ func request_attack() -> void:
 	if state.hp <= 0 or acd > 0.0 or atk > 0.0 or dash > 0.0:
 		return
 	atk = ATK_TIME
-	acd = FISTS_CD / Stats.attack_speed_mult(state)
+	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / Stats.attack_speed_mult(state)
 	hit_done = false
 
 ## Central action: use the ability in slot 0 or 1.
@@ -93,7 +91,7 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 	if share is bool:
 		return
 	n *= float(share)
-	var dmg := maxf(1.0, n * 20.0 - 0.0)  # defense is 0 for now (web does not round)
+	var dmg := maxf(1.0, n * 20.0 - state.bag.armor())  # web: damage minus worn armor (not rounded)
 	state.hp = maxf(0.0, state.hp - dmg)
 	flash = 0.5
 	inv = 1.0
@@ -108,13 +106,13 @@ func _melee_hit() -> void:
 		var dx: float = e.global_position.x - global_position.x
 		var dy: float = (e.global_position.y - global_position.y) / TILT
 		var l := maxf(sqrt(dx * dx + dy * dy), 0.0001)
-		var reach: float = e.hit_reach * 0.65  # RG() without weapon
+		var reach: float = e.hit_reach * (1.0 if state.bag.weapon_id() != "" else 0.65)  # web RG()
 		if l < reach and e.has_method("take_hit") and not e.status.under:
 			var d := absf(angle_difference(atan2(dy, dx), aim))
 			if d < 1.3:
 				e.last_hit_by = self
 				# web PD(): round(wDmg * empowerment); wDmg includes Feid Infusion
-				var dmg := int(roundf((Stats.melee_damage(state, FISTS_DMG) + abilities.feid.passives.infusion()) * abilities.feid.passives.empower()))
+				var dmg := int(roundf((Stats.weapon_damage(state) + abilities.feid.passives.infusion()) * abilities.feid.passives.empower()))
 				e.take_hit(dmg, Vector2(dx / l, dy / l))
 
 func _respawn() -> void:
@@ -171,4 +169,4 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	PlayerArt.draw(self, {"face": face_side, "walk": walk, "mv": moving_blend, "atk": atk, "facing": facing})
+	PlayerArt.draw(self, PlayerArt.pose(state.bag, face_side, walk, moving_blend, atk, facing))

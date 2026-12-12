@@ -1,0 +1,361 @@
+{
+ "items": {
+  "sword": {
+   "n": "Iron Sword",
+   "slot": "weapon",
+   "d": "Swings in an arc in front of you and can hit several enemies at once.",
+   "dmg": 10,
+   "cd": 0.4,
+   "tag": "Physical",
+   "rng": "Close"
+  },
+  "yhammer": {
+   "n": "Yeti Warlord’s Hammer",
+   "slot": "weapon",
+   "d": "Ripped from the Yeti Warlord’s grip. The slowest weapon you can swing, but every blow lands like an avalanche.",
+   "dmg": 30,
+   "cd": 0.85,
+   "tag": "Physical",
+   "rng": "Close"
+  },
+  "lsword": {
+   "n": "Bandit’s Longsword",
+   "slot": "weapon",
+   "d": "Taken from the bandit. Heavier than an iron sword: slower, but it hits harder.",
+   "dmg": 15,
+   "cd": 0.55,
+   "tag": "Physical",
+   "rng": "Close"
+  },
+  "hkey": {
+   "n": "Rusty Key",
+   "slot": "key",
+   "d": "It was pressed into the snow under a giant’s foot. Heavy, old, and somehow still warm."
+  },
+  "compass": {
+   "n": "Old Compass",
+   "slot": "key",
+   "d": "Its needle ignores north. It always points one way: to Frostmore. With it, you can find the way there on your map."
+  },
+  "fawn": {
+   "n": "Fawn Charm",
+   "slot": "passive",
+   "d": "Soft leather and a fawn’s first antler, made by Bambi’s mother. Deer feel safe around whoever wears it.",
+   "chips": [
+    {
+     "c": "m",
+     "t": "Passive"
+    },
+    {
+     "c": "d",
+     "t": "Deer don’t run from you"
+    }
+   ]
+  },
+  "hart": {
+   "n": "Hart Charm",
+   "slot": "active",
+   "d": "Antler and amber, once worn by Bambi’s brother. The deer of this forest answer its call and fight beside you for a while.",
+   "chips": [
+    {
+     "c": "m",
+     "t": "Active ability"
+    },
+    {
+     "c": "d",
+     "t": "2 deer fight for you · 14s"
+    },
+    {
+     "c": "",
+     "t": "Cooldown 30s after they leave"
+    }
+   ]
+  },
+  "tide": {
+   "n": "Tide Charm",
+   "slot": "active",
+   "d": "A pendant of sea-glass from the Lake Mermaid. It wraps you in a shield of water that nothing can pierce, but it drinks a little of your blood each time.",
+   "chips": [
+    {
+     "c": "m",
+     "t": "Active ability"
+    },
+    {
+     "c": "w",
+     "t": "Costs 15 health"
+    },
+    {
+     "c": "d",
+     "t": "Water shield · 3.5s"
+    },
+    {
+     "c": "",
+     "t": "Cooldown 14s"
+    }
+   ]
+  },
+  "twand": {
+   "n": "Thunder Wand",
+   "slot": "weapon",
+   "d": "Torn from the Dark Wizard’s own hands. Fires a piercing bolt of lightning. Hold to charge: the bolt grows longer and thicker, and bursts where it ends.",
+   "dmg": 42,
+   "cd": 0.6,
+   "tag": "Magic · Lightning",
+   "rng": "Long"
+  },
+  "wand": {
+   "n": "Fire Wand",
+   "slot": "weapon",
+   "d": "Shoots a fireball that sets enemies on fire. Burning enemies keep taking small damage for a few seconds.",
+   "dmg": 6,
+   "cd": 0.55,
+   "tag": "Magic · Fire",
+   "rng": "Long"
+  },
+  "frostc": {
+   "n": "Frost Charm",
+   "slot": "active",
+   "d": "A shard of ice that never melts, left behind by the Yeti Warlord. Hold to aim, release to cast. Whatever it strikes is locked in ice. The strongest only slow down.",
+   "chips": [
+    {
+     "c": "m",
+     "t": "Active ability"
+    },
+    {
+     "c": "d",
+     "t": "Freezes enemies · 3s"
+    },
+    {
+     "c": "d",
+     "t": "Slows bosses · 3s"
+    },
+    {
+     "c": "",
+     "t": "No damage"
+    },
+    {
+     "c": "",
+     "t": "Hold to aim"
+    },
+    {
+     "c": "",
+     "t": "Cooldown 30s"
+    }
+   ]
+  },
+  "mbone": {
+   "n": "Myrel’s Luz Bone",
+   "slot": "key",
+   "d": "A Luz bone unlike any other. It is warm to the touch, and it hums faintly, as if something inside it is still awake."
+  },
+  "bow": {
+   "n": "Hunter’s Bow",
+   "slot": "weapon",
+   "d": "A simple, sturdy bow. Shoots arrows where you face.",
+   "dmg": 10,
+   "cd": 0.5,
+   "tag": "Physical · Ranged",
+   "rng": "Long"
+  },
+  "crown": {
+   "n": "Bone King’s Crown",
+   "slot": "head",
+   "d": "Dropped by the Bone King. Heavy, royal, and a little creepy.",
+   "def": 2
+  },
+  "cape": {
+   "n": "Red Scarf",
+   "slot": "cape",
+   "d": "An old scarf from before the disaster. Warm on cold nights.",
+   "def": 1
+  },
+  "tunic": {
+   "n": "Green Tunic",
+   "slot": "shirt",
+   "d": "Thick hand-sewn cloth. Guards against scratches.",
+   "def": 2
+  },
+  "pants": {
+   "n": "Leather Pants",
+   "slot": "pants",
+   "d": "Comfortable for running and dodging.",
+   "def": 1
+  }
+ },
+ "fists": {
+  "n": "Fists",
+  "slot": "weapon",
+  "dmg": 5,
+  "cd": 0.3,
+  "tag": "Physical",
+  "rng": "Very short",
+  "d": "Nothing in your hands. Weak, but better than nothing."
+ },
+ "food": {
+  "berry": {
+   "unk": "Strange Berries",
+   "n": "Glowberries",
+   "eff": 35,
+   "d": "Sweet and warm. Restores 35 health.",
+   "ud": "Little orange berries on a small bush."
+  },
+  "shroom": {
+   "unk": "Spotted Mushroom",
+   "n": "Gloomcap",
+   "eff": -15,
+   "d": "Poisonous! Takes away 15 health.",
+   "ud": "A purple mushroom with pale spots."
+  },
+  "bell": {
+   "unk": "Blue Flower",
+   "n": "Moonbell",
+   "eff": 0,
+   "d": "Does nothing at all. Tastes like grass.",
+   "ud": "A pale blue flower shaped like a bell."
+  },
+  "meat": {
+   "n": "Raw Meat",
+   "eff": 30,
+   "known": 1,
+   "d": "Chewy and raw. Restores 30 health. Hunt with fire to get it cooked."
+  },
+  "cmeat": {
+   "n": "Cooked Meat",
+   "eff": 40,
+   "known": 1,
+   "d": "Roasted by fire. Restores 40 health."
+  },
+  "dmeat": {
+   "n": "Raw Venison",
+   "eff": 40,
+   "known": 1,
+   "d": "A hearty cut of deer meat. Restores 40 health. Hunt with fire to get it cooked."
+  },
+  "cdmeat": {
+   "n": "Cooked Venison",
+   "eff": 50,
+   "known": 1,
+   "d": "Deer meat roasted by fire. Restores 50 health."
+  },
+  "frostfruit": {
+   "n": "Frostplum",
+   "eff": 18,
+   "known": 1,
+   "d": "A cold blue fruit from the snowy pines. Restores 18 health."
+  }
+ },
+ "materials": {
+  "rope": {
+   "n": "Rope",
+   "tag": "Material",
+   "d": "A coil of strong rope. Bambi swears every one is the last."
+  },
+  "fur": {
+   "n": "Yeti Fur",
+   "tag": "Material",
+   "d": "A thick white pelt. It still smells of snow and bad temper."
+  },
+  "bed": {
+   "n": "Bed",
+   "tag": "Furniture",
+   "d": "A sturdy frame under soft yeti fur. It belongs inside a home."
+  }
+ },
+ "misc": {
+  "luz": {
+   "n": "Luz Bone",
+   "chip": "Currency",
+   "d": "A small, hard bone that never rots. Skeletons carry them, and traders take them like coins."
+  },
+  "coal": {
+   "n": "Charcoal",
+   "chip": "Material",
+   "d": "Black, light and still a little warm. All that is left of a tree that burned."
+  },
+  "branch": {
+   "n": "Branch",
+   "chip": "Material",
+   "d": "A dry branch from the forest floor. It would burn well."
+  }
+ },
+ "start": {
+  "own": [
+   "sword",
+   "cape",
+   "tunic",
+   "pants"
+  ],
+  "gear": {
+   "weapon": "sword",
+   "head": null,
+   "cape": "cape",
+   "shirt": "tunic",
+   "pants": "pants",
+   "neck": null,
+   "ring": null,
+   "feet": null,
+   "active": null,
+   "active2": null,
+   "passive": null,
+   "passive2": null
+  }
+ },
+ "books": {
+  "hearth": {
+   "t": "Hearthcraft",
+   "sub": "A maker’s book of recipes",
+   "col": "#7a3b2e",
+   "pages": [
+    {
+     "h": "Campfire",
+     "art": "campfire",
+     "need": [
+      [
+       "branch",
+       "3 or more Branches"
+      ],
+      [
+       "@flame",
+       "A spark of Fire"
+      ]
+     ],
+     "steps": [
+      "Gather branches from the ground.",
+      "Lay them together on bare earth.",
+      "Set them alight with fire."
+     ],
+     "note": "More branches burn longer. The shadows keep away from its light, and a tired body heals resting beside it."
+    },
+    {
+     "h": "Bed",
+     "art": "bed",
+     "need": [
+      [
+       "rope",
+       "1 Rope"
+      ],
+      [
+       "fur",
+       "2 Yeti Fur"
+      ],
+      [
+       "branch",
+       "4 Branches"
+      ]
+     ],
+     "steps": [
+      "Bring everything home.",
+      "Place it all in the crafting chest.",
+      "Let the chest do the rest."
+     ],
+     "note": "Sleep in it to wake up rested. For an hour after, every meal heals a little more."
+    }
+   ]
+  }
+ },
+ "book_art": {
+  "campfire": "<svg viewBox=\"0 0 120 90\" aria-hidden=\"true\"><ellipse cx=\"60\" cy=\"74\" rx=\"46\" ry=\"9\" fill=\"rgba(46,36,24,.15)\"/><g stroke=\"#2e2418\" stroke-width=\"3\" stroke-linejoin=\"round\"><ellipse cx=\"22\" cy=\"72\" rx=\"9\" ry=\"6\" fill=\"#a7a194\"/><ellipse cx=\"98\" cy=\"72\" rx=\"9\" ry=\"6\" fill=\"#9b9588\"/><ellipse cx=\"40\" cy=\"78\" rx=\"9\" ry=\"5.5\" fill=\"#b1ab9d\"/><ellipse cx=\"80\" cy=\"78\" rx=\"9\" ry=\"5.5\" fill=\"#a7a194\"/><path d=\"M28 70 L92 56\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M28 70 L92 56\" stroke=\"#8a5a32\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M30 56 L92 72\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M30 56 L92 72\" stroke=\"#7a4e2a\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M60 64 C40 58 42 36 52 24 C52 36 58 38 60 30 C64 22 62 12 70 6 C70 22 84 30 80 48 C78 60 70 64 60 64 Z\" fill=\"#e8823a\"/><path d=\"M60 62 C50 58 50 46 56 38 C58 46 62 44 64 38 C70 44 72 56 60 62 Z\" fill=\"#f6c34f\" stroke-width=\"2.4\"/></g></svg>",
+  "bed": "<svg viewBox=\"0 0 120 90\" aria-hidden=\"true\"><ellipse cx=\"60\" cy=\"80\" rx=\"50\" ry=\"7\" fill=\"rgba(46,36,24,.15)\"/><g stroke=\"#2e2418\" stroke-width=\"3\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"14\" width=\"92\" height=\"22\" rx=\"4\" fill=\"#7a5636\"/><rect x=\"18\" y=\"34\" width=\"84\" height=\"40\" fill=\"#5e4128\"/><path d=\"M24 32 H96 L94 46 H26 Z\" fill=\"#f2ecdf\"/><path d=\"M16 46 H104 V72 L98 76 L92 72 L86 76 L80 72 L74 76 L68 72 L62 76 L56 72 L50 76 L44 72 L38 76 L32 72 L26 76 L20 72 L16 76 Z\" fill=\"#ece6dc\"/><rect x=\"12\" y=\"74\" width=\"96\" height=\"8\" rx=\"2\" fill=\"#6b4a2c\"/></g></svg>",
+  "flame": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><path d=\"M20 36 C9 34 9 22 15 14 C16 20 19 20 20 15 C22 10 21 6 25 3 C25 12 32 17 30 27 C29 33 25 36 20 36 Z\" fill=\"#e8823a\" stroke=\"#2e2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M20 34 C15 32 15 26 18 22 C19 26 21 25 22 22 C25 25 26 31 20 34 Z\" fill=\"#f6c34f\"/></svg>"
+ }
+}

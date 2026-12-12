@@ -57,6 +57,6 @@ func _draw() -> void:
 	draw_polyline(body, INK, 2.4)
 	draw_arc(o + Vector2(0, -5), 5.0, PI, TAU, 12, INK, 2.4)
 	draw_line(o + Vector2(-9, 1), o + Vector2(9, 1), INK, 2.4)
-	if player.state.points > 0:   # web: the Attributes tab is marked when points are waiting
+	if player.state.points > 0 or not player.state.bag.fresh.is_empty():   # web: something new to look at
 		draw_circle(c + Vector2(15, -14), 5.0, Color("d9a441"))
 		draw_arc(c + Vector2(15, -14), 5.0, 0, TAU, 12, INK, 1.6)

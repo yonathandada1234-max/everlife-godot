@@ -198,7 +198,7 @@ func aim_end() -> void:
 ## Web hurt(): the Feid Shield first, then the Druid's clsHurt. true = the blow is fully taken by someone else,
 ## otherwise the share that gets through.
 func on_hurt(dir: Vector2, n: float) -> Variant:
-	var through := feid.shield.block(dir, n * 20.0)
+	var through := feid.shield.block(dir, maxf(1.0, n * 20.0 - state().bag.armor()))
 	if through <= 0.0:
 		player.inv = maxf(player.inv, 0.25)
 		return true

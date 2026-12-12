@@ -20,6 +20,11 @@ static func attack_speed_mult(s: PlayerState) -> float:
 static func melee_damage(s: PlayerState, weapon_dmg: float) -> int:
 	return int(roundf(weapon_dmg + av(s, "str") * 2.0))
 
+## Web wDmg(): the equipped weapon plus twice Strength (Magic weapons: twice Magic).
+static func weapon_damage(s: PlayerState) -> float:
+	var w := ItemData.weapon(s.bag.weapon_id())
+	return float(w["dmg"]) + av(s, "mag" if String(w.get("tag", "")).begins_with("Magic") else "str") * 2.0
+
 ## Web need(L): XP needed to go from level L to L+1.
 static func level_need(level: int) -> int:
 	var n: Dictionary = GameData.of("progression")["level_need"]

@@ -74,6 +74,9 @@ func _ready() -> void:
 	_build_objects()
 	ForestWalls.new(self).build()
 	_spawn_enemies()
+	var life := ForestLife.new()
+	life.world = self
+	add_child(life)
 	_setup_cameras()
 	get_viewport().size_changed.connect(_setup_cameras)
 

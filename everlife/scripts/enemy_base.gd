@@ -47,12 +47,19 @@ func _check_kill() -> void:
 	if _rewarded:
 		return
 	_rewarded = true
+	_drop_loot()
 	var by_player := is_instance_valid(last_hit_by) and last_hit_by.is_in_group("players")
 	if by_player:
 		Progression.on_kill(last_hit_by, self)
 	last_hit_by = null
 	for p in get_tree().get_nodes_in_group("players"):
 		p.abilities.on_kill(self, by_player)
+
+## Web: every skeleton leaves Luz bones behind, whoever killed it (now and then two).
+func _drop_loot() -> void:
+	var n := 2 if randf() < 0.2 else 1
+	for j in n:
+		DropItem.spawn(get_parent(), global_position + Vector2((j - (n - 1) / 2.0) * 16.0 + randf_range(-3, 3), 10.0 + randf_range(-4, 4)), "luz")
 
 ## Redraw once per rendered frame (not per physics tick), and only when on screen.
 func _process(_dt: float) -> void:

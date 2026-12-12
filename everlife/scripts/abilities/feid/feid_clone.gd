@@ -1,7 +1,7 @@
 class_name FeidClone
 extends Node2D
 ## A copy of the player woven from Feid that fights beside them (web fwUpdClone, fwDrawClone).
-## It carries the player's weapon; weapons come with the items, so for now it punches.
+## It carries the player's weapon.
 
 const TILT := 0.78
 const ATK_TIME := 0.25
@@ -27,7 +27,7 @@ var _look := Node2D.new()
 
 func _ready() -> void:
 	add_child(_look)
-	_look.draw.connect(func(): PlayerArt.draw(_look, {"face": fs, "walk": walk, "mv": _mv, "atk": atk, "facing": facing}))
+	_look.draw.connect(func(): PlayerArt.draw(_look, PlayerArt.pose(feid.caster.state().bag, fs, walk, _mv, atk, facing)))
 
 func sparks(n: int) -> void:
 	SpellFx.burst(feid.caster.world(), global_position, FeidPassives.COLORS, n, 140.0, 30.0)
@@ -38,10 +38,10 @@ func unravel() -> void:
 	sparks(20)
 	queue_free()
 
-## Web fwCloneDmg(): the player's punch, at the clone's share of strength.
+## Web fwCloneDmg(): the player's weapon, at the clone's share of strength.
 func damage() -> int:
 	var s := feid.caster.state()
-	var base := Player.FISTS_DMG + Stats.av(s, "str") * 2.0 + feid.passives.infusion()
+	var base := Stats.weapon_damage(s) + feid.passives.infusion()
 	var emp := 1.0 + emp_pct if emp_until > FeidPassives.now_s() else 1.0
 	return int(roundf(roundf(base) * pct * emp))
 
@@ -82,7 +82,7 @@ func _physics_process(dt: float) -> void:
 		if cd <= 0.0 and atk <= 0.0 and d <= 56.0 + 14.0:
 			atk = ATK_TIME
 			_hit_done = false
-			cd = Player.FISTS_CD / Stats.attack_speed_mult(feid.caster.state()) * 1.05
+			cd = float(ItemData.weapon(feid.caster.state().bag.weapon_id())["cd"]) / Stats.attack_speed_mult(feid.caster.state()) * 1.05
 	else:
 		cd = maxf(cd - dt, 0.0)
 		if from_player > 80.0:

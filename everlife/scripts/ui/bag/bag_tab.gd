@@ -1,0 +1,236 @@
+class_name BagTab
+extends HBoxContainer
+## The "Bag" tab (web renderInv + invSlots): the character with Head and Weapon on the left, the bag on the right.
+
+var screen: CharacterScreen
+var selected := ""
+var message := ""
+
+var bag: Inventory:
+	get:
+		return screen.player.state.bag
+
+func _ready() -> void:
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if selected == "":
+		selected = bag.weapon_id() if bag.weapon_id() != "" else "fists"
+	add_theme_constant_override("separation", int(BagUI.u(self) * 2))
+	_build()
+
+## Tap selects; a second tap within 0.42 s equips / removes / eats (web tapItem).
+func tap(id: String) -> void:
+	var now := Time.get_ticks_msec()
+	if id != "fists" and screen.last_tap["id"] == id and now - screen.last_tap["t"] < 420:
+		screen.last_tap = {"id": "", "t": 0}
+		_toggle(id)
+		return
+	screen.last_tap = {"id": id, "t": now}
+	selected = id
+	message = ""
+	bag.fresh.erase(id)
+	screen.render()
+
+func _toggle(id: String) -> void:
+	message = ItemActions.toggle(screen.player, id)
+	selected = id
+	screen.render()
+
+func _build() -> void:
+	var u := BagUI.u(self)
+	var panel_w := get_viewport_rect().size.x - u * 8 - 24
+	var right_w := panel_w / 2.15
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.15
+	add_child(left)
+	_build_character(left)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(right)
+	right.add_child(BagUI.label(self, "In your bag", 5.0))
+	_build_grid(right, floorf((right_w - 5 * u * 1.2 - 16) / 6.0))
+	_build_detail(right)
+
+# ---- left side ----
+func _build_character(left: VBoxContainer) -> void:
+	var u := BagUI.u(self)
+	var abil := HBoxContainer.new()
+	abil.alignment = BoxContainer.ALIGNMENT_CENTER
+	abil.add_theme_constant_override("separation", int(u * 1.4))
+	left.add_child(abil)
+	for kind in [["Active", "active"], ["Passive", "passive"]]:
+		abil.add_child(BagUI.label(self, kind[0], 3.6, Color(MenuStyle.INK, 0.75)))
+		for key in [kind[1], kind[1] + "2"]:
+			var id: String = bag.gear[key] if bag.gear[key] != null else ""
+			abil.add_child(BagUI.tile(u * 8, id, false, tap.bind(id) if id != "" else Callable(), id == ""))
+	var wrap := HBoxContainer.new()
+	wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(wrap)
+	var doll := DollPreview.new()
+	doll.player = screen.player
+	doll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	doll.size_flags_stretch_ratio = 0.8
+	wrap.add_child(doll)
+	var eq := VBoxContainer.new()
+	eq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eq.alignment = BoxContainer.ALIGNMENT_CENTER
+	wrap.add_child(eq)
+	var head: String = bag.gear["head"] if bag.gear["head"] != null else ""
+	eq.add_child(_slot("Head", head, ItemData.title(head) if head != "" else "Empty",
+		"Armor %d" % ItemData.gear(head)["def"] if head != "" else "—", 8.5, selected == head and head != ""))
+	var w := bag.weapon_id()
+	var worn := w if w != "" else "fists"
+	eq.add_child(_slot("Weapon", worn, ItemData.title(worn), "Attack %d" % int(roundf(_weapon_attack(w))), 12.0, selected == worn))
+	var sum := HBoxContainer.new()
+	sum.alignment = BoxContainer.ALIGNMENT_CENTER
+	sum.add_theme_constant_override("separation", int(u * 4))
+	left.add_child(sum)
+	var st: PlayerState = screen.player.state
+	var attack := int(roundf((Stats.weapon_damage(st) + screen.player.abilities.feid.passives.infusion()) * screen.player.abilities.feid.passives.empower()))
+	for t in ["Health %d/%d" % [int(ceilf(maxf(0.0, st.hp))), int(st.max_hp)], "Mana %d/%d" % [int(st.mana), Stats.max_mana(st)], "Attack %d" % attack, "Armor %d" % bag.armor()]:
+		sum.add_child(BagUI.label(self, t, 3.8))
+
+func _slot(kind: String, id: String, title: String, sub: String, icon_u: float, sel: bool) -> Control:
+	var u := BagUI.u(self)
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	var bg := BagUI.SEL if sel else (BagUI.FILL if id != "" else Color(0, 0, 0, 0))
+	for st in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(st, BagUI.box(bg, 2, 4))
+	var v := VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 0)
+	b.add_child(v)
+	var parts: Array = [BagUI.label(self, kind, 2.8, Color(MenuStyle.INK, 0.7))]
+	if id != "":
+		var t := TextureRect.new()
+		t.texture = CrystalUI.icon(id)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(u * icon_u, u * icon_u)
+		parts.append(t)
+	parts.append(BagUI.label(self, title, 3.6))
+	parts.append(BagUI.label(self, sub, 3.0, Color(MenuStyle.INK, 0.8)))
+	for p in parts:
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if p is Label:
+			p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(p)
+	b.custom_minimum_size = Vector2(0, u * (icon_u + 15))
+	if id != "":
+		b.pressed.connect(tap.bind(id))
+	return b
+
+## Web wDmg(it) for an item that may not be the one in the hand.
+func _weapon_attack(id: String) -> float:
+	var it := ItemData.weapon(id)
+	var key := "mag" if String(it.get("tag", "")).begins_with("Magic") else "str"
+	return float(it["dmg"]) + Stats.av(screen.player.state, key) * 2.0 + screen.player.abilities.feid.passives.infusion()
+
+# ---- right side ----
+func _build_grid(right: VBoxContainer, px: float) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 6
+	for k in ["h_separation", "v_separation"]:
+		grid.add_theme_constant_override(k, int(BagUI.u(self) * 1.2))
+	right.add_child(grid)
+	var ids: Array = bag.own.filter(func(id): return not bag.is_worn(id))
+	var db := ItemData.db()
+	for id in ["luz", "coal", "branch"] + db["materials"].keys() + db["food"].keys():
+		if bag.count(id) > 0:
+			ids.append(id)
+	for id in ids:
+		var b := BagUI.tile(px, id, selected == id, tap.bind(id))
+		if bag.count(id) > 0:
+			BagUI.badge(self, b, str(bag.count(id)), Vector2(px * 0.55, px * 0.55))
+		if id in bag.quick:
+			BagUI.badge(self, b, "Q", Vector2(4, 0))
+		if bag.fresh.has(id):
+			BagUI.dot(b, Vector2(px - 9, -4))
+		grid.add_child(b)
+	for i in range(ids.size(), maxi(18, int(ceilf(ids.size() / 6.0)) * 6)):
+		grid.add_child(BagUI.tile(px, "", false, Callable(), true))
+
+func _build_detail(right: VBoxContainer) -> void:
+	var id := selected
+	if id == "" or (id != "fists" and not bag.has(id)):
+		if message != "":
+			right.add_child(BagUI.paragraph(self, message, 3.8))
+		return
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", BagUI.box(BagUI.FILL, 2, 10))
+	right.add_child(frame)
+	var v := VBoxContainer.new()
+	frame.add_child(v)
+	if message != "":
+		v.add_child(BagUI.paragraph(self, message, 3.8, Color("3f6b33")))
+	var chips := HFlowContainer.new()
+	var buttons := HBoxContainer.new()
+	var known := bag.known.has(id)
+	var title := BagUI.paragraph(self, ItemData.title(id, known), 5.0)
+	v.add_child(title)
+	v.add_child(chips)
+	var chip := func(text: String, kind := "") -> void: chips.add_child(BagUI.chip(self, text, kind))
+	var text := ""
+	var drop := func() -> void:
+		if ItemActions.drop(screen.player, id):
+			if not bag.has(id):
+				selected = ""
+			screen.render()
+	if ItemData.is_food(id):
+		var f: Dictionary = ItemData.db()["food"][id]
+		var sure := f.has("known") or known
+		chip.call("Food", "m")
+		if sure:
+			var e := int(f["eff"])
+			chip.call("+%d health" % e if e > 0 else ("%d health" % e if e < 0 else "No effect"), "d" if e > 0 else ("w" if e < 0 else ""))
+		else:
+			chip.call("Effect: ???")
+		chip.call("You have %d" % bag.count(id))
+		text = f["d"] if sure else "%s You don’t know what it does yet. Eat one to find out." % f["ud"]
+		buttons.add_child(BagUI.button(self, "Eat", 5.0, _toggle.bind(id)))
+		buttons.add_child(BagUI.button(self, "Unequip" if id in bag.quick else "Equip", 5.0, func() -> void:
+			ItemActions.toggle_quick(bag, id)
+			screen.render(), BagUI.FILL))
+		buttons.add_child(BagUI.button(self, "Drop", 5.0, drop, BagUI.FILL))
+	elif id == "fists" or ItemData.is_gear(id):
+		var it := ItemData.gear(id)
+		var slot: String = it["slot"]
+		if slot == "weapon":
+			var total := int(roundf(_weapon_attack("" if id == "fists" else id)))
+			chip.call("Attack %d" % total + (" (%d +%d)" % [it["dmg"], total - int(it["dmg"])] if total > int(it["dmg"]) else ""), "w")
+			var cd := float(it["cd"])
+			var rate := snappedf(Stats.attack_speed_mult(screen.player.state) / cd, 0.1)
+			chip.call("Speed %s · %s/s" % ["Very fast" if cd <= 0.3 else ("Fast" if cd <= 0.45 else ("Slow" if cd >= 0.75 else "Medium")), str(rate).trim_suffix(".0")], "d")
+			chip.call(it["tag"], "m")
+			chip.call("Range: %s" % it["rng"])
+		elif slot == "active" or slot == "passive":
+			for c in it.get("chips", []):
+				chip.call(c["t"], c["c"])
+		elif slot == "key":
+			chip.call("Key item", "m")
+		else:
+			chip.call("Armor %d" % it["def"], "d")
+			chip.call("Blocks %d damage from every hit" % it["def"])
+		text = it["d"]
+		var worn := bag.is_worn(id)
+		if id != "fists" and slot != "key":
+			buttons.add_child(BagUI.button(self, "Remove" if worn else "Equip", 5.0, _toggle.bind(id), BagUI.FILL if worn else MenuStyle.GOLD))
+			if not worn:
+				buttons.add_child(BagUI.button(self, "Drop", 5.0, drop, BagUI.FILL))
+	else:
+		var db := ItemData.db()
+		var m: Dictionary = db["materials"][id] if db["materials"].has(id) else db["misc"][id]
+		chip.call(m.get("tag", m.get("chip", "")), "m")
+		chip.call("You have %d" % bag.count(id))
+		text = m["d"]
+		buttons.add_child(BagUI.button(self, "Drop", 5.0, drop, BagUI.FILL))
+	v.add_child(BagUI.paragraph(self, text, 3.6))
+	v.add_child(buttons)
