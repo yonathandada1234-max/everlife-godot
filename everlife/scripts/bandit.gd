@@ -34,6 +34,9 @@ func take_hit(dmg: int, dir: Vector2) -> void:
 func hit_sound() -> String:
 	return "flesh"
 
+func is_boss() -> bool:
+	return true
+
 func is_big() -> bool:
 	return true   # web isBoss(BN)
 

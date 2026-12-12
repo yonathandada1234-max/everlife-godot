@@ -25,6 +25,7 @@ var ws: float:                    # web WS: wind strength
 		return wind.strength
 var bandit: Node              # web BN
 var story := StoryState.new()
+var king: BoneKing
 var life: ForestLife
 var rock_moved := false           # web ROCK.moved
 var stones: Array = []
@@ -88,6 +89,10 @@ func _ready() -> void:
 	_build_objects()
 	ForestWalls.new(self).build()
 	_spawn_enemies()
+	king = BoneKing.new()
+	king.story = story
+	king.position = BoneKing.HOME
+	actors.add_child(king)
 	var tom := Tom.new()
 	tom.story = story
 	actors.add_child(tom)

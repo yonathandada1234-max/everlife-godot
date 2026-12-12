@@ -127,6 +127,7 @@ func _melee_hit() -> void:
 				e.take_hit(dmg, Vector2(dx / l, dy / l))
 
 func _respawn() -> void:
+	get_tree().call_group("bosses", "on_player_respawn")
 	state.hp = state.max_hp
 	global_position = spawn_pos
 	inv = 1.0

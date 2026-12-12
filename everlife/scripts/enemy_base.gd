@@ -33,6 +33,14 @@ var hit_reach := 80.0    # player melee reach before the fists factor
 var _aph := 0.0
 var _last := Vector2.ZERO
 
+## Bosses (web isBoss): never pushed around, and worth more class XP.
+func is_boss() -> bool:
+	return false
+
+## Web clsKill: o.xp, else 120 for a boss, else 10. Bosses set no o.xp there, so they all count 120.
+func class_xp_value() -> float:
+	return 120.0 if is_boss() else xp_value()
+
 ## Kill rewards go to the player who landed the last blow. Deaths caused by the bandit or skeletons give nothing (web _byBN/_bySk).
 var status := EnemyStatus.new()   # rooted / slowed / poisoned / underground
 var last_hit_by: Node = null

@@ -52,7 +52,7 @@ func hit(o: Node, n: float, dir: Vector2) -> void:
 
 ## Web fwSz(): 0 small, 1 medium, 2 large, 3 boss (never moved).
 func size_of(o: Node) -> int:
-	if o is Bandit:
+	if o.is_boss():
 		return 3
 	if o.is_big() or o.max_hp >= 100:
 		return 2

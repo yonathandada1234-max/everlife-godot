@@ -50,7 +50,7 @@ static func editor_set(player: Node, key: String, value: int) -> void:
 ## An enemy was killed by this player: Feid XP (o.xp, else bandit 60, else 10) and class XP.
 static func on_kill(player: Node, enemy: Node) -> void:
 	var xp: float = enemy.xp_value()
-	ClassRules.kill_xp(player, xp)
+	ClassRules.kill_xp(player, enemy.class_xp_value())
 	gain_xp(player, xp)
 
 static func _toast(player: Node, s: String) -> void:

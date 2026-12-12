@@ -6,8 +6,9 @@ extends Resource
 @export var tom_met := false    # web Q.met
 @export var tom_stone := false  # web FS.tom: Mewen's Stone was handed over (the stone itself arrives with the Feid Stones)
 @export var bone_done := false  # web B.done: the Bone King is dead
+@export var crown_taken := false
 
-const KEYS := ["quest", "tom_met", "tom_stone", "bone_done"]
+const KEYS := ["quest", "tom_met", "tom_stone", "bone_done", "crown_taken"]
 
 func to_dict() -> Dictionary:
 	var d := {}

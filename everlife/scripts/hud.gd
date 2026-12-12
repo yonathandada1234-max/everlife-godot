@@ -20,6 +20,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	player = get_node_or_null(player_path)
+	add_child(BossBar.new())
 	var pause := PauseMenu.new()
 	pause.player = player
 	add_child(pause)

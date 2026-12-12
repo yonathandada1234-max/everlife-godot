@@ -22,8 +22,16 @@ static func write(world: ForestWorld) -> Dictionary:
 			drops.append([q.position.x, q.position.y, q.id, q.natural])
 	return {"story": world.story.to_dict(), "bn": world.bandit.hp <= 0, "pk": stones, "cv": world.rock_moved, "pl": plants, "gq": world.life.grow_times(), "dp": drops}
 
+## Does a player already have the crown (or traded it away)?
+static func tree_has_crown(world: ForestWorld) -> bool:
+	return world.story.crown_taken
+
 static func apply(d: Dictionary, world: ForestWorld) -> void:
 	world.story.from_dict(d.get("story", {}))
+	if world.story.bone_done:
+		world.king.settle()
+		if not tree_has_crown(world):   # web d.dr: still lying by the throne
+			CrownDrop.spawn(world.actors, BoneKing.HOME + Vector2(0, 30))
 	var stones: Array = d["pk"]
 	for i in mini(stones.size(), world.stones.size()):
 		world.stones[i].put(Vector2(stones[i][0], stones[i][1]))
