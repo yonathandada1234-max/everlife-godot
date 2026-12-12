@@ -54,6 +54,7 @@ func _ready() -> void:
 	b_edc = _add("Editor · Continue", MenuStyle.ICE)
 	b_cont.pressed.connect(_on_continue)
 	b_new.pressed.connect(_on_new)
+	b_set.pressed.connect(_on_settings.bind(col))
 	b_ed.pressed.connect(_on_editor)
 	b_edc.pressed.connect(_on_editor_continue)
 	_build_confirm(col)
@@ -139,6 +140,32 @@ func _apply_sizes() -> void:
 	row.add_theme_constant_override("separation", int(u * 2.0))
 	for b in [row.get_node("Yes"), row.get_node("No")]:
 		MenuStyle.size_button(b, u, 7.0, 40.0, 4.0, 0.8)
+
+## web bSet: the volume settings over the home screen.
+func _on_settings(col: VBoxContainer) -> void:
+	var u := MenuStyle.u(self)
+	_menu.visible = false
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", MenuStyle.box(MenuStyle.PAPER, u * 6.0, u * 4.0))
+	col.add_child(card)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", int(u * 3.0))
+	card.add_child(v)
+	var title := Label.new()
+	title.text = "Settings"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", MenuStyle.FONT_TITLE)
+	title.add_theme_font_size_override("font_size", int(u * 11.0))
+	title.add_theme_color_override("font_color", MenuStyle.INK)
+	v.add_child(title)
+	v.add_child(SoundSettings.new(u))
+	var back := MenuStyle.button("Back", MenuStyle.GOLD)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	MenuStyle.size_button(back, u, 7.0, 40.0, 4.0, 0.8)
+	back.pressed.connect(func():
+		card.queue_free()
+		_refresh())
+	v.add_child(back)
 
 func _on_continue() -> void:
 	if GameFlow.has_save():

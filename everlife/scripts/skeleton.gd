@@ -106,7 +106,10 @@ func _swing_hit() -> void:
 	if l < HIT_RANGE:
 		var a := absf(angle_difference(atan2(ddy, ddx), atan2(ay, ax)))
 		if a < 1.2:
+			var before: float = q.state.hp if q.is_in_group("players") else 0.0
 			hurt_target(q, Vector2(ddx / l, ddy / l), PLAYER_KNOCK, ENEMY_DMG_MULT * dmm, 25.0)
+			if q.is_in_group("players") and q.state.hp < before:
+				Snd.play("hit_sword", q.global_position, false, 1.06)
 
 # ---- Look: port of drawF() ----
 func _draw() -> void:

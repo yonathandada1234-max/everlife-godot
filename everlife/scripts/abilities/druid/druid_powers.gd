@@ -141,6 +141,8 @@ func _wake(chosen: Variant) -> bool:
 		same.pop_front().die()
 	var b := Creatures.base(caster.state(), kind)
 	o.set_awake(true)
+	Snd.play("rustle", o.global_position)
+	Snd.play("crk", o.global_position)
 	var a := Creature.new()
 	a.powers = self
 	a.kind = kind
@@ -186,6 +188,8 @@ func _root(chosen: Variant) -> bool:
 				_grip(o, "web", t)
 				n += 1
 	SpellFx.burst(caster.world(), T.global_position, SpellFx.DIRT, 18)
+	Snd.play("rock", T.global_position, true)
+	Snd.play("crk", T.global_position)
 	caster.ability_xp(num("root", "xp"))
 	return true
 
@@ -225,6 +229,8 @@ func _spore(at: Variant) -> bool:
 	c.drift = rk("d_spore", "drift") > 0
 	spawn(c, pos)
 	clouds.append(c)
+	Snd.play("splash", pos)
+	Snd.play("rustle", pos)
 	SpellFx.line(caster.world(), "pod", player.global_position + Vector2(0, -30), pos + Vector2(0, -10), 0.3)
 	return true
 
@@ -243,6 +249,7 @@ func _bloom(at: Variant) -> bool:
 		var off := Vector2(-70.0 if player.face_side > 0 else 70.0, 10.0)
 		_flower(pos + off, R * num("bloom", "twin_R"), n, h * num("bloom", "twin_heal"), 1.2, 0.7)
 	SpellFx.burst(caster.world(), pos, SpellFx.LEAVES, 16, 120.0, 20.0)
+	Snd.play("ward", pos)
 	return true
 
 func _flower(pos: Vector2, R: float, n: int, h: float, first: float, s: float) -> void:
@@ -259,6 +266,8 @@ func _flower(pos: Vector2, R: float, n: int, h: float, first: float, s: float) -
 func _thorn() -> bool:
 	caster.start_timer("d_thorn", num("thorn", "dur") + num("thorn", "dur_r") * rk("d_thorn", "last"))
 	thorn_xp = 0
+	Snd.play("rustle", player.global_position)
+	Snd.play("crk", player.global_position)
 	SpellFx.burst(caster.world(), player.global_position, SpellFx.LEAVES, 14, 140.0, 40.0)
 	caster.ability_xp(num("thorn", "xp"))
 	return true

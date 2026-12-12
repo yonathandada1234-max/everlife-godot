@@ -59,5 +59,6 @@ static func _node(s: ClassScreen, id: String, q: Dictionary) -> PanelContainer:
 	else:
 		v.add_child(CrystalUI.button("Upgrade · 1 point", U * 3.4, func() -> void:
 			if ClassRules.buy(s.player, id, q["id"]):
+				Snd.play("pick")
 				s.render(), false, not ClassRules.can_buy(cs, id, q)))
 	return panel

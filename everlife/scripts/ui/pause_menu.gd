@@ -23,6 +23,7 @@ func _center() -> Vector2:
 func _input(e: InputEvent) -> void:
 	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
 	if press and not is_open() and not get_tree().paused and e.position.distance_to(_center()) < 30.0:
+		Snd.play("click")
 		open()
 		get_viewport().set_input_as_handled()
 
@@ -62,12 +63,27 @@ func open() -> void:
 func _build(v: VBoxContainer) -> void:
 	var u := MenuStyle.u(self)
 	v.add_child(_title("Paused"))
-	for entry in [["Resume", MenuStyle.GOLD, close], ["Back to home", MenuStyle.PAPER, _home]]:
+	for entry in [["Resume", MenuStyle.GOLD, close], ["Settings", MenuStyle.PAPER, _settings.bind(v)], ["Back to home", MenuStyle.PAPER, _home]]:
 		var b := MenuStyle.button(entry[0], entry[1])
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		MenuStyle.size_button(b, u, 7.0, 40.0, 4.0, 0.8)
 		b.pressed.connect(entry[2])
 		v.add_child(b)
+
+func _settings(v: VBoxContainer) -> void:
+	for c in v.get_children():
+		c.queue_free()
+	var u := MenuStyle.u(self)
+	v.add_child(_title("Settings"))
+	v.add_child(SoundSettings.new(u))
+	var back := MenuStyle.button("Back", MenuStyle.GOLD)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	MenuStyle.size_button(back, u, 7.0, 40.0, 4.0, 0.8)
+	back.pressed.connect(func():
+		for c in v.get_children():
+			c.queue_free()
+		_build(v))
+	v.add_child(back)
 
 func _title(text: String) -> Label:
 	var l := Label.new()

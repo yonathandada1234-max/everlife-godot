@@ -37,6 +37,7 @@ func raise() -> bool:
 	_fade = 0.0
 	var aim: Dictionary = feid.caster.aim
 	dir = aim["dir"] if aim["on"] and aim["id"] == "f_shield" and aim["moved"] else feid.player.facing
+	Snd.play("ward")
 	feid.caster.start_timer("f_shield", FeidPowers.num("shield", "dur") + FeidPowers.num("shield", "durR") * feid.rk("f_shield", "sus"))
 	SpellFx.burst(feid.caster.world(), feid.player.global_position + Vector2(dir.x * 40.0, dir.y * 30.0), FeidPassives.COLORS, 10, 100.0, 30.0)
 	return true
@@ -53,6 +54,7 @@ func _break() -> void:
 	var at := feid.player.global_position + Vector2(dir.x * radius(), dir.y * radius() * TILT)
 	lower()
 	_fade = 0.0
+	Snd.play("shatter", at)
 	SpellFx.burst(feid.caster.world(), at, FeidPassives.COLORS, 18, 180.0, 40.0)
 
 ## Returns how much of a blow gets through after the wall takes it (0 = all stopped).

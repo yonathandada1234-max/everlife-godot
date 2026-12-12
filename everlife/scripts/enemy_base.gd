@@ -28,6 +28,7 @@ var mvb := 0.0    # smoothed "is moving" (web aMv)
 var home := Vector2.ZERO
 var target: Node2D
 var foe: Node2D          # web o.foe: the bandit, if the bandit hit this enemy
+var quiet_hit := false    # the weapon sample already covered this blow
 var hit_reach := 80.0    # player melee reach before the fists factor
 var _aph := 0.0
 var _last := Vector2.ZERO
@@ -54,6 +55,16 @@ func _check_kill() -> void:
 	last_hit_by = null
 	for p in get_tree().get_nodes_in_group("players"):
 		p.abilities.on_kill(self, by_player)
+
+## What a blow on this body sounds like (web impact()).
+func hit_sound() -> String:
+	return "bone"
+
+func _impact(soft := false) -> void:
+	if quiet_hit:
+		quiet_hit = false
+		return
+	Snd.play("crk" if soft else hit_sound(), global_position, hp <= 0 or is_big())
 
 ## A save says this one is already dead: no rewards for it.
 func mark_rewarded() -> void:
@@ -121,6 +132,8 @@ func surface() -> void:
 		return
 	status.under = false
 	status.root_t = 0.0
+	if hp > 0:
+		Snd.play("rock", global_position)
 	kx = 0.0
 	ky = 0.0
 	visible = true
@@ -140,6 +153,7 @@ func magic_hit(n: int, dir: Vector2, kb: float, who: Node, soft := false) -> voi
 		ky = dir.y * k * TILT
 	if hp <= 0:
 		dead = RESPAWN_TIME
+	_impact(soft)
 	if not soft:
 		_on_hit()
 
@@ -154,6 +168,7 @@ func take_hit(dmg: int, dir: Vector2) -> void:
 	ag = 6.0
 	if hp <= 0:
 		dead = RESPAWN_TIME
+	_impact()
 	_on_hit()
 
 ## The bandit hits this enemy (web hitAny(...,'bn')): flat damage, knockback 220, and it now fights the bandit.
@@ -169,6 +184,7 @@ func hit_by_bandit(n: float, dir: Vector2, who: Node) -> void:
 	foe = who
 	if hp <= 0:
 		dead = RESPAWN_TIME
+	_impact()
 	_on_hit()
 
 ## A rolling stone hits this enemy (web rockHits -> hitAny(...,'p'), then knockback 360 / big 520).
@@ -183,6 +199,7 @@ func hit_by_rock(n: float, dir: Vector2, is_big: bool) -> void:
 	ag = 6.0
 	if hp <= 0:
 		dead = RESPAWN_TIME
+	_impact()
 	_on_hit()
 
 ## Web skTarget(): the bandit if it hit us and is within 380, otherwise the nearest living player.

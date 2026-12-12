@@ -21,6 +21,7 @@ func _physics_process(dt: float) -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		if p.is_alive() and Vector2(p.global_position.x - position.x, (p.global_position.y - position.y) / TILT).length() < 26.0:
 			ItemActions.receive(p, kind)
+			Snd.play("pick")
 			life.picked()
 			queue_free()
 			return

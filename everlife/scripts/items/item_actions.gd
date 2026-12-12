@@ -66,6 +66,7 @@ static func eat(p: Node, id: String) -> String:
 	if bag.count(id) <= 0:
 		return ""
 	bag.counts[id] = bag.count(id) - 1
+	Snd.play("eat")
 	var f: Dictionary = ItemData.db()["food"][id]
 	var was := f.has("known") or bag.known.has(id)
 	bag.known[id] = true

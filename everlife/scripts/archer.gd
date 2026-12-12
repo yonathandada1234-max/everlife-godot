@@ -99,6 +99,7 @@ func _physics_process(dt: float) -> void:
 			a.vel = Vector2(ax * ARROW_SPEED, ay * ARROW_SPEED * TILT)
 			a.n = ARROW_DMG_MULT * dmm
 			get_parent().add_child(a)
+			Snd.play("arrow", global_position)
 			st = "idle"
 			cd = 1.15 + randf() * 0.5
 

@@ -33,6 +33,7 @@ func _physics_process(dt: float) -> void:
 			continue
 		if p.is_alive() and (not luz or _t > 0.6) and pd < (34.0 if luz else 28.0):
 			ItemActions.receive(p, id)
+			Snd.play("pick_luz" if luz else "pick")
 			queue_free()
 			return
 

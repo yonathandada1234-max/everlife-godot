@@ -1,0 +1,861 @@
+{
+ "sounds": {
+  "swing_fists": {
+   "files": [
+    "synth/swing_fists_1.wav",
+    "synth/swing_fists_2.wav"
+   ],
+   "vol": 0.09
+  },
+  "bone": {
+   "files": [
+    "synth/bone_1.wav",
+    "synth/bone_2.wav",
+    "synth/bone_3.wav"
+   ],
+   "vol": 0.474
+  },
+  "bone_big": {
+   "files": [
+    "synth/bone_big_1.wav",
+    "synth/bone_big_2.wav",
+    "synth/bone_big_3.wav"
+   ],
+   "vol": 0.556
+  },
+  "flesh": {
+   "files": [
+    "synth/flesh_1.wav",
+    "synth/flesh_2.wav"
+   ],
+   "vol": 0.512
+  },
+  "flesh_big": {
+   "files": [
+    "synth/flesh_big_1.wav",
+    "synth/flesh_big_2.wav"
+   ],
+   "vol": 0.522
+  },
+  "shade": {
+   "files": [
+    "synth/shade_1.wav",
+    "synth/shade_2.wav"
+   ],
+   "vol": 0.321
+  },
+  "shade_big": {
+   "files": [
+    "synth/shade_big_1.wav",
+    "synth/shade_big_2.wav"
+   ],
+   "vol": 0.342
+  },
+  "hurt": {
+   "files": [
+    "synth/hurt_1.wav",
+    "synth/hurt_2.wav"
+   ],
+   "vol": 0.666
+  },
+  "crk": {
+   "files": [
+    "synth/crk_1.wav",
+    "synth/crk_2.wav",
+    "synth/crk_3.wav"
+   ],
+   "vol": 0.163,
+   "pos": true
+  },
+  "arrow": {
+   "files": [
+    "synth/arrow_1.wav",
+    "synth/arrow_2.wav"
+   ],
+   "vol": 0.131,
+   "pos": true
+  },
+  "boom": {
+   "files": [
+    "synth/boom_1.wav",
+    "synth/boom_2.wav"
+   ],
+   "vol": 0.849,
+   "pos": true
+  },
+  "boom_big": {
+   "files": [
+    "synth/boom_big_1.wav",
+    "synth/boom_big_2.wav"
+   ],
+   "vol": 0.81,
+   "pos": true
+  },
+  "zap_small": {
+   "files": [
+    "synth/zap_small_1.wav",
+    "synth/zap_small_2.wav"
+   ],
+   "vol": 0.59
+  },
+  "pick": {
+   "files": [
+    "synth/pick_1.wav",
+    "synth/pick_2.wav"
+   ],
+   "vol": 0.155
+  },
+  "pick_luz": {
+   "files": [
+    "synth/pick_luz.wav"
+   ],
+   "vol": 0.17
+  },
+  "eat": {
+   "files": [
+    "synth/eat_1.wav",
+    "synth/eat_2.wav"
+   ],
+   "vol": 0.16
+  },
+  "ignite": {
+   "files": [
+    "synth/ignite.wav"
+   ],
+   "vol": 0.264,
+   "pos": true
+  },
+  "splash": {
+   "files": [
+    "synth/splash_1.wav",
+    "synth/splash_2.wav"
+   ],
+   "vol": 0.205,
+   "pos": true
+  },
+  "rustle": {
+   "files": [
+    "synth/rustle_1.wav",
+    "synth/rustle_2.wav"
+   ],
+   "vol": 0.134
+  },
+  "mutter": {
+   "files": [
+    "synth/mutter_1.wav",
+    "synth/mutter_2.wav",
+    "synth/mutter_3.wav"
+   ],
+   "vol": 0.107,
+   "pos": true
+  },
+  "freeze": {
+   "files": [
+    "synth/freeze.wav"
+   ],
+   "vol": 0.717
+  },
+  "shatter": {
+   "files": [
+    "synth/shatter_1.wav",
+    "synth/shatter_2.wav"
+   ],
+   "vol": 0.352
+  },
+  "lvl": {
+   "files": [
+    "synth/lvl.wav"
+   ],
+   "vol": 0.153
+  },
+  "bird": {
+   "files": [
+    "synth/bird_1.wav",
+    "synth/bird_2.wav",
+    "synth/bird_3.wav",
+    "synth/bird_4.wav",
+    "synth/bird_5.wav",
+    "synth/bird_6.wav"
+   ],
+   "vol": 0.022
+  },
+  "cricket": {
+   "files": [
+    "synth/cricket_1.wav",
+    "synth/cricket_2.wav"
+   ],
+   "vol": 0.01
+  },
+  "crackle": {
+   "files": [
+    "synth/crackle_1.wav",
+    "synth/crackle_2.wav",
+    "synth/crackle_3.wav",
+    "synth/crackle_4.wav"
+   ],
+   "vol": 0.069
+  },
+  "swing": {
+   "files": [
+    "sfx/swing.mp3"
+   ],
+   "vol": 0.5,
+   "rate": [
+    0.95,
+    1.05
+   ]
+  },
+  "swing_lsword": {
+   "files": [
+    "sfx/swing.mp3"
+   ],
+   "vol": 0.5,
+   "rate": [
+    0.798,
+    0.882
+   ]
+  },
+  "swing_hammer": {
+   "files": [
+    "sfx/hsmash.mp3"
+   ],
+   "vol": 0.3,
+   "rate": [
+    1.25,
+    1.35
+   ]
+  },
+  "dash": {
+   "files": [
+    "sfx/dash1.mp3",
+    "sfx/dash2.mp3",
+    "sfx/dash3.mp3"
+   ],
+   "vol": 0.32,
+   "rate": [
+    0.96,
+    1.04
+   ]
+  },
+  "bow": {
+   "files": [
+    "sfx/bow.mp3"
+   ],
+   "vol": 0.5,
+   "rate": [
+    0.97,
+    1.03
+   ]
+  },
+  "fire": {
+   "files": [
+    "sfx/fire.mp3"
+   ],
+   "vol": 0.5,
+   "rate": [
+    0.97,
+    1.03
+   ]
+  },
+  "fimp": {
+   "files": [
+    "sfx/fimp.mp3"
+   ],
+   "vol": 0.6,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "pos": true
+  },
+  "fimp_big": {
+   "files": [
+    "sfx/fimp.mp3"
+   ],
+   "vol": 0.6,
+   "rate": [
+    0.787,
+    0.853
+   ],
+   "pos": true
+  },
+  "zap": {
+   "files": [
+    "sfx/zap.mp3"
+   ],
+   "vol": 0.55,
+   "rate": [
+    0.97,
+    1.03
+   ]
+  },
+  "zap_big": {
+   "files": [
+    "sfx/zap.mp3"
+   ],
+   "vol": 0.75,
+   "rate": [
+    0.834,
+    0.886
+   ]
+  },
+  "thunder": {
+   "files": [
+    "sfx/wz.mp3"
+   ],
+   "vol": 0.85,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "pos": true
+  },
+  "rock": {
+   "files": [
+    "sfx/rockroll.mp3"
+   ],
+   "vol": 0.8,
+   "rate": [
+    1.6,
+    1.72
+   ],
+   "pos": true
+  },
+  "rock_big": {
+   "files": [
+    "sfx/rockroll.mp3"
+   ],
+   "vol": 0.95,
+   "rate": [
+    0.97,
+    1.01
+   ],
+   "pos": true
+  },
+  "ward": {
+   "files": [
+    "sfx/wardfx.mp3"
+   ],
+   "vol": 0.4,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "pos": true
+  },
+  "hsmash": {
+   "files": [
+    "sfx/hsmash.mp3"
+   ],
+   "vol": 0.55,
+   "rate": [
+    1.056,
+    1.144
+   ],
+   "pos": true
+  },
+  "hsmash_big": {
+   "files": [
+    "sfx/hsmash.mp3"
+   ],
+   "vol": 0.85,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "pos": true
+  },
+  "hthrow": {
+   "files": [
+    "sfx/hthrow.mp3"
+   ],
+   "vol": 0.7,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "pos": true
+  },
+  "ysw": {
+   "files": [
+    "sfx/ysw.mp3"
+   ],
+   "vol": 0.5,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "pos": true
+  },
+  "icex": {
+   "files": [
+    "sfx/icex.mp3"
+   ],
+   "vol": 0.42,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "pos": true
+  },
+  "icebrk": {
+   "files": [
+    "sfx/icebrk.mp3"
+   ],
+   "vol": 0.8,
+   "rate": [
+    0.97,
+    1.03
+   ]
+  },
+  "mfreeze": {
+   "files": [
+    "sfx/mfz.mp3"
+   ],
+   "vol": 0.6,
+   "rate": [
+    1,
+    1
+   ]
+  },
+  "click": {
+   "files": [
+    "sfx/click.mp3"
+   ],
+   "vol": 0.55,
+   "rate": [
+    0.97,
+    1.03
+   ]
+  },
+  "hit_sword": {
+   "files": [
+    "sfx/sw1.mp3",
+    "sfx/sw2.mp3"
+   ],
+   "vol": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "pos": true
+  },
+  "hit_lsword": {
+   "files": [
+    "sfx/lsw.mp3"
+   ],
+   "vol": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "pos": true
+  },
+  "hit_punch": {
+   "files": [
+    "sfx/pun.mp3"
+   ],
+   "vol": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "pos": true
+  },
+  "hit_arrow": {
+   "files": [
+    "sfx/arw.mp3"
+   ],
+   "vol": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "pos": true
+  },
+  "hit_hammer": {
+   "files": [
+    "sfx/ham.mp3"
+   ],
+   "vol": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "pos": true
+  },
+  "step_grass": {
+   "files": [
+    "sfx/step_grass.mp3"
+   ],
+   "vol": 0.065,
+   "rate": [
+    0.93,
+    1.07
+   ]
+  },
+  "step_path": {
+   "files": [
+    "sfx/step_path.mp3"
+   ],
+   "vol": 0.07,
+   "rate": [
+    0.93,
+    1.07
+   ]
+  },
+  "step_wood": {
+   "files": [
+    "sfx/step_wood.mp3"
+   ],
+   "vol": 0.08,
+   "rate": [
+    0.93,
+    1.07
+   ]
+  },
+  "step_snow": {
+   "files": [
+    "sfx/step_snow.mp3"
+   ],
+   "vol": 0.09,
+   "rate": [
+    0.93,
+    1.07
+   ]
+  }
+ },
+ "loops": {
+  "wind": {
+   "file": "synth/wind.wav",
+   "vol": 0.554
+  },
+  "water": {
+   "file": "synth/water_noise.wav",
+   "vol": 0.792
+  },
+  "rumble": {
+   "file": "synth/rumble.wav",
+   "vol": 0.184
+  },
+  "river": {
+   "file": "sfx/river.mp3",
+   "vol": 1
+  }
+ },
+ "music": {
+  "forest": "music/forest.mp3",
+  "bone": "music/bone.mp3",
+  "wiz": "music/wiz.mp3",
+  "frost": "music/frost.mp3",
+  "yeti": "music/yeti.mp3",
+  "reaper": "music/reaper.mp3",
+  "rk": "music/rk.mp3"
+ },
+ "settings": {
+  "master": 0.8,
+  "music": 0.6,
+  "snd": 0.8
+ },
+ "voices": [
+  {
+   "names": [
+    "Tom",
+    "Bear"
+   ],
+   "lines": [
+    [
+     "Whoa... a human. That’s a rare sight. I’m Tom. How are you?",
+     "tom01"
+    ],
+    [
+     "Good. Not many walk these woods and stay fine for long.",
+     "tom02"
+    ],
+    [
+     "Aren’t we all. These woods wear everyone down.",
+     "tom03"
+    ],
+    [
+     "Is there anything you want to ask me?",
+     "tom04"
+    ],
+    [
+     "Anything else on your mind?",
+     "tom05"
+    ],
+    [
+     "I’m Tom. Just an old bear who climbed a tree and never came down. Up here the skeletons can’t reach me. Mostly.",
+     "tom06"
+    ],
+    [
+     "What’s left of the old forest. Then the disaster came, and most of your kind didn’t survive it. The rest of us changed. Some learned to speak. Some stopped living and kept walking anyway.",
+     "tom07"
+    ],
+    [
+     "He sits on his stone throne in the far south-east corner of the forest. I can hear that chain of his at night.",
+     "tom08"
+    ],
+    [
+     "Then maybe you could do something for me. The Bone King has sent his skeletons after me. Could you put an end to him, please? He sits on a stone throne in the far south-east corner of the forest.",
+     "tom09"
+    ],
+    [
+     "Thank you. I owe you one.",
+     "tom10"
+    ],
+    [
+     "I understand. Just don’t wait too long.",
+     "tom11"
+    ],
+    [
+     "So it’s true... the Bone King is gone. I haven’t felt this safe in years. Thank you, human. I won’t forget it.",
+     "tom12"
+    ],
+    [
+     "Well, human... you actually defeated him.",
+     "tom13"
+    ],
+    [
+     "I have something for you.",
+     "tom14"
+    ],
+    [
+     "This stone belonged to an old friend of mine, Mewen. That was many years ago...",
+     "tom15"
+    ],
+    [
+     "I think he’d be happy knowing it’s in your hands now.",
+     "tom16"
+    ]
+   ]
+  },
+  {
+   "names": [
+    "Bambi",
+    "Deer"
+   ],
+   "lines": [
+    [
+     "A human, out here? I thought your kind was almost gone... I’m Bambi. I run a little shop here, when there’s anything to sell. But wait, before anything else. Have you seen my brother? He looks like me, wears a green coat.",
+     "bam01"
+    ],
+    [
+     "Human... any sign of my brother?",
+     "bam02"
+    ],
+    [
+     "...Antlers like mine? Green coat? And that horned bandit sitting on him like he was a log?",
+     "bam03"
+    ],
+    [
+     "...Antlers like mine? Green coat? Lying out there in the west, all alone?",
+     "bam04"
+    ],
+    [
+     "He went west to trade. I told him not to go alone. He never listened to me... I can’t sell anything right now, human. Come back in a few hours.",
+     "bam05"
+    ],
+    [
+     "Oh. Please keep looking, human. He went west, past the river.",
+     "bam06"
+    ],
+    [
+     "He went west to trade three days ago and never came back. I keep telling myself he just got lost... Human, would you look for him? He took the road west, past the river.",
+     "bam07"
+    ],
+    [
+     "Alive?! ...Oh, thank the old trees. Busy. Of course he is, he forgets the rest of us whenever he’s trading. Here, human, take this. Our mother made it. The deer will feel safe around you.",
+     "bam08"
+    ],
+    [
+     "Now, what can I get you?",
+     "bam09"
+    ],
+    [
+     "...Not now, human. Please.",
+     "bam10"
+    ],
+    [
+     "...Not now. I’m still thinking about him.",
+     "bam11"
+    ],
+    [
+     "Thank you for giving me time. I’m... better. Life goes on, even out here. You didn’t have to bring me news like that, human, but you did. Take this. It was my brother’s. The deer will answer to it, for his sake.",
+     "bam12"
+    ],
+    [
+     "He would have liked you. Now... let’s talk business.",
+     "bam13"
+    ],
+    [
+     "You’ve grown, human. I can tell. Then you might want this: an old compass. It doesn’t point north. It points to Frostmore, the snowlands far to the north-east. 10 Luz bones and it’s yours.",
+     "bam14"
+    ],
+    [
+     "Thank you for giving me time. I’m... better. Life goes on, even out here. Let’s talk business.",
+     "bam15"
+    ],
+    [
+     "Sorry about earlier. I’m better now. Let’s talk business.",
+     "bam16"
+    ],
+    [
+     "Back again? I hope that wand hasn’t burned down half the forest yet.",
+     "bam17"
+    ],
+    [
+     "Wait... is that the Bone King’s crown? You actually did it. The Fire Wand is yours, if you’re willing to part with it. Do we have a deal?",
+     "bam18"
+    ],
+    [
+     "A fair trade. Take care of that wand. It has a temper.",
+     "bam19"
+    ],
+    [
+     "Back again, human? I trade in rare things, and there’s one thing I’ve wanted for years: the Bone King’s crown. Bring it to me and I’ll give you a wand that breathes fire.",
+     "bam20"
+    ],
+    [
+     "Sorry, this is all I have right now. The shop’s been having some money troubles.",
+     "bam21"
+    ],
+    [
+     "You don’t have enough Luz bones for that.",
+     "bam22"
+    ],
+    [
+     "Pleasure doing business.",
+     "bam23"
+    ],
+    [
+     "That was the last of them. Sorry... come back tomorrow.",
+     "bam24"
+    ],
+    [
+     "Strong rope. Don’t ask where it came from.",
+     "bam25"
+    ],
+    [
+     "That was the last coil for today. Come back tomorrow.",
+     "bam26"
+    ],
+    [
+     "Most of it is blank. Whoever went out to fill it in never came back.",
+     "bam27"
+    ],
+    [
+     "Follow the needle. And dress warm.",
+     "bam28"
+    ],
+    [
+     "Take good care of it. It’s the last bow I have.",
+     "bam29"
+    ]
+   ]
+  },
+  {
+   "names": [
+    "Mermaid"
+   ],
+   "lines": [
+    [
+     "Who dares trample my reeds?! ...Wait. You’re a human? A living human? I thought your kind was gone.",
+     "mer01"
+    ],
+    [
+     "I keep this lake. Please, human, leave my reeds alone. They are the only quiet thing left in this world. Stop, and I’ll give you something in return.",
+     "mer02"
+    ],
+    [
+     "Take this charm of the tide. The water will shield you, but it drinks a little of your blood in return. It always does.",
+     "mer03"
+    ]
+   ]
+  },
+  {
+   "names": [
+    "Bandit"
+   ],
+   "lines": [
+    [
+     "Well, look at that. A lost little human. Haven’t seen one of your kind in years. Empty your pockets and maybe you walk away from this.",
+     "ban01"
+    ],
+    [
+     "...Father? But you don’t even have horns... Wait, is that why mine are so crooked? ...A secret mission. Right. I never saw you, Dad.",
+     "ban02"
+    ],
+    [
+     "Shame. Then I’ll take it the hard way.",
+     "ban03"
+    ],
+    [
+     "Brave. Stupid, but brave.",
+     "ban04"
+    ]
+   ]
+  },
+  {
+   "names": [
+    "Old Woman"
+   ],
+   "lines": [
+    [
+     "Oh! A human? My old eyes must be playing tricks... Dear, have you seen my cat? Big, fat, terribly grumpy. Mitzi. He wandered off toward the mountains in the south and hasn’t come back.",
+     "gra01"
+    ],
+    [
+     "Any sign of Mitzi? He likes the foot of the mountains, down south. Don’t ask me why.",
+     "gra02"
+    ],
+    [
+     "Mitzi’s home, sleeping like nothing happened, the old fool. Thank you for... not. Well. Thank you.",
+     "gra03"
+    ],
+    [
+     "...Mitzi?",
+     "gra04"
+    ],
+    [
+     "Mitzi, stop! Come, let’s go.",
+     "gra05"
+    ]
+   ]
+  },
+  {
+   "names": [
+    "Giant"
+   ],
+   "lines": [
+    [
+     "Hm? Little one... please, stop that.",
+     "gia01"
+    ],
+    [
+     "I said stop.",
+     "gia02"
+    ],
+    [
+     "I need to stay standing here. Stop bothering me.",
+     "gia03"
+    ],
+    [
+     "Sorry, master.",
+     "gia04"
+    ]
+   ]
+  },
+  {
+   "names": [
+    "Hooded Stranger"
+   ],
+   "lines": [
+    [
+     "There’s still time before the right moment. Don’t try to hasten what is meant to come late.",
+     "str01"
+    ]
+   ]
+  }
+ ]
+}

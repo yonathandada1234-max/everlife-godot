@@ -23,6 +23,7 @@ var _mv := 0.0
 var _age := 0.0
 var _target: Node = null
 var _trail: Array = []
+var _step_k := 0
 var _look := Node2D.new()
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func unravel() -> void:
 	if is_queued_for_deletion():
 		return
 	sparks(20)
+	Snd.play("shade", global_position, true)
 	queue_free()
 
 ## Web fwCloneDmg(): the player's weapon, at the clone's share of strength.
@@ -93,6 +95,11 @@ func _physics_process(dt: float) -> void:
 				facing = Vector2(fs, 0)
 	if moving:
 		walk += dt * 12.0
+		if int(floor(walk / PI)) != _step_k:
+			_step_k = int(floor(walk / PI))
+			if from_player < 600.0:
+				for w in get_tree().get_nodes_in_group("worlds"):
+					Snd.play("step_" + w.step_surface(global_position), null, false, 0.7 * maxf(0.3, 1.0 - from_player / 600.0))
 	_mv += ((1.0 if moving or atk > 0.0 else 0.0) - _mv) * 0.15
 	if atk > 0.0:
 		atk -= dt
@@ -120,6 +127,8 @@ func _walk_to(goal: Vector2, sp: float, dt: float) -> bool:
 	return false
 
 func _punch() -> void:
+	var held: String = feid.caster.state().bag.weapon_id()
+	Snd.play("swing_fists" if held in ["", "fists"] else ("swing_lsword" if held == "lsword" else "swing"))
 	var dm := damage()
 	for o in feid.foes():
 		var v := Vector2(o.global_position.x - global_position.x, (o.global_position.y - global_position.y) / TILT)

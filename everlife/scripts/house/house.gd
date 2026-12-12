@@ -85,6 +85,7 @@ func _physics_process(_dt: float) -> void:
 				_leave(p)
 			elif not p.state.bag.books.has("hearth") and Vector2(at.x - BOOK.x, (at.y - BOOK.y) / TILT).length() < 32.0:
 				p.state.bag.books["hearth"] = true
+				Snd.play("pick")
 				ItemActions.toast(p, "You found a book: Hearthcraft")
 			continue
 		var d := Vector2(at.x - door_at.x, (at.y - (door_at.y + 16.0)) / TILT).length()
@@ -97,6 +98,7 @@ func _physics_process(_dt: float) -> void:
 				_enter(p)
 			else:
 				ItemActions.toast(p, "The door is locked.")
+				Snd.play("crk", p.global_position)
 
 func _enter(p: Node) -> void:
 	_move(p, Vector2(DOOR.x, H - 62.0), Vector2.UP)

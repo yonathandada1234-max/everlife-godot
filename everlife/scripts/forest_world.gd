@@ -30,6 +30,12 @@ var stones: Array = []
 
 @onready var actors: Node2D = $Actors
 
+## What the ground sounds like under a step (web SND.update).
+func step_surface(at: Vector2) -> String:
+	if House.inside(at) or (absf(at.y - BY) < WaterRules.BW and absf(at.x - river_x(BY)) < WaterRules.RHW + 34.0):
+		return "wood"
+	return "path" if absf(at.y - (1390.0 + sin(at.x / 260.0) * 90.0)) < 58.0 else "grass"
+
 func river_x(y: float) -> float:
 	return RXC + sin(y / 170.0) * 28.0
 

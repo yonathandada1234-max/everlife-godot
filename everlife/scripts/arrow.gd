@@ -31,6 +31,7 @@ func _physics_process(dt: float) -> void:
 			var d := Vector2(position.x - p.global_position.x, (position.y + 20.0 - p.global_position.y) / TILT).length()
 			if d < 16.0:
 				if p.inv <= 0.0 and p.state.hp > 0:
+					Snd.play("hit_arrow", p.global_position)
 					p.take_damage(dir, 14.0, n)
 				dead = true
 				break

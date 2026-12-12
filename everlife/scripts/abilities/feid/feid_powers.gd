@@ -94,6 +94,8 @@ func _clone() -> bool:
 	clone.position = AbilityWorld.free_near(player, player.global_position, 40.0)
 	caster.world().add_child(clone)
 	clone.sparks(26)
+	Snd.play("ward", clone.position)
+	Snd.play("dash")
 	caster.ability_xp(6)
 	return true
 
@@ -170,6 +172,7 @@ func _lift(q: Node2D) -> bool:
 		q.queue_free()
 	caster.world().add_child(f)
 	f.sparks(12)
+	Snd.play("ward", f.position)
 	floating.append(f)
 	caster.info("f_tk")["cd"] = num("tk", "lift")
 	return true
@@ -180,6 +183,7 @@ func _throw(o: Node) -> bool:
 		return false
 	for i in list.size():
 		list[i].throw_at(o, i * 0.09)
+	Snd.play("dash")
 	face_dir(AbilityWorld.toward(player.global_position, o.global_position))
 	return true
 
@@ -214,6 +218,8 @@ func _push(dir: Vector2) -> bool:
 		else:
 			o.status.root_t = maxf(o.status.root_t, 0.6 if size_of(o) == 1 else 0.4)
 	PushWave.spawn(caster.world(), me, dir.angle(), R, arc)
+	Snd.play("boom")
+	Snd.play("dash")
 	caster.ability_xp(4 + n * 3)
 	return true
 
@@ -240,6 +246,8 @@ func _hole(at: Variant) -> bool:
 	hole.dps = num("hole", "dps") * (1.0 + num("hole", "dpsR") * rk("f_hole", "sing")) * mag(num("hole", "mag"))
 	hole.position = pos
 	caster.world().add_child(hole)
+	Snd.play("shade", pos, true)
+	Snd.play("ward", pos)
 	return true
 
 ## Web fwClear(): the path was left or the player fell.

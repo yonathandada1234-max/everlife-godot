@@ -23,6 +23,7 @@ static func build(s: ClassScreen, body: VBoxContainer) -> void:
 			if has:
 				ClassEditor.lock_all(s.player)
 			else:
+				Snd.play("lvl")
 				ClassRules.unlock(s.player, "druid")
 				ClassRules.unlock(s.player, "feid")
 			s.render()))

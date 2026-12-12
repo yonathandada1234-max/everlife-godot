@@ -25,6 +25,7 @@ func state() -> PlayerState:
 	return player.state
 
 func open() -> void:
+	Snd.play("ward")
 	visible = true
 	view = "main"
 	message = ""

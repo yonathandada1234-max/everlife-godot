@@ -138,6 +138,7 @@ static func class_xp(player: Node, c: String, amount: float) -> void:
 	if d["lv"] >= max_lv:
 		d["xp"] = 0
 	if up:
+		Snd.play("lvl")
 		var h := player.get_tree().get_first_node_in_group("hud")
 		if h:
 			h.toast("%s Level up! %s Level %d" % [cname, cname, d["lv"]])

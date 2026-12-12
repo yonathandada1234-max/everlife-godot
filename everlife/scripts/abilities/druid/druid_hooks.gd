@@ -70,6 +70,7 @@ static func _shield_with_creatures(dp: DruidPowers, blow: float) -> void:
 		SpellFx.line(dp.caster.world(), "link", player.global_position + Vector2(0, -28), a.global_position + Vector2(0, -50 if a.kind == "tree" else -16), 0.35)
 	player.inv = maxf(player.inv, 0.6)
 	player.flash = 0.12
+	Snd.play("crk", player.global_position)
 	SpellFx.burst(dp.caster.world(), player.global_position, SpellFx.LEAVES, 6, 100.0, 40.0)
 
 static func on_kill(dp: DruidPowers, o: Node) -> void:
@@ -117,6 +118,7 @@ static func thorn_end(dp: DruidPowers) -> void:
 	var R := dp.num("thorn", "nova_R") * (1.0 + dp.num("thorn", "nova_R_r") * wide)
 	var dm := dp.num("thorn", "nova_dmg") + dp.num("thorn", "nova_dmg_r") * wide
 	var me := dp.player.global_position
+	Snd.play("fimp", me, true)
 	SpellFx.ring(dp.caster.world(), me, R, 0.5, Color("8fb35a"))
 	SpellFx.burst(dp.caster.world(), me, [Color("5f7d36"), Color("8fb35a"), Color("3f5a24")], 30, 260.0, 24.0)
 	for o in dp.foes():

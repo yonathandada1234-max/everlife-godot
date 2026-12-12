@@ -12,4 +12,5 @@ func _init(style: StyleBox) -> void:
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed and Rect2(Vector2.ZERO, size).has_point(e.position):
 		accept_event()
+		Snd.play("click")
 		pressed.emit()

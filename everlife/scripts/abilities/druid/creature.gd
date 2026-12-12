@@ -50,6 +50,7 @@ func attack_power() -> float:
 	return atk0 * (1.0 + Creatures.growth_per(powers.caster.state()) * stacks) * (1.0 + 0.08 * wild if wild_t > 0.0 else 1.0) * (1.0 + emp_pct if emp_until > FeidPassives.now_s() else 1.0)
 
 func die() -> void:
+	Snd.play("crk", global_position)
 	if is_queued_for_deletion():
 		return
 	hp = 0.0
@@ -188,6 +189,7 @@ func _strike(T: Node, foes: Array, vine: bool, K: Dictionary, W: Dictionary) -> 
 				dealt += _blow(o, n * float(W["slam_mult"]), dir, W["slam_kb"], vine)
 				count += 1
 		SpellFx.ring(w, global_position, W["slam_r"], 0.45, Color("c9a46a"))
+		Snd.play("rock", global_position, true)
 		SpellFx.burst(w, global_position, SpellFx.DIRT, 12)
 	SpellFx.burst(w, T.global_position, [Color("f6ecc8")], 4, 90.0, 30.0)
 	if vine:

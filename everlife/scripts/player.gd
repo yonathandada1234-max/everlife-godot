@@ -28,6 +28,7 @@ const DEATH_TIME := 3.8  # web DS.T
 const DASH_TIME := 0.17
 const DASH_SPEED := 560.0
 var dash := 0.0
+var _step_k := 0
 var abilities := AbilityCaster.new()
 
 func _ready() -> void:
@@ -58,6 +59,8 @@ func request_attack() -> void:
 	atk = ATK_TIME
 	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / Stats.attack_speed_mult(state)
 	hit_done = false
+	var w: String = state.bag.weapon_id()
+	Snd.play("swing_fists" if w in ["", "fists"] else ("swing_lsword" if w == "lsword" else ("swing_hammer" if w == "yhammer" else "swing")))
 
 ## Central action: use the ability in slot 0 or 1.
 func request_ability(slot: int) -> void:
@@ -74,6 +77,7 @@ func request_dash() -> void:
 	if state.hp <= 0 or dash > 0.0:
 		return
 	dash = DASH_TIME
+	Snd.play("dash")
 	abilities.feid.passives.on_dash()
 	atk = 0.0
 	if move_intent.length() < 0.12:
@@ -93,6 +97,7 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 	n *= float(share)
 	var dmg := maxf(1.0, n * 20.0 - state.bag.armor())  # web: damage minus worn armor (not rounded)
 	state.hp = maxf(0.0, state.hp - dmg)
+	Snd.play("hurt")
 	flash = 0.5
 	inv = 1.0
 	move_and_collide(Vector2(dir.x, dir.y * TILT) * knock)
@@ -102,6 +107,7 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 
 func _melee_hit() -> void:
 	var aim := facing.angle()
+	var struck := false
 	for e in get_tree().get_nodes_in_group("enemies"):
 		var dx: float = e.global_position.x - global_position.x
 		var dy: float = (e.global_position.y - global_position.y) / TILT
@@ -113,6 +119,11 @@ func _melee_hit() -> void:
 				e.last_hit_by = self
 				# web PD(): round(wDmg * empowerment); wDmg includes Feid Infusion
 				var dmg := int(roundf((Stats.weapon_damage(state) + abilities.feid.passives.infusion()) * abilities.feid.passives.empower()))
+				if not struck:   # web: one weapon sample per swing, in place of the bone sound
+					struck = true
+					var w: String = state.bag.weapon_id()
+					Snd.play("hit_punch" if w in ["", "fists"] else ("hit_lsword" if w == "lsword" else ("hit_hammer" if w == "yhammer" else "hit_sword")), e.global_position)
+				e.quiet_hit = true
 				e.take_hit(dmg, Vector2(dx / l, dy / l))
 
 func _respawn() -> void:
@@ -165,8 +176,19 @@ func _physics_process(dt: float) -> void:
 		world.constrain_player(self)
 	var moved := global_position.distance_to(before)
 	walk += dt * (12.0 if al > 0.12 else 0.0)
+	_step_sound()
 	moving_blend += ((1.0 if (moved > 0.15 or atk > 0.0 or dash > 0.0) else 0.0) - moving_blend) * 0.15
 	queue_redraw()
+
+## A footstep every half turn of the walk (web: k = floor(walk / PI)).
+func _step_sound() -> void:
+	var k := int(floor(walk / PI))
+	if k == _step_k:
+		return
+	_step_k = k
+	if dash <= 0.0:
+		for world in get_tree().get_nodes_in_group("worlds"):
+			Snd.play("step_" + world.step_surface(global_position))
 
 func _draw() -> void:
 	PlayerArt.draw(self, PlayerArt.pose(state.bag, face_side, walk, moving_blend, atk, facing))

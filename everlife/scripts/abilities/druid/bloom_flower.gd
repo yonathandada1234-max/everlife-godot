@@ -31,6 +31,7 @@ func _physics_process(dt: float) -> void:
 		return
 	next = DruidPowers.num("bloom", "every")
 	left -= 1
+	Snd.play("pick")
 	SpellFx.ring(powers.caster.world(), global_position, R, 0.7, Color("f6e27a"), true)
 	var player := powers.player
 	if player.is_alive() and AbilityWorld.dist(player.global_position, global_position) < R:

@@ -31,6 +31,9 @@ func _on_hit() -> void:
 func take_hit(dmg: int, dir: Vector2) -> void:
 	bandit_damage(dir.angle(), 260.0, float(dmg), false)
 
+func hit_sound() -> String:
+	return "flesh"
+
 func is_big() -> bool:
 	return true   # web isBoss(BN)
 
@@ -51,6 +54,7 @@ func bandit_damage(a: float, k: float, amt: float, sk: bool) -> void:
 		return
 	hp -= int(amt)
 	fl = 0.15
+	_impact(k == 0.0)
 	if sk:
 		_by_sk = true
 		last_hit_by = null

@@ -87,6 +87,7 @@ func _fly(dt: float) -> void:
 		var dmg: Dictionary = GameData.of("abilities")["feid"]["tk"]["dmg"]
 		var dm: float = dmg[kind] * (1.0 + FeidPowers.num("tk", "impR") * feid.rk("f_tk", "imp")) * feid.mag(FeidPowers.num("tk", "mag")) * feid.passives.empower()
 		feid.hit(o, dm, v / d if d > 0.0 else Vector2.RIGHT)
+		Snd.play("rock", o.global_position)
 		SpellFx.burst(feid.caster.world(), o.global_position, FeidPassives.COLORS, 10, 120.0, 20.0)
 	feid.floating.erase(self)
 	if kind == "stone" or o == null:

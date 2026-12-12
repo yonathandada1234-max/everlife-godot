@@ -107,6 +107,7 @@ func _physics_process(dt: float) -> void:
 	var delay := FeidPowers.num("dist", "delay") - FeidPowers.num("dist", "delayR") * rank - (0.25 if rank >= 3 else 0.0)
 	if not distorting and _still >= delay:
 		distorting = true
+		Snd.play("ward")
 		_fade = 0.0
 	if not distorting:
 		return

@@ -58,6 +58,7 @@ func _ready() -> void:
 	_panel.visible = false
 
 func show_dialog(who: String, text: String, options: Array) -> void:
+	Snd.say(who, text)
 	is_open = true
 	_name.text = who
 	_text.text = text
@@ -91,5 +92,6 @@ func show_dialog(who: String, text: String, options: Array) -> void:
 	_panel.visible = true
 
 func close() -> void:
+	Snd.voice.stop()
 	is_open = false
 	_panel.visible = false

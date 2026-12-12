@@ -34,6 +34,7 @@ static func _nav(s: ClassScreen, body: VBoxContainer) -> void:
 			b.add_child(CrystalUI.image(id, U * 8))
 			b.pressed.connect(func() -> void:
 				if id != s.ability_id:
+					Snd.play("pick")
 					s.ability_id = id
 					s.render())
 			nav.add_child(b)
@@ -67,6 +68,7 @@ static func _info(s: ClassScreen) -> PanelContainer:
 	if not learned:
 		v.add_child(CrystalUI.button("Learn · 1 point", U * 4.2, func() -> void:
 			if ClassRules.learn(s.player, id):
+				Snd.play("lvl")
 				s.render(), true, d["pts"] <= 0))
 		if d["pts"] <= 0:
 			v.add_child(CrystalUI.label("Earn points by leveling the %s: defeat enemies and use %s abilities." % [c["n"], c["n"]], U * 3.2, Color(CrystalUI.INK, 0.7), false, true))
