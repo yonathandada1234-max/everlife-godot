@@ -21,6 +21,9 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	player = get_node_or_null(player_path)
 	add_child(BossBar.new())
+	var wmap := WorldMap.new()
+	wmap.player = player
+	var shop := ShopScreen.new()
 	var pause := PauseMenu.new()
 	pause.player = player
 	add_child(pause)
@@ -30,6 +33,11 @@ func _ready() -> void:
 	var ab := AbilityButtons.new()
 	ab.player = player
 	add_child(ab)
+	add_child(wmap)   # panels last, so they cover the buttons
+	var top := CanvasLayer.new()   # the shop covers the HUD buttons too
+	top.layer = 5
+	add_child(top)
+	top.add_child(shop)
 
 func _btn_center() -> Vector2:
 	var s := get_viewport_rect().size

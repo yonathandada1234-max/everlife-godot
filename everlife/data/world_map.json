@@ -1,0 +1,10 @@
+{
+ "regions": {
+  "forest": { "n": "Lostgreen", "cx": 380, "cy": 312, "rx": 98, "ry": 74, "col": "a9c47a", "d": "Skeletons between the trees, a bear named Tom who talks a lot, a lake with someone in it, and a cave you were warned about." },
+  "peaks": { "n": "???", "cx": 478, "cy": 150, "rx": 112, "ry": 54, "col": "cfc4a6" },
+  "frost": { "n": "Frostmore", "cx": 712, "cy": 178, "rx": 92, "ry": 60, "col": "e6edef", "d": "Snow over everything, and a wall of mountains along the east. Quiet. Maybe too quiet." },
+  "sands": { "n": "???", "cx": 660, "cy": 392, "rx": 112, "ry": 68, "col": "dccb98" },
+  "marsh": { "n": "???", "cx": 206, "cy": 418, "rx": 82, "ry": 56, "col": "c4c4a0" },
+  "isles": { "n": "???", "cx": 890, "cy": 330, "rx": 58, "ry": 44, "col": "d2c7a4", "isle": true }
+ }
+}

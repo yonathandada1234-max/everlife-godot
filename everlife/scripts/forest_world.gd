@@ -93,6 +93,13 @@ func _ready() -> void:
 	king.story = story
 	king.position = BoneKing.HOME
 	actors.add_child(king)
+	var clock := WorldClock.new()
+	clock.story = story
+	add_child(clock)
+	actors.add_child(BrotherCorpse.new())
+	var bambi := Bambi.new()
+	bambi.story = story
+	actors.add_child(bambi)
 	var tom := Tom.new()
 	tom.story = story
 	actors.add_child(tom)

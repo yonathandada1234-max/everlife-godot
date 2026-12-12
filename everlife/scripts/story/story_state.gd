@@ -7,8 +7,22 @@ extends Resource
 @export var tom_stone := false  # web FS.tom: Mewen's Stone was handed over (the stone itself arrives with the Feid Stones)
 @export var bone_done := false  # web B.done: the Bone King is dead
 @export var crown_taken := false
+@export var clock := 480.0          # web WT: game minutes
+@export var deer_state := 0         # web DQ.st: 0 not asked, 1 looking, 2 told the truth, 3 lied
+@export var deer_seen := false      # web DQ.seen: you have seen the body
+@export var deer_sit := 0.0         # grieving until this clock time
+@export var deer_sorry := false     # web DQ.back
+@export var deer_asked_again := false
+@export var deer_compass := false   # web DQ.cmp: the compass was offered
+@export var shop_day := 0
+@export var shop_berry := 3
+@export var shop_rope := 3
+@export var map_got := false        # web MAPQ
+@export var map_seen := false
 
-const KEYS := ["quest", "tom_met", "tom_stone", "bone_done", "crown_taken"]
+const KEYS := ["quest", "tom_met", "tom_stone", "bone_done", "crown_taken",
+	"clock", "deer_state", "deer_seen", "deer_sit", "deer_sorry", "deer_asked_again", "deer_compass",
+	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen"]
 
 func to_dict() -> Dictionary:
 	var d := {}

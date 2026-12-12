@@ -1,0 +1,11 @@
+{
+ "daily": { "berry": 3, "rope": 3 },
+ "default_message": "“Sorry, this is all I have right now. The shop’s been having some money troubles.”",
+ "rows": [
+  { "id": "berry", "n": "Glowberries", "info": "Restores 20 health · %d left today", "price": 3 },
+  { "id": "bow", "n": "Hunter’s Bow", "info": "Weapon · Attack 10 · Long range", "price": 15 },
+  { "id": "wmap", "n": "Old Map", "info": "A worn map of the lands beyond", "price": 3 },
+  { "id": "rope", "n": "Rope", "info": "Material · %d left today", "price": 2 },
+  { "id": "compass", "n": "Old Compass", "info": "Points the way to Frostmore", "price": 10 }
+ ]
+}
