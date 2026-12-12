@@ -7,6 +7,7 @@ var player: Node
 var ghost := 1.0
 var _toast := ""
 var _toast_t := 0.0
+var _fade := 0.0      # web FADE: the screen comes back from black after a door
 var _finger := -1
 var _dash_finger := -1
 var _fps_t := 0.0
@@ -39,6 +40,9 @@ func _talk_center() -> Vector2:
 func _draw_talk() -> void:
 	var c := _talk_center()
 	var ok := true
+	if _talk.button_kind == "crystal":   # web drawCrBtn()
+		_draw_crystal(c)
+		return
 	if _talk.button_kind == "push":
 		ok = _talk.button_ok_for(player)
 		draw_circle(c, 26, Color(0.839, 0.788, 0.659, 0.96) if ok else Color(0.729, 0.698, 0.627, 0.9))
@@ -47,6 +51,16 @@ func _draw_talk() -> void:
 	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
 	var lab := "Push" if _talk.button_kind == "push" else "Talk"
 	draw_string(ThemeDB.fallback_font, c + Vector2(-26, 5), lab, HORIZONTAL_ALIGNMENT_CENTER, 52, 14, INK if ok else Color(INK, 0.5))
+
+func _draw_crystal(c: Vector2) -> void:
+	draw_circle(c, 26, Color(0.588, 0.769, 0.941, 0.96))
+	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+	var o := c + Vector2(0, 1)
+	draw_colored_polygon(PackedVector2Array([o + Vector2(-9, 10), o + Vector2(9, 10), o + Vector2(6, 5), o + Vector2(-6, 5)]), Color("b08a4a"))
+	draw_circle(o + Vector2(0, -3), 9, Color("4d63b8"))
+	draw_circle(o + Vector2(-1, -4), 6, Color("9cc8f2"))
+	draw_arc(o + Vector2(0, -3), 9, 0, TAU, 20, INK, 2.0)
+	draw_circle(o + Vector2(-3, -6), 2, Color.WHITE)
 
 func _dash_center() -> Vector2:
 	var s := get_viewport_rect().size
@@ -93,6 +107,9 @@ func _input(e: InputEvent) -> void:
 		_dash_finger = -1
 		queue_redraw()
 
+func fade() -> void:
+	_fade = 1.0
+
 ## Web toast(): short message at the top for 3.5 s.
 func toast(s: String) -> void:
 	_toast = s
@@ -100,6 +117,7 @@ func toast(s: String) -> void:
 
 func _process(dt: float) -> void:
 	_toast_t -= dt
+	_fade -= dt * 2.0
 	if _fps_log:
 		_fps_t += dt
 		if _fps_t >= 1.0:
@@ -160,6 +178,8 @@ func _draw() -> void:
 	if _toast_t > 0.0:
 		var vs := get_viewport_rect().size
 		draw_string(ThemeDB.fallback_font, Vector2(0, 70), _toast, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 18, Color(1, 0.97, 0.86, clampf(_toast_t, 0.0, 1.0)))
+	if _fade > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(0.07, 0.05, 0.04, minf(1.0, _fade)))
 	if st.hp <= 0:
 		var s := get_viewport_rect().size
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0.18, 0.14, 0.09, 0.45))

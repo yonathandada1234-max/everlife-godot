@@ -93,7 +93,7 @@ func _free_spot(min_player: float) -> Variant:
 			continue
 		if p.distance_to(Vector2(1750, 575)) < 120.0 or p.distance_to(Vector2(380, 1280)) < 170.0:
 			continue
-		if p.distance_to(Vector2(world.d["HSE"]["x"], world.d["HSE"]["y"])) < 150.0:
+		if p.distance_to(Vector2(world.d["HSE"]["x"], world.d["HSE"]["y"])) < 150.0:   # nothing grows on the house
 			continue
 		if min_player > 0.0 and get_tree().get_nodes_in_group("players").any(func(q): return Vector2(q.global_position.x - p.x, (q.global_position.y - p.y) / TILT).length() < min_player):
 			continue

@@ -12,6 +12,7 @@ var _scroll: ScrollContainer
 var _scroll_key := ""
 
 func _ready() -> void:
+	add_to_group("class_screens")
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layout_direction = Control.LAYOUT_DIRECTION_LTR

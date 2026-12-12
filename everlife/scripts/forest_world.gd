@@ -53,7 +53,8 @@ var water: WaterRules
 
 ## Called by every player after it moves: map rules that correct its position (co-op: any number of players).
 func constrain_player(p: Node2D) -> void:
-	water.apply(p)
+	if not House.inside(p.global_position):
+		water.apply(p)
 
 func _ready() -> void:
 	add_to_group("worlds")
@@ -74,6 +75,9 @@ func _ready() -> void:
 	_build_objects()
 	ForestWalls.new(self).build()
 	_spawn_enemies()
+	var house := House.new()
+	house.world = self
+	add_child(house)
 	var life := ForestLife.new()
 	life.world = self
 	add_child(life)
@@ -254,9 +258,21 @@ func _spawn_enemies() -> void:
 		e.dmm = s["dmm"]
 		actors.add_child(e)
 
-func _setup_cameras() -> void:
+func _zoom() -> float:
 	var vs := get_viewport().get_visible_rect().size
-	var S := maxf(1.0, minf(vs.x, vs.y) / 480.0)  # web: S = max(1, min(W,H)/480)
+	return maxf(1.0, minf(vs.x, vs.y) / 480.0)   # web: S = max(1, min(W,H)/480)
+
+func _setup_cameras() -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		if p.has_method("setup_camera"):
-			p.setup_camera(Rect2(0, 0, WW, WH), S)
+			if House.inside(p.global_position):
+				camera_room(p)
+			else:
+				camera_outside(p)
+
+func camera_outside(p: Node) -> void:
+	p.setup_camera(Rect2(0, 0, WW, WH), _zoom())
+
+func camera_room(p: Node) -> void:
+	var S := _zoom()
+	p.setup_camera(House.camera_limits(get_viewport().get_visible_rect().size / S), S)
