@@ -106,6 +106,9 @@ func _move(dir: Vector2, speed: float, dt: float) -> bool:
 func _physics_process(dt: float) -> void:
 	if DialogBox.is_open:
 		return
+	dt = status.cold_dt(self, dt)
+	if dt <= 0.0:
+		return
 	fl -= dt
 	if _knock != Vector2.ZERO:
 		var to := position + _knock * dt

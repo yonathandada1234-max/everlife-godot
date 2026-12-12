@@ -1,4 +1,6 @@
 {
+ "yeti": {"hp": 110, "xp": 75, "luz": 2, "spm": 1.38, "dmm": 1.6, "roam": 52},
+ "yeti_warlord": {"hp_mult": 1.5, "xp": 420, "luz": 8},
  "athronos": {"hp": 180, "xp": 300, "luz": 6, "twice_mult": 1.15, "twice_burn": 7},
  "ghost": {"hp": 50, "xp": 10, "fire_dmm": 0.7, "buff_range": 240, "buff_dmm": 1.35, "buff_spm": 1.2, "heal": 3, "sup_speed": 82},
  "skeleton": {

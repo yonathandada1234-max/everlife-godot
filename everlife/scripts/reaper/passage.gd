@@ -56,6 +56,7 @@ func _revive(p: Node) -> void:
 	var to := Vector2(at[0], at[1]) if at.size() == 2 else Vector2(260, 1390.0 + sin(260.0 / 260.0) * 90.0)
 	get_tree().call_group("arrows", "queue_free")
 	get_tree().call_group("reaper_flames", "queue_free")
+	get_tree().call_group("frost_reset", "reset")   # web: the snow foes start over
 	p.state.hp = p.state.max_hp
 	p.state.mana = Stats.max_mana(p.state)
 	Afflictions.of(p).clear()

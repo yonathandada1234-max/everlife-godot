@@ -62,6 +62,10 @@ func _ready() -> void:
 	_words.draw.connect(_draw_words)
 	layer.add_child(_words)
 
+## The key has fallen (web GI.key).
+func key_out() -> bool:
+	return _keyed
+
 func _say(i: int) -> void:
 	say = FrostLayout.data()["giant_lines"][i]
 	say_t = 3.8

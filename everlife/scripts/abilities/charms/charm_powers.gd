@@ -7,6 +7,7 @@ const TILT := 0.78
 const CHARMS := {
 	"tide": {"cost": 15, "dur": 3.5, "cd": 14.0, "hold_cd": false, "col": Color(196 / 255.0, 232 / 255.0, 242 / 255.0, 0.95), "ring": Color("4aa9d0")},
 	"hart": {"cost": 0, "dur": 14.0, "cd": 30.0, "hold_cd": true, "col": Color(238 / 255.0, 214 / 255.0, 170 / 255.0, 0.95), "ring": Color("d9954a")},
+	"frostc": {"cost": 0, "dur": 0.0, "cd": 30.0, "hold_cd": false, "col": Color(196 / 255.0, 232 / 255.0, 242 / 255.0, 0.95), "ring": Color("4aa9d0")},
 }
 
 var caster: AbilityCaster
@@ -14,7 +15,7 @@ var caster: AbilityCaster
 static func is_charm(id: String) -> bool:
 	return CHARMS.has(id)
 
-func cast(id: String) -> bool:
+func cast(id: String, target: Dictionary = {}) -> bool:
 	var c: Dictionary = CHARMS[id]
 	var s: Dictionary = caster.info(id)
 	var p := caster.player
@@ -29,7 +30,9 @@ func cast(id: String) -> bool:
 		FloatText.spawn(p.get_parent(), p.global_position, 64.0, "-%d" % cost, Color("8fd3e8"), 1.0)
 	caster.start_timer(id, c["dur"])
 	s["cd"] = c["cd"]
-	if id == "tide":
+	if id == "frostc":
+		FrostCast.cast(p, target.get("dir", p.facing))
+	elif id == "tide":
 		_tide(p, c["dur"])
 	else:
 		_hart(p, c["dur"])

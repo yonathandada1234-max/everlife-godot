@@ -9,6 +9,7 @@ var slow_t := 0.0
 var fws_t := 0.0    # Feid slow (web _fwsT / _fwsP)
 var fws_p := 0.0
 var under := false
+var frz_t := 0.0   # locked in ice by the Frost Charm (web frzT)
 var psn := 0.0      # poison time left
 var pdps := 0.0
 var prt := 0.0      # poison: share of max health per second
@@ -24,6 +25,7 @@ func clear() -> void:
 	fws_t = 0.0
 	psn = 0.0
 	sb = 0.0
+	frz_t = 0.0
 	last_ally = null
 
 ## Web icD(): returns the enemy's time step (0 while rooted, .35 while slowed). Poison runs on real time.
@@ -35,6 +37,11 @@ func tick(e: EnemyBase, dt: float) -> float:
 	if root_t > 0.0:
 		root_t -= dt
 		k = 0.0
+	elif frz_t > 0.0:
+		frz_t -= dt
+		k = 0.0
+		if frz_t <= 0.0:
+			_thaw(e)
 	elif slow_t > 0.0:
 		slow_t -= dt
 		k = 0.35
@@ -42,6 +49,22 @@ func tick(e: EnemyBase, dt: float) -> float:
 		fws_t -= dt
 		k *= 1.0 - fws_p
 	return dt * k
+
+func _thaw(e: Node2D) -> void:
+	SpellFx.burst(e.get_parent(), e.global_position, FrostCast.ICE, 30 if e is EnemyBase and e.is_big() else 18, 150.0, 30.0)
+	Snd.play("shatter", e.global_position)
+
+## For creatures that are not EnemyBase: the time left to them while frozen or slowed.
+func cold_dt(e: Node2D, dt: float) -> float:
+	if frz_t > 0.0:
+		frz_t -= dt
+		if frz_t <= 0.0:
+			_thaw(e)
+		return 0.0
+	if slow_t > 0.0:
+		slow_t -= dt
+		return dt * 0.35
+	return dt
 
 func _poison(e: EnemyBase, dt: float) -> void:
 	if psn <= 0.0 or e.hp <= 0:

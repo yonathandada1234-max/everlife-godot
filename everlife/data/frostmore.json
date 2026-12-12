@@ -179,5 +179,27 @@
   "I need to stay standing here. Stop bothering me.",
   "Sorry, master."
  ],
- "stranger_line": "There’s still time before the right moment. Don’t try to hasten what is meant to come late."
+ "stranger_line": "There’s still time before the right moment. Don’t try to hasten what is meant to come late.",
+ "yetis": [
+  [
+   1150,
+   1750
+  ],
+  [
+   2450,
+   1650
+  ],
+  [
+   2700,
+   650
+  ],
+  [
+   1650,
+   360
+  ],
+  [
+   2950,
+   1200
+  ]
+ ]
 }

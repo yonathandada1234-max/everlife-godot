@@ -21,5 +21,7 @@ func _draw() -> void:
 		var cols: Array = b.bar_colors() if b.has_method("bar_colors") else [Color("6b3a3a"), Color("cf4b3a")]
 		draw_rect(Rect2(x, 22, w, 10), cols[0])
 		draw_rect(Rect2(x, 22, w * maxf(0.0, b.hp) / b.max_hp, 10), cols[1])
+		if b.has_method("bar_colors"):   # web: Athronos and the Warlord have outlined names
+			draw_string_outline(MenuStyle.FONT_TEXT, Vector2(x, 54), b.boss_name(), HORIZONTAL_ALIGNMENT_CENTER, w, 15, 4, Color("2e2418"))
 		draw_string(MenuStyle.FONT_TEXT, Vector2(x, 54), b.boss_name(), HORIZONTAL_ALIGNMENT_CENTER, w, 15, Color("f3e8c6"))
 		return

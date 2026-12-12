@@ -95,6 +95,10 @@ func _wrong_path(id: String) -> bool:
 ## True if a press may start: not running, right path, learned, enough mana.
 func ready_check(id: String) -> bool:
 	var s := info(id)
+	if CharmPowers.is_charm(id):
+		if s["cd"] > 0.0:
+			s["nope"] = 0.35
+		return s["cd"] <= 0.0 and not Afflictions.is_frozen(player)
 	if s["cd"] > 0.0 or s["t"] > 0.0 or _wrong_path(id):
 		return false
 	if not ClassRules.learned(state().classes, id):
@@ -115,7 +119,7 @@ func request_cast(slot: int, target: Dictionary = {}) -> bool:
 
 func cast(id: String, target: Dictionary = {}) -> bool:
 	if CharmPowers.is_charm(id):
-		return charms.cast(id)
+		return charms.cast(id, target)
 	if not ready_check(id):
 		return false
 	var ok := druid.cast(id, target) if id.begins_with("d_") else feid.cast(id, target)

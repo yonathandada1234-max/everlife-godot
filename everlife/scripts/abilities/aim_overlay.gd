@@ -40,6 +40,11 @@ func _draw() -> void:
 	var feid_aim := id.begins_with("f_")   # web fwDrawAim: the purple sight
 	var main := Color("d8ccff") if feid_aim else Color("d7f5b0")
 	var soft := Color(190 / 255.0, 175 / 255.0, 1.0) if feid_aim else Color(214 / 255.0, 245 / 255.0, 160 / 255.0)
+	if id == "frostc":
+		var fa: float = a["dir"].angle()
+		var at0 := me + Vector2(0, -14)
+		YetiArt.wedge(self, at0, fa, 1.1, R, Color(175 / 255.0, 228 / 255.0, 248 / 255.0, 0.2 + sin(ts * 6.0) * 0.05), Color(215 / 255.0, 244 / 255.0, 253 / 255.0, 0.9), 2.4)
+		return
 	_ring(me, R, Color(soft, 0.45), 2.0)
 	if kind == "dir":
 		var ang: float = a["dir"].angle()

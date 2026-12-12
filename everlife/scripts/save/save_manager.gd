@@ -47,6 +47,7 @@ func _load(d: Dictionary) -> void:
 	WorldSave.apply(d["world"], world)
 	for p in players:
 		world.camera_for(p)
+	get_tree().call_group("frost_reset", "reset")
 	get_tree().call_group("reapers", "reset")   # the boss as the loaded story says (dead or waiting)
 
 func save() -> void:

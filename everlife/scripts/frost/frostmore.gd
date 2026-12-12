@@ -59,6 +59,22 @@ func _people() -> void:
 	var giant := Giant.new()
 	giant.world = world
 	add_child(giant)
+	var watch := WarlordWatch.new()
+	watch.world = world
+	watch.giant = giant
+	add_child(watch)
+	watch.reset.call_deferred()
+	var marks := FrostMarks.new()
+	add_child(marks)
+	for q in FrostLayout.data()["yetis"]:
+		var at := Vector2(x0() + q[0], q[1])
+		for k in 40:
+			if walk(at):
+				break
+			at = Vector2(x0() + q[0] + randf_range(-150, 150), q[1] + randf_range(-100, 100))
+		var y := Yeti.new()
+		y.position = at
+		world.actors.add_child(y)
 	var tribe := HornedTribe.new()
 	tribe.world = world
 	add_child(tribe)

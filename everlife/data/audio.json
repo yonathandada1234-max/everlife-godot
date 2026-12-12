@@ -399,6 +399,9 @@
    ],
    "pos": true
   },
+  "yice": {"files": ["sfx/yice.mp3"], "vol": 0.95},
+  "yfall": {"files": ["sfx/yfall.mp3"], "vol": 0.85},
+  "yland": {"files": ["sfx/yland.mp3"], "vol": 0.85},
   "icex": {
    "files": [
     "sfx/icex.mp3"

@@ -11,6 +11,8 @@ var _shape := PackedFloat32Array()
 var _phase := randf() * 6.0
 var shock := 0.0   # lightning in the water: seconds left
 var _tick := 0.0
+var iced := false   # frozen into slippery ice (web st = "ice")
+var _slip := {}     # who has just slipped -> seconds before it can happen again
 
 static func make(parent: Node, at: Vector2, r: float) -> void:
 	var all := parent.get_tree().get_nodes_in_group("puddles")
@@ -34,6 +36,8 @@ static func make(parent: Node, at: Vector2, r: float) -> void:
 
 ## Lightning strikes the water (web pudZap): three seconds that burn everyone standing in it.
 func zap() -> void:
+	if iced:
+		return
 	if shock <= 0.0:
 		_tick = 0.0
 		Snd.play("zap", position)
@@ -50,6 +54,37 @@ func _shock_tick() -> void:
 		if p.is_alive() and p.dash <= 0.0 and covers(p.global_position):
 			p.take_damage(Vector2.ZERO, 0.0, 0.45)
 
+## Ice or frost on the water (web pudFreeze).
+func freeze() -> void:
+	if iced:
+		return
+	iced = true
+	shock = 0.0
+	left = maxf(left, 12.0)
+	Snd.play("icex", position)
+	SpellFx.burst(get_parent(), position, FrostCast.ICE, 16, 150.0, 25.0)
+	queue_redraw()
+
+## Walkers lose their footing on it; foes freeze for a moment, bosses slow.
+func _slide(dt: float) -> void:
+	for w in _slip.keys():
+		_slip[w] -= dt
+		if _slip[w] <= 0.0 or not is_instance_valid(w):
+			_slip.erase(w)
+	for p in get_tree().get_nodes_in_group("players"):
+		if p.is_alive() and not _slip.has(p) and p.dash <= 0.0 and p.velocity.length() > 5.0 and covers(p.global_position) and randf() < dt * 0.9:
+			_slip[p] = 0.75
+			p.atk = 0.0
+			Snd.play("dash", p.global_position)
+			p.abilities.toast("You slipped on the ice!")
+	for o in AbilityWorld.foes(get_tree()) + get_tree().get_nodes_in_group("animals"):
+		if o.hp > 0 and not _slip.has(o) and covers(o.global_position) and randf() < dt * 0.7:
+			_slip[o] = 2.0
+			if FrostCast.is_boss_foe(o):
+				o.status.slow_t = maxf(o.status.slow_t, 1.2)
+			else:
+				o.status.frz_t = maxf(o.status.frz_t, 0.8)
+
 func covers(at: Vector2) -> bool:
 	return Vector2((at.x - position.x) / radius, (at.y - position.y) / (radius * TILT)).length() < 1.0
 
@@ -58,7 +93,9 @@ func _physics_process(dt: float) -> void:
 	if left <= 0.0:
 		queue_free()
 		return
-	if shock > 0.0:
+	if iced:
+		_slide(dt)
+	elif shock > 0.0:
 		shock -= dt
 		_tick -= dt
 		if _tick <= 0.0:
@@ -80,6 +117,15 @@ func _draw() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var a := minf(1.0, left / 3.0)
 	var edge := _path(1.0)
+	if iced:
+		draw_colored_polygon(edge, Color(206 / 255.0, 236 / 255.0, 250 / 255.0, 0.78 * a))
+		edge.append(edge[0])
+		draw_polyline(edge, Color(1, 1, 1, 0.95 * a), 2.5)
+		for i in 6:
+			var an := _phase + i * 1.05
+			draw_polyline(PackedVector2Array([Vector2.ZERO, Vector2(cos(an), sin(an) * TILT) * radius * 0.45, Vector2(cos(an + 0.3), sin(an + 0.3) * TILT) * radius * 0.8]), Color(120 / 255.0, 170 / 255.0, 205 / 255.0, 0.7 * a), 1.3)
+		draw_colored_polygon(SkelArt.ell_pts(-radius * 0.3, -radius * 0.15 * TILT, radius * 0.28, radius * 0.07), Color(1, 1, 1, 0.6 * a))
+		return
 	draw_colored_polygon(edge, Color(52 / 255.0, 132 / 255.0, 205 / 255.0, 0.5 * a))
 	edge.append(edge[0])
 	draw_polyline(edge, Color(205 / 255.0, 236 / 255.0, 248 / 255.0, 0.55 * a), 2.0)
