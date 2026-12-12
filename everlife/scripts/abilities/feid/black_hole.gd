@@ -1,0 +1,72 @@
+class_name BlackHole
+extends Node2D
+## A sphere of black Feid that drags enemies in and grinds them (web fwUpdHole, fwDrawHole).
+
+const TILT := 0.78
+
+var feid: FeidPowers
+var dur := 4.0
+var R := 150.0
+var grav := 0
+var dps := 12.0
+var _t := 0.0
+var _tick := 0.0
+var _rot := 0.0
+
+func _physics_process(dt: float) -> void:
+	if DialogBox.is_open:
+		return
+	_t += dt
+	_rot += dt * 3.0
+	queue_redraw()
+	if _t >= dur + 0.4:
+		queue_free()
+		return
+	if _t > dur:
+		return
+	_tick -= dt
+	var bite := _tick <= 0.0
+	if bite:
+		_tick = 0.5
+	var pull := 1.35 if grav >= 1 else 1.0
+	for o in feid.foes():
+		var v := Vector2(global_position.x - o.global_position.x, (global_position.y - o.global_position.y) / TILT)
+		var d := v.length()
+		if d > R:
+			continue
+		if bite:
+			feid.hit(o, dps * 0.5 * feid.passives.empower(), Vector2.ZERO)
+		if feid.movable(o, grav) and d > 8.0:
+			var sp := (70.0 + 170.0 * (1.0 - d / R)) * pull
+			var step := minf(d - 6.0, sp * dt)
+			var q: Vector2 = o.global_position + Vector2(v.x / d * step, v.y / d * step * TILT)
+			if not AbilityWorld.blocked(o, q):
+				o.global_position = q
+			o.kx *= 0.8
+			o.ky *= 0.8
+	if randf() < dt * 30.0:
+		var an := randf() * TAU
+		var r := R * randf_range(0.6, 1.0)
+		SpellFx.burst(feid.caster.world(), global_position + Vector2(cos(an) * r, sin(an) * r * TILT), FeidPassives.COLORS, 1, 25.0, 30.0)
+
+func _draw() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var sc := _t / 0.3 if _t < 0.3 else (maxf(0.0, 1.0 - (_t - dur) / 0.4) if _t > dur else 1.0)
+	if sc <= 0.01:
+		return
+	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
+	for k in 24:
+		var an := TAU * k / 24.0 - t * 0.3
+		draw_arc(Vector2.ZERO, R, an, an + 0.1, 4, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.35 * sc), 2.0)
+	var c := Vector2(0, -34)
+	draw_set_transform(c, 0, Vector2(sc, sc))
+	draw_circle(Vector2.ZERO, 36.0, Color(120 / 255.0, 90 / 255.0, 220 / 255.0, 0.25))
+	for k in 2:
+		draw_set_transform(c, 0, Vector2(sc, sc * 0.36))
+		var col := Color(111 / 255.0, 182 / 255.0, 1.0, 0.9) if k else Color(190 / 255.0, 160 / 255.0, 1.0, 0.95)
+		for j in 4:
+			var an := _rot * (-1.0 if k else 1.0) + k + j * PI / 2.0
+			draw_arc(Vector2.ZERO, 34.0 - k * 6, an, an + 1.0, 10, col, 4.0)
+	draw_set_transform(c, 0, Vector2(sc, sc))
+	draw_circle(Vector2.ZERO, 19.0 + sin(t * 8.0) * 1.2, Color("05030a"))
+	draw_arc(Vector2.ZERO, 19.0 + sin(t * 8.0) * 1.2, 0, TAU, 32, Color(200 / 255.0, 180 / 255.0, 1.0, 0.8), 2.0, true)

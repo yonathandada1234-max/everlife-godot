@@ -1,0 +1,33 @@
+class_name DistortionRing
+extends Node2D
+## The ring of Feid Distortion on the ground around the player (web fwDrawDist).
+
+const TILT := 0.78
+
+var passives: FeidPassives
+
+func _ready() -> void:
+	top_level = true
+	z_index = -4
+
+func _process(_dt: float) -> void:
+	visible = passives.distorting
+	if visible:
+		global_position = passives.feid.player.global_position
+		queue_redraw()
+
+func _draw() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var R := passives.radius()
+	var a := passives.ring_alpha()
+	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
+	draw_circle(Vector2.ZERO, R * 0.92, Color(120 / 255.0, 110 / 255.0, 230 / 255.0, 0.07 * a))
+	var pts := PackedVector2Array()
+	for i in 49:
+		var an := i / 48.0 * TAU
+		var r := R * (1.0 + 0.025 * sin(an * 6.0 + t * 3.0))
+		pts.append(Vector2(cos(an), sin(an)) * r)
+	draw_polyline(pts, Color(190 / 255.0, 175 / 255.0, 1.0, 0.5 * a), 2.0, true)
+	for k in 20:
+		var an := TAU * k / 20.0 + t * 0.4
+		draw_arc(Vector2.ZERO, R * 0.72, an, an + 0.12, 4, Color(130 / 255.0, 190 / 255.0, 1.0, 0.3 * a), 2.0)

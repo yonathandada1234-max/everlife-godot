@@ -22,6 +22,8 @@ var wild := 0          # Bloom "wild" boost
 var wild_t := 0.0
 var hits := 0
 var shielded_at := -10.0
+var emp_until := 0.0   # Feid Empowerment
+var emp_pct := 0.0
 var seed_a := 0.0
 
 var _ignore: Node = null
@@ -45,7 +47,7 @@ func _ready() -> void:
 	add_child(_look)
 
 func attack_power() -> float:
-	return atk0 * (1.0 + Creatures.growth_per(powers.caster.state()) * stacks) * (1.0 + 0.08 * wild if wild_t > 0.0 else 1.0)
+	return atk0 * (1.0 + Creatures.growth_per(powers.caster.state()) * stacks) * (1.0 + 0.08 * wild if wild_t > 0.0 else 1.0) * (1.0 + emp_pct if emp_until > FeidPassives.now_s() else 1.0)
 
 func die() -> void:
 	if is_queued_for_deletion():

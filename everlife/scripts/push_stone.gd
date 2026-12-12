@@ -40,6 +40,21 @@ func _ready() -> void:
 	fx = position.x
 	fy = position.y
 
+## Telekinesis lifts a small stone off the ground (web moves it far away) and puts it back.
+func take() -> void:
+	position = Vector2(-99999, -99999)
+	fx = position.x
+	fy = position.y
+	tx = position.x
+	ty = position.y
+
+func put(at: Vector2) -> void:
+	position = at
+	fx = at.x
+	fy = at.y
+	tx = at.x
+	ty = at.y
+
 # ---- interact button ----
 func interact_dist(p: Node) -> float:
 	return Vector2(p.global_position.x - position.x, (p.global_position.y - position.y) / TILT).length() - r

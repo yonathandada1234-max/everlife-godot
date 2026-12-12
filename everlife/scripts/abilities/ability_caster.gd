@@ -7,6 +7,7 @@ const FLASH := 0.7
 
 var player: Player
 var druid := DruidPowers.new()
+var feid := FeidPowers.new()
 var run: Dictionary = {}      # ability id -> {t, dur, nope}
 var flash := 0.0              # mana bar blink when there is not enough
 var xp_pool := 60.0
@@ -17,6 +18,8 @@ func _ready() -> void:
 	player = get_parent() as Player
 	druid.caster = self
 	add_child(druid)
+	feid.caster = self
+	add_child(feid)
 	xp_pool = float(GameData.of("classes")["ability_xp_pool"])
 	player.state.mana = Stats.max_mana(player.state)
 
@@ -29,7 +32,7 @@ func world() -> Node2D:
 
 func info(id: String) -> Dictionary:
 	if not run.has(id):
-		run[id] = {"t": 0.0, "dur": 0.0, "nope": 0.0}
+		run[id] = {"t": 0.0, "dur": 0.0, "nope": 0.0, "cd": 0.0}
 	return run[id]
 
 func slot_ability(slot: int) -> String:
@@ -83,7 +86,7 @@ func _wrong_path(id: String) -> bool:
 ## True if a press may start: not running, right path, learned, enough mana.
 func ready_check(id: String) -> bool:
 	var s := info(id)
-	if s["t"] > 0.0 or _wrong_path(id):
+	if s["cd"] > 0.0 or s["t"] > 0.0 or _wrong_path(id):
 		return false
 	if not ClassRules.learned(state().classes, id):
 		s["nope"] = 0.35
@@ -104,7 +107,7 @@ func request_cast(slot: int, target: Dictionary = {}) -> bool:
 func cast(id: String, target: Dictionary = {}) -> bool:
 	if not ready_check(id):
 		return false
-	var ok := druid.cast(id, target) if id.begins_with("d_") else false
+	var ok := druid.cast(id, target) if id.begins_with("d_") else feid.cast(id, target)
 	if not ok:
 		info(id)["nope"] = 0.35
 		var msg: String = GameData.of("abilities")["no_target"].get(id, "")
@@ -123,6 +126,10 @@ func start_timer(id: String, secs: float) -> void:
 
 # ---- aiming: hold the button, drag to move the sight, release to cast ----
 func aim_range(id: String) -> float:
+	if id == "f_tk":
+		return feid.reach()
+	if id == "f_push":
+		return feid.push_range()
 	return float(GameData.of("abilities")["aim"][id]["R"])
 
 func aim_start(slot: int) -> void:
@@ -136,6 +143,9 @@ func aim_start(slot: int) -> void:
 		return
 	aim.merge({"on": true, "slot": slot, "id": id, "dir": player.facing, "len": 0.0, "moved": false, "target": null}, true)
 	aim_update()
+	if GameData.of("abilities")["aim"][id]["k"] == "hold":   # the shield goes up at once
+		if not cast(id):
+			aim["on"] = false
 
 func aim_drag(drag: Vector2) -> void:
 	if not aim["on"]:
@@ -155,13 +165,16 @@ func aim_update() -> void:
 	var dir: Vector2 = aim["dir"]
 	aim["pos"] = player.global_position + Vector2(dir.x * d, dir.y * d * AbilityWorld.TILT)
 	var kind: String = GameData.of("abilities")["aim"][id]["k"]
-	aim["target"] = druid.aim_target(kind, aim["pos"], R)
+	aim["target"] = feid.pick(aim["pos"], R) if kind == "tk" else druid.aim_target(kind, aim["pos"], R)
 
 func aim_end() -> void:
 	if not aim["on"]:
 		return
 	aim["on"] = false
 	var id: String = aim["id"]
+	if GameData.of("abilities")["aim"][id]["k"] == "hold":
+		feid.shield.lower()
+		return
 	if not can_use():
 		return
 	if not aim["moved"]:
@@ -182,12 +195,21 @@ func aim_end() -> void:
 		cast(id, {"node": aim["target"]})
 
 # ---- hooks ----
-## Web clsHurt(): true = the blow is fully taken by someone else, otherwise the share that gets through.
-func on_hurt(n: float) -> Variant:
-	return druid.on_hurt(n)
+## Web hurt(): the Feid Shield first, then the Druid's clsHurt. true = the blow is fully taken by someone else,
+## otherwise the share that gets through.
+func on_hurt(dir: Vector2, n: float) -> Variant:
+	var through := feid.shield.block(dir, n * 20.0)
+	if through <= 0.0:
+		player.inv = maxf(player.inv, 0.25)
+		return true
+	var share: Variant = druid.on_hurt(n * through)
+	if share is bool:
+		return true
+	return through * float(share)
 
-func on_kill(enemy: Node) -> void:
+func on_kill(enemy: Node, by_player: bool) -> void:
 	druid.on_kill(enemy)
+	feid.passives.on_kill(enemy, by_player)
 
 func _physics_process(dt: float) -> void:
 	var C := GameData.of("classes")
@@ -200,9 +222,12 @@ func _physics_process(dt: float) -> void:
 	for id in run:
 		var s: Dictionary = run[id]
 		s["nope"] -= dt
+		s["cd"] -= dt
 		if s["t"] > 0.0:
 			s["t"] -= dt
 			if s["t"] <= 0.0:
 				s["t"] = 0.0
 				if id == "d_thorn":
 					druid.thorn_end()
+				elif id == "f_shield":
+					feid.shield.lower()

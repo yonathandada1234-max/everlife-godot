@@ -80,7 +80,7 @@ func _button(caster: AbilityCaster, id: String, slot: int) -> void:
 	if s["nope"] > 0.0:
 		c.x += sin(s["nope"] * 90.0) * 3.0
 	var walking: bool = caster.state().classes.current == ClassRules.ability(id)["cls"]
-	var dark: bool = not walking or (s["t"] <= 0.0 and not caster.has_mana(caster.cost(id)))
+	var dark: bool = not walking or (s["t"] <= 0.0 and not caster.has_mana(caster.cost(id)) and not (id == "f_tk" and not caster.feid.held().is_empty()))
 	draw_circle(c, 24.0, Color(120 / 255.0, 110 / 255.0, 95 / 255.0, 0.75) if dark else Color(204 / 255.0, 234 / 255.0, 166 / 255.0, 0.95))
 	draw_arc(c, 24.0, 0, TAU, 36, INK, 3.5, true)
 	draw_texture_rect(CrystalUI.icon(id), Rect2(c.x - 16, c.y - 17, 32, 32), false, Color(1, 1, 1, 0.55 if dark else 1.0))

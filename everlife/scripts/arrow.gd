@@ -10,6 +10,9 @@ var dir := Vector2.RIGHT
 var life := 1.0
 var n := 1.25   # damage multiplier: damage = n * 20
 
+func _ready() -> void:
+	add_to_group("arrows")
+
 func _physics_process(dt: float) -> void:
 	if DialogBox.is_open:
 		return
