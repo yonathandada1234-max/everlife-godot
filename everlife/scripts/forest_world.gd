@@ -47,6 +47,7 @@ func _ready() -> void:
 	gate_x = d["GATE"]["x"]
 	_build_ground()
 	_build_lake()
+	_build_bridge()
 	_build_objects()
 	_build_walls()
 	_spawn_enemies()
@@ -107,6 +108,16 @@ func _build_lake() -> void:
 	lake.lr = d["LR"]
 	lake.z_index = -9
 	add_child(lake)
+
+func _build_bridge() -> void:
+	var b := BridgeDraw.new()
+	var c := river_x(BY)
+	b.x0 = c - RHW - 34.0
+	b.x1 = c + RHW + 34.0
+	b.by = BY
+	b.bw = BW
+	b.z_index = -8  # web: y=-2.5, drawn above the river/ground, below everything that is y-sorted
+	add_child(b)
 
 func _build_objects() -> void:
 	var body := StaticBody2D.new()

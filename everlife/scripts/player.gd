@@ -26,6 +26,10 @@ const FISTS_DMG := 5
 const FISTS_CD := 0.3
 const ATK_TIME := 0.25
 const DEATH_TIME := 3.8  # web DS.T
+# Dash (web): Space / dash button. P.dash=.17 s at 560 px/s (vertical * TILT), invulnerable, cancels attack.
+const DASH_TIME := 0.17
+const DASH_SPEED := 560.0
+var dash := 0.0
 
 func _ready() -> void:
 	add_to_group("players")
@@ -45,15 +49,28 @@ func setup_camera(limits: Rect2, zoom: float) -> void:
 
 ## Central action: attack request (keyboard / touch button / later the network).
 func request_attack() -> void:
-	if state.hp <= 0 or acd > 0.0 or atk > 0.0:
+	if state.hp <= 0 or acd > 0.0 or atk > 0.0 or dash > 0.0:
 		return
 	atk = ATK_TIME
 	acd = FISTS_CD / (1.0 + state.agi * 0.005)
 	hit_done = false
 
+## Central action: dash request (keyboard / touch button / later the network). No cooldown in the web game.
+func request_dash() -> void:
+	if state.hp <= 0 or dash > 0.0:
+		return
+	dash = DASH_TIME
+	atk = 0.0
+	if move_intent.length() < 0.12:
+		facing = Vector2(face_side, 0.0)
+	else:
+		facing = move_intent.normalized()
+		if absf(move_intent.x) > 0.2:
+			face_side = 1.0 if move_intent.x > 0.0 else -1.0
+
 ## Central action: take damage. Port of hurt(dx,dy,k,n): damage = max(1, n*20 - defense).
 func take_damage(dir: Vector2, knock: float, n: float) -> void:
-	if inv > 0.0 or state.hp <= 0:
+	if inv > 0.0 or dash > 0.0 or state.hp <= 0:
 		return
 	var dmg := maxf(1.0, n * 20.0 - 0.0)  # defense is 0 for now (web does not round)
 	state.hp = maxf(0.0, state.hp - dmg)
@@ -82,6 +99,7 @@ func _respawn() -> void:
 	inv = 1.0
 	dead_t = 0.0
 	atk = 0.0
+	dash = 0.0
 	rotation = 0.0
 
 ## Central action: apply a movement request (called by input controllers).
@@ -100,9 +118,9 @@ func _physics_process(dt: float) -> void:
 			_respawn()
 		queue_redraw()
 		return
-	modulate.a = 0.5 if (flash > 0.0 and int(floor(flash * 20.0)) % 2 == 1) else 1.0
+	modulate.a = 0.5 if (dash > 0.0 or (flash > 0.0 and int(floor(flash * 20.0)) % 2 == 1)) else 1.0
 	var al := move_intent.length()
-	if al > 0.12 and atk <= 0.0:
+	if al > 0.12 and atk <= 0.0 and dash <= 0.0:
 		facing = move_intent / al
 		if absf(move_intent.x) > 0.2:
 			face_side = 1.0 if move_intent.x > 0.0 else -1.0
@@ -114,11 +132,14 @@ func _physics_process(dt: float) -> void:
 		if not hit_done and atk < 0.17:
 			hit_done = true
 			_melee_hit()
+	if dash > 0.0:
+		dash -= dt
+		velocity = Vector2(facing.x * DASH_SPEED, facing.y * DASH_SPEED * TILT)
 	var before := global_position
 	move_and_slide()
 	var moved := global_position.distance_to(before)
 	walk += dt * (12.0 if al > 0.12 else 0.0)
-	moving_blend += ((1.0 if (moved > 0.15 or atk > 0.0) else 0.0) - moving_blend) * 0.15
+	moving_blend += ((1.0 if (moved > 0.15 or atk > 0.0 or dash > 0.0) else 0.0) - moving_blend) * 0.15
 	queue_redraw()
 
 # ---- Look: ported from drawPlayer() in the web game (no armor/gear yet) ----

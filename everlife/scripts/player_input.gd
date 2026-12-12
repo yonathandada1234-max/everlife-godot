@@ -16,10 +16,17 @@ func _ready() -> void:
 		push_error("PlayerInput: player not found at " + str(player_path))
 
 func _unhandled_input(e: InputEvent) -> void:
+	# web: Space = dash
+	if _dash_key(e) and player:
+		player.request_dash()
+		get_viewport().set_input_as_handled()
 	# web: J or K = attack
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_J or e.keycode == KEY_K or e.physical_keycode == KEY_J or e.physical_keycode == KEY_K):
 		if player:
 			player.request_attack()
+
+func _dash_key(e: InputEvent) -> bool:
+	return e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_SPACE or e.physical_keycode == KEY_SPACE)
 
 func _key(k: Key) -> float:
 	return 1.0 if (Input.is_physical_key_pressed(k) or Input.is_key_pressed(k)) else 0.0
