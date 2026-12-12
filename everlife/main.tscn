@@ -26,5 +26,5 @@ script = ExtResource("4")
 
 [node name="LocalInput" type="Node" parent="."]
 script = ExtResource("3")
-player = NodePath("../Player")
-joystick = NodePath("../UI/Joystick")
+player_path = NodePath("../Player")
+joystick_path = NodePath("../UI/Joystick")

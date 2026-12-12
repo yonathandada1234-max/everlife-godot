@@ -3,15 +3,27 @@ extends Node
 ## Local controller: reads keyboard + touch joystick and sends a move REQUEST to the Player it controls.
 ## (Later a network controller can send the same request.)
 
-@export var player: Player
-@export var joystick: TouchJoystick
+@export var player_path: NodePath
+@export var joystick_path: NodePath
+
+var player: Node
+var joystick: Node
+
+func _ready() -> void:
+	player = get_node_or_null(player_path)
+	joystick = get_node_or_null(joystick_path)
+	if player == null:
+		push_error("PlayerInput: player not found at " + str(player_path))
+
+func _key(k: Key) -> float:
+	return 1.0 if (Input.is_physical_key_pressed(k) or Input.is_key_pressed(k)) else 0.0
 
 func _physics_process(_dt: float) -> void:
 	if player == null:
 		return
 	var d := Vector2(
-		float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
-		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+		maxf(_key(KEY_D), _key(KEY_RIGHT)) - maxf(_key(KEY_A), _key(KEY_LEFT)),
+		maxf(_key(KEY_S), _key(KEY_DOWN)) - maxf(_key(KEY_W), _key(KEY_UP)))
 	if joystick:
 		d += joystick.value
 	player.request_move(d)
