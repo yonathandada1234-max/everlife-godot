@@ -1,4 +1,5 @@
 {
+ "athronos": {"hp": 180, "xp": 300, "luz": 6, "twice_mult": 1.15, "twice_burn": 7},
  "ghost": {"hp": 50, "xp": 10, "fire_dmm": 0.7, "buff_range": 240, "buff_dmm": 1.35, "buff_spm": 1.2, "heal": 3, "sup_speed": 82},
  "skeleton": {
   "hp": 50,

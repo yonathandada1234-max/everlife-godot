@@ -9,6 +9,7 @@ const X0 := 130000.0
 var world: ForestWorld
 var fires: Array = []
 var gate_at := Vector2.ZERO
+var boss: Athronos
 var _motes := 0.0
 
 static func inside(p: Vector2) -> bool:
@@ -69,6 +70,14 @@ func _ready() -> void:
 	add_child(dark)
 	_walls()
 	_people()
+	boss = Athronos.new()
+	boss.story = world.story
+	boss.position = Vector2(X0 + d["ruin"]["x"], d["ruin"]["y"] - d["ruin"]["d"] / 2.0)
+	world.actors.add_child(boss)
+	var passage := Passage.new()
+	passage.world = world
+	passage.reaper = self
+	add_child(passage)
 
 func _prop(kind: String, info: Dictionary, at: Vector2) -> ReaperProp:
 	var p := ReaperProp.new()
@@ -156,6 +165,7 @@ func reset() -> void:
 		g.mark_rewarded()
 		HitFx.forget(g)
 	get_tree().call_group("souls", "reset")
+	boss.reset()
 
 ## Purple motes rising from the black fires.
 func _process(dt: float) -> void:

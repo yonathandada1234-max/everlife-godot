@@ -54,10 +54,33 @@ static func _tongue(x: float, y: float, h: float, w: float, t: float, k: float) 
 
 ## Web rkFlames: three layers of purple fire.
 static func flames(ci: CanvasItem, x: float, y: float, h: float, w: float, t: float, k: float, a: float) -> void:
-	for layer in [[y, h, w, k, Color8(124, 52, 240, 140)], [y - 1, h * 0.62, w * 0.55, k + 0.7, Color8(200, 150, 255, 140)],
-			[y - 1, h * 0.3, w * 0.25, k + 1.3, Color8(245, 230, 255, 128)]]:
-		var pts := _tongue(x, layer[0], layer[1], layer[2], t, layer[3])
-		if Geometry2D.triangulate_polygon(pts).size() > 0:
+	var batch := Flames.new()
+	batch.add(x, y, h, w, t, k, a)
+	batch.draw(ci)
+
+## Many flames gathered into a single draw call.
+class Flames:
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+
+	func draw(ci: CanvasItem) -> void:
+		if not idx.is_empty():
+			RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, pts, cols)
+
+	func add(x: float, y: float, h: float, w: float, t: float, k: float, a: float) -> void:
+		# three tongues in each, fanned from the base (no triangulation: many of these burn at once)
+		for layer in [[y, h, w, k, Color8(124, 52, 240, 140)], [y - 1, h * 0.62, w * 0.55, k + 0.7, Color8(200, 150, 255, 140)],
+				[y - 1, h * 0.3, w * 0.25, k + 1.3, Color8(245, 230, 255, 128)]]:
 			var col: Color = layer[4]
 			col.a *= a
-			ci.draw_colored_polygon(pts, col)
+			var edge := ReaperArt._tongue(x, layer[0], layer[1], layer[2], t, layer[3])
+			var base := pts.size()
+			pts.append(Vector2(x, layer[0]))
+			pts.append_array(edge)
+			for i in edge.size() + 1:
+				cols.append(col)
+			for i in edge.size():
+				idx.append(base)
+				idx.append(base + 1 + i)
+				idx.append(base + 1 + (i + 1) % edge.size())

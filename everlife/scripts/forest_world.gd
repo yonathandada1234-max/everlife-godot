@@ -346,19 +346,23 @@ func _zoom() -> float:
 	var vs := get_viewport().get_visible_rect().size
 	return maxf(1.0, minf(vs.x, vs.y) / 480.0)   # web: S = max(1, min(W,H)/480)
 
+## The camera that fits where this player now stands.
+func camera_for(p: Node) -> void:
+	if Reaper.inside(p.global_position):
+		get_tree().call_group("reapers", "camera", p)
+	elif Cave.inside(p.global_position):
+		get_tree().call_group("caves", "camera", p)
+	elif Tomb.inside(p.global_position):
+		get_tree().call_group("tombs", "camera", p)
+	elif House.inside(p.global_position):
+		camera_room(p)
+	else:
+		camera_outside(p)
+
 func _setup_cameras() -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		if p.has_method("setup_camera"):
-			if Reaper.inside(p.global_position):
-				get_tree().call_group("reapers", "camera", p)
-			elif Cave.inside(p.global_position):
-				get_tree().call_group("caves", "camera", p)
-			elif Tomb.inside(p.global_position):
-				get_tree().call_group("tombs", "camera", p)
-			elif House.inside(p.global_position):
-				camera_room(p)
-			else:
-				camera_outside(p)
+			camera_for(p)
 
 func camera_outside(p: Node) -> void:
 	p.setup_camera(Rect2(0, 0, WW, WH), _zoom())

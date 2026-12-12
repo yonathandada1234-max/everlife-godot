@@ -201,7 +201,11 @@ func _physics_process(dt: float) -> void:
 		velocity = Vector2.ZERO
 		rotation = 1.4 * minf(1.0, dead_t / 0.35)  # web: g.rotate(1.4*min(1,DS.t/.35))
 		if dead_t >= DEATH_TIME:
-			_respawn()
+			var passage := get_tree().get_first_node_in_group("passages")
+			if passage:
+				passage.die(self)   # web: every death leads to Reaper's Gate
+			else:
+				_respawn()
 		queue_redraw()
 		return
 	modulate.a = 0.5 if (dash > 0.0 or (flash > 0.0 and int(floor(flash * 20.0)) % 2 == 1)) else 1.0

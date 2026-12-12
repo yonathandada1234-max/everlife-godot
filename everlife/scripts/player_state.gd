@@ -3,6 +3,7 @@ extends Resource
 ## Game state for ONE player (kept out of scene nodes so it can sync over the network later).
 ## Values copied from reference_web: P={... hp:140 ...}, ATTR, LV, XP, PTS, CLS.
 
+@export var death_at: Array = []   # web DLOC: where this player fell (Reaper's Gate sends them back)
 @export var hp: float = 140.0
 @export var max_hp: float = 140.0
 @export var attr: Dictionary = {"str": 0, "dex": 0, "hp": 0, "agi": 0, "cun": 0, "int": 0, "mag": 0}  # web ATTR

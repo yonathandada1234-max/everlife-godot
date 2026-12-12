@@ -45,6 +45,9 @@ func _load(d: Dictionary) -> void:
 		players[i].inv = 1.0
 		players[i].get_node("Camera2D").reset_smoothing.call_deferred()
 	WorldSave.apply(d["world"], world)
+	for p in players:
+		world.camera_for(p)
+	get_tree().call_group("reapers", "reset")   # the boss as the loaded story says (dead or waiting)
 
 func save() -> void:
 	if not active or not is_inside_tree():
