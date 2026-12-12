@@ -14,13 +14,26 @@ func _ready() -> void:
 	screen = CharacterScreen.new()
 	screen.player = player
 	add_child.call_deferred(screen)
+	if GameFlow.editor:
+		var crystal := CrystalButton.new()
+		crystal.bag = self
+		add_child.call_deferred(crystal)
+
+func can_open() -> bool:
+	return player != null and not screen.visible and not DialogBox.is_open and player.is_alive()
 
 func _center() -> Vector2:
 	return Vector2(get_viewport_rect().size.x - 88.0, 34.0)
 
 func _input(e: InputEvent) -> void:
 	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
-	if press and player and not screen.visible and not DialogBox.is_open and player.is_alive() and e.position.distance_to(_center()) < 32.0:
+	if press and can_open() and e.position.distance_to(_center()) < 32.0:
+		screen.open()
+		get_viewport().set_input_as_handled()
+
+## Web keys: I or Tab open the bag.
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e.pressed and not e.echo and (e.physical_keycode == KEY_I or e.keycode == KEY_TAB) and can_open():
 		screen.open()
 		get_viewport().set_input_as_handled()
 

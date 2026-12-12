@@ -9,6 +9,9 @@ const WORLD := "res://main.tscn"          # the first world
 const HOME_VIDEO := "res://assets/video/home.ogv"
 const INTRO_VIDEO := "res://assets/video/intro.ogv"
 
+## Web EDIT: Editor Mode (free attribute points). Set by the home screen buttons.
+static var editor := false
+
 ## Web getSave(): is there a saved game? (Save/load is stage 5, so for now there is never one.)
 static func has_save() -> bool:
 	return false

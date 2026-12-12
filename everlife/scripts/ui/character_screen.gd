@@ -22,6 +22,12 @@ func close() -> void:
 	visible = false
 	get_tree().paused = false
 
+## Web keys: Escape, I or Tab close the bag.
+func _input(e: InputEvent) -> void:
+	if visible and e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_ESCAPE or e.keycode == KEY_TAB or e.physical_keycode == KEY_I):
+		close()
+		get_viewport().set_input_as_handled()
+
 func _label(text: String, size_u: float, color := MenuStyle.INK) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -137,7 +143,11 @@ func _fill() -> void:
 	var need := Stats.level_need(s.level)
 	top.add_child(_bar(minf(1.0, float(s.xp) / need), Color("e7b04c"), u * 2.6))
 	top.add_child(_label("%d / %d XP" % [s.xp, need], 3.6))
-	top.add_child(_label("Points: %d" % s.points, 4.2, Color(MenuStyle.INK, 1.0 if s.points > 0 else 0.6)))
+	if GameFlow.editor:
+		top.add_child(_label("Editor", 4.2))
+		_editor_row()
+	else:
+		top.add_child(_label("Points: %d" % s.points, 4.2, Color(MenuStyle.INK, 1.0 if s.points > 0 else 0.6)))
 	var data := GameData.of("progression")
 	for a in data["attributes"]:
 		var row := PanelContainer.new()
@@ -161,11 +171,43 @@ func _fill() -> void:
 		v.add_child(d)
 		if key == "mag":
 			v.add_child(_label("Max Mana %d · Regen %.1f/s" % [Stats.max_mana(s), Stats.mana_regen(s)], 2.7))
-		var plus := _button("+", 6.0)
-		plus.custom_minimum_size = Vector2(u * 8, u * 8)
-		plus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		plus.disabled = s.points <= 0 or int(s.attr[key]) >= int(data["attr_max"])
-		plus.pressed.connect(func() -> void:
-			if Progression.spend_point(player, key):
-				_render())
-		h.add_child(plus)
+		var value := int(s.attr[key])
+		var full := value >= int(data["attr_max"])
+		if not GameFlow.editor:
+			h.add_child(_round("+", full or s.points <= 0, func() -> bool: return Progression.spend_point(player, key)))
+			continue
+		for step in [1, 10, -1, -10]:
+			var text: String = ("+" if step > 0 else "−") + (str(absi(step)) if absi(step) > 1 else "")
+			var off: bool = full if step > 0 else value <= 0
+			h.add_child(_round(text, off, _editor_step.bind(key, step)))
+
+func _round(text: String, off: bool, action: Callable) -> Button:
+	var u := MenuStyle.u(self)
+	var b := _button(text, 6.0 if text.length() == 1 else 4.0)
+	b.custom_minimum_size = Vector2(u * 8, u * 8)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.disabled = off
+	b.pressed.connect(func() -> void:
+		if action.call():
+			_render())
+	return b
+
+func _editor_step(key: String, step: int) -> bool:
+	Progression.editor_set(player, key, int(player.state.attr[key]) + step)
+	return true
+
+func _editor_row() -> void:
+	var row := HBoxContainer.new()
+	_list.add_child(row)
+	var note := _label("Editor mode · points are free · saved apart from your game", 3.6, Color(MenuStyle.INK, 0.75))
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(note)
+	var max_all := int(GameData.of("progression")["attr_max"])
+	for pair in [["Max all", max_all], ["Reset all", 0]]:
+		var b := _button(pair[0], 3.8)
+		var v: int = pair[1]
+		b.pressed.connect(func() -> void:
+			for a in GameData.of("progression")["attributes"]:
+				Progression.editor_set(player, a["id"], v)
+			_render())
+		row.add_child(b)

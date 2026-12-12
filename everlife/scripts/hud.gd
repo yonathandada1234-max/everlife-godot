@@ -125,7 +125,7 @@ func _bar(x: float, y: float, w: float, h: float, f: float, col: Color, gh: floa
 func _draw() -> void:
 	# FPS counter (top-right corner)
 	var fs := get_viewport_rect().size
-	draw_string(ThemeDB.fallback_font, Vector2(fs.x - 230, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
+	draw_string(ThemeDB.fallback_font, Vector2(fs.x - 290, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
 	if player == null:
 		return
 	var st: PlayerState = player.state
@@ -134,6 +134,10 @@ func _draw() -> void:
 	var low := f <= 0.3 and st.hp > 0
 	var pulse := 0.75 + 0.25 * sin(Time.get_ticks_msec() / 160.0) if low else 1.0
 	_bar(30, 18, 170, 16, f, Color(0.9, 0.235 * pulse, 0.196) if low else Color("cf4b3a"), ghost)
+	if GameFlow.editor:   # web: "EDITOR MODE" under the health bar
+		var tf := ThemeDB.fallback_font
+		draw_string_outline(tf, Vector2(30, 77), "EDITOR MODE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, INK)
+		draw_string(tf, Vector2(30, 77), "EDITOR MODE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("8fd3df"))
 	# attack button
 	var c := _btn_center()
 	var pressed := _finger != -1

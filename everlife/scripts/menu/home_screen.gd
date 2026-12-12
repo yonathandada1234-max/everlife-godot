@@ -153,7 +153,9 @@ func _on_new() -> void:
 		_start_intro()
 
 func _start_intro() -> void:
+	GameFlow.editor = false
 	GameFlow.go(get_tree(), GameFlow.INTRO)
 
 func _on_editor() -> void:
-	GameFlow.go(get_tree(), GameFlow.WORLD)   # web: startPlay(false,true), no intro (editor tools are not ported)
+	GameFlow.editor = true
+	GameFlow.go(get_tree(), GameFlow.WORLD)   # web: startPlay(false,true), no intro (web EDIT = true)

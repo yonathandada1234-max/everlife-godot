@@ -1,0 +1,30 @@
+class_name CrystalButton
+extends Control
+## TEMPORARY, Editor Mode only (not in the web game): a crystal button that opens the attribute screen.
+## In the web game the Crystal stands in the cabin and opens the class menu; remove this once that is built.
+
+const INK := Color("2e2418")
+var bag: BagButton
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _center() -> Vector2:
+	return Vector2(get_viewport_rect().size.x - 140.0, 34.0)
+
+func _input(e: InputEvent) -> void:
+	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
+	if press and e.position.distance_to(_center()) < 26.0 and bag.can_open():
+		bag.screen.open()
+		get_viewport().set_input_as_handled()
+
+func _draw() -> void:
+	var c := _center()
+	draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
+	draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
+	var gem := PackedVector2Array([c + Vector2(0, -12), c + Vector2(8, -2), c + Vector2(0, 12), c + Vector2(-8, -2)])
+	draw_colored_polygon(gem, Color("8fd3df"))
+	gem.append(gem[0])
+	draw_polyline(gem, INK, 2.4)
+	draw_line(c + Vector2(-8, -2), c + Vector2(8, -2), INK, 1.6)
