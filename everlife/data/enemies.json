@@ -30,5 +30,15 @@
   "xp": 150,
   "wake": 260,
   "leash": 680
+ },
+ "dark_wizard": {
+  "hp": 900,
+  "xp": 900,
+  "luz": 20
+ },
+ "bone_minion": {
+  "hp": 240,
+  "xp": 60,
+  "luz": 3
  }
 }

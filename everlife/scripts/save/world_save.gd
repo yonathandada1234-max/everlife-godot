@@ -51,6 +51,13 @@ static func apply(d: Dictionary, world: ForestWorld) -> void:
 		world.king.settle()
 		if not tree_has_crown(world):   # web d.dr: still lying by the throne
 			CrownDrop.spawn(world.actors, BoneKing.HOME + Vector2(0, 30))
+	if world.story.wizard_done:
+		for c in world.get_tree().get_nodes_in_group("caves"):
+			c.reset()
+		for p in world.get_tree().get_nodes_in_group("players"):
+			if not p.state.bag.own.has("twand"):   # web: his staff is yours even if it was left behind
+				p.state.bag.own.append("twand")
+				p.state.bag.fresh["twand"] = true
 	var stones: Array = d["pk"]
 	for i in mini(stones.size(), world.stones.size()):
 		world.stones[i].put(Vector2(stones[i][0], stones[i][1]))

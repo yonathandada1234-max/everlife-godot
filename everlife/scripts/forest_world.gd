@@ -38,6 +38,8 @@ func music_track(p: Node2D) -> String:
 
 ## What the ground sounds like under a step (web SND.update).
 func step_surface(at: Vector2) -> String:
+	if Cave.inside(at) or Tomb.inside(at):
+		return "path"
 	if House.inside(at) or (absf(at.y - BY) < WaterRules.BW and absf(at.x - river_x(BY)) < WaterRules.RHW + 34.0):
 		return "wood"
 	return "path" if absf(at.y - (1390.0 + sin(at.x / 260.0) * 90.0)) < 58.0 else "grass"
@@ -121,6 +123,9 @@ func _ready() -> void:
 	var tomb := Tomb.new()
 	tomb.world = self
 	add_child(tomb)
+	var cave := Cave.new()
+	cave.world = self
+	add_child(cave)
 	var wildlife := Wildlife.new()
 	wildlife.world = self
 	add_child(wildlife)
@@ -329,7 +334,9 @@ func _zoom() -> float:
 func _setup_cameras() -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		if p.has_method("setup_camera"):
-			if Tomb.inside(p.global_position):
+			if Cave.inside(p.global_position):
+				get_tree().call_group("caves", "camera", p)
+			elif Tomb.inside(p.global_position):
 				get_tree().call_group("tombs", "camera", p)
 			elif House.inside(p.global_position):
 				camera_room(p)

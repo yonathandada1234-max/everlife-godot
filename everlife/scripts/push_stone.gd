@@ -81,7 +81,9 @@ func interact(p: Node) -> void:
 	Snd.play("rock", position, big)
 	if p.state.attr["str"] < req:
 		if big and _cave_blk() and p.state.attr["agi"] >= 4:
-			_toast("You squeeze through the gap beside the boulder. (The cave itself is not built yet.)")
+			Snd.play("dash")
+			_toast("You squeeze through the gap beside the boulder.")
+			get_tree().call_group("caves", "enter", p)
 			return
 		shake = 0.4
 		_toast("It won’t budge. (Strength %d · or Agility 4 to squeeze past)" % req if (big and _cave_blk()) else "It won’t budge. (Strength %d)" % req)

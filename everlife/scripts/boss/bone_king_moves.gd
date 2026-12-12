@@ -141,7 +141,7 @@ static func _flying(b: BoneKing, dt: float) -> void:
 ## He never leaves the ground around his throne.
 static func _move(b: BoneKing, offset: Vector2, limit: float) -> bool:
 	var at := b.global_position + offset
-	if Vector2(at.x - BoneKing.HOME.x, (at.y - BoneKing.HOME.y) / TILT).length() >= limit or AbilityWorld.blocked(b, at):
+	if Vector2(at.x - b.home.x, (at.y - b.home.y) / TILT).length() >= limit or AbilityWorld.blocked(b, at):
 		return false
 	b.global_position = at
 	return true

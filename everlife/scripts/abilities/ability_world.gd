@@ -23,6 +23,8 @@ static func foes(tree: SceneTree) -> Array:
 
 ## Web blocked(x,y): walls, water, trees, stones. fly = trees only.
 static func blocked(node: Node2D, p: Vector2, fly := false) -> bool:
+	if Cave.inside(p):   # solid rock has no body to hit, only its edge
+		return not Cave.walk(p, 0.0 if fly else 20.0)
 	var q := PhysicsPointQueryParameters2D.new()
 	q.position = p
 	q.collision_mask = 8 if fly else 1

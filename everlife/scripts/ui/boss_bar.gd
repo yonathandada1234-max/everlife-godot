@@ -18,7 +18,8 @@ func _draw() -> void:
 		var w := maxf(110.0, minf(380.0, right - 250.0))
 		var x := 250.0 + (right - 250.0 - w) / 2.0
 		draw_rect(Rect2(x - 3, 19, w + 6, 16), Color("2e2418"))
-		draw_rect(Rect2(x, 22, w, 10), Color("6b3a3a"))
-		draw_rect(Rect2(x, 22, w * maxf(0.0, b.hp) / b.max_hp, 10), Color("cf4b3a"))
+		var cols: Array = b.bar_colors() if b.has_method("bar_colors") else [Color("6b3a3a"), Color("cf4b3a")]
+		draw_rect(Rect2(x, 22, w, 10), cols[0])
+		draw_rect(Rect2(x, 22, w * maxf(0.0, b.hp) / b.max_hp, 10), cols[1])
 		draw_string(MenuStyle.FONT_TEXT, Vector2(x, 54), b.boss_name(), HORIZONTAL_ALIGNMENT_CENTER, w, 15, Color("f3e8c6"))
 		return

@@ -5,7 +5,10 @@ extends RefCounted
 static func write(p: Node) -> Dictionary:
 	var s: PlayerState = p.state
 	var at: Vector2 = p.global_position
-	if Tomb.inside(at):   # web: saved in the tomb = wake up in front of the gate
+	if Cave.inside(at):   # web: saved in the cave = wake up at its mouth
+		for w in p.get_tree().get_nodes_in_group("worlds"):
+			at = w.cv + Vector2(0, 78)
+	elif Tomb.inside(at):   # web: saved in the tomb = wake up in front of the gate
 		for g in p.get_tree().get_nodes_in_group("gates"):
 			at = g.at() + Vector2(0, 46)
 	elif House.inside(at):   # web: saved inside the house = wake up outside its door

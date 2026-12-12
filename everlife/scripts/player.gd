@@ -70,7 +70,7 @@ func request_attack(charged := 0.0, aim := Vector2.ZERO) -> void:
 	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / Stats.attack_speed_mult(state)
 	hit_done = false
 	var w: String = state.bag.weapon_id()
-	if w in ["bow", "wand"]:
+	if w in ["bow", "wand", "twand"]:
 		return   # they shoot when the arm comes down
 	_brush_plants()
 	Snd.play("swing_fists" if w in ["", "fists"] else ("swing_lsword" if w == "lsword" else ("swing_hammer" if w == "yhammer" else "swing")))
@@ -134,6 +134,8 @@ func _strike() -> void:
 	var w: String = state.bag.weapon_id()
 	if w in ["bow", "wand"]:
 		Projectile.shoot(self, facing.angle(), w == "wand", 1.0 + chv)
+	elif w == "twand":
+		ThunderWand.cast(self, facing.angle(), 1.0 + chv)
 	else:
 		_melee_hit()
 
@@ -168,6 +170,8 @@ func _respawn() -> void:
 	get_tree().call_group("bosses", "on_player_respawn")
 	state.hp = state.max_hp
 	global_position = spawn_pos
+	$Camera2D.position = Vector2.ZERO
+	get_tree().call_group("worlds", "camera_outside", self)
 	inv = 1.0
 	dead_t = 0.0
 	atk = 0.0

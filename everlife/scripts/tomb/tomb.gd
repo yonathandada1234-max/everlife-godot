@@ -19,7 +19,7 @@ var _event_p: Node = null
 var _given := false
 
 static func inside(p: Vector2) -> bool:
-	return p.x > X0 - 500.0
+	return p.x > X0 - 500.0 and p.x < X0 + 3000.0
 
 func event_time() -> float:
 	return _event_t if _event_p != null else 0.0

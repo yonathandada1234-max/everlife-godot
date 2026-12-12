@@ -75,6 +75,18 @@
    "vol": 0.131,
    "pos": true
   },
+  "drip": {
+   "files": [
+    "synth/drip_1.wav",
+    "synth/drip_2.wav",
+    "synth/drip_3.wav"
+   ],
+   "vol": 0.06,
+   "rate": [
+    1,
+    1
+   ]
+  },
   "boom": {
    "files": [
     "synth/boom_1.wav",
@@ -859,6 +871,11 @@
   }
  ],
  "cues": {
+  "wizard": [
+   "wiz01",
+   "wiz02",
+   "wiz03"
+  ],
   "panda": [
    "pan01",
    "pan02"

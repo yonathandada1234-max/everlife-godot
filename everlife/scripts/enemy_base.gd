@@ -122,6 +122,13 @@ func nearest_player() -> Node2D:
 			best = p
 	return best
 
+## How near an arrow or bolt has to pass, and how high above the feet (web o.hr).
+func shot_radius() -> float:
+	return 26.0
+
+func shot_lift() -> float:
+	return 0.0
+
 ## Large enemies and bosses (web isBig).
 func is_big() -> bool:
 	return false

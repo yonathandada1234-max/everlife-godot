@@ -64,6 +64,8 @@ func _blocked() -> bool:
 			if fire:
 				TreeFire.burn(o, world.story)
 			return true
+	if Cave.inside(position):
+		return not Cave.walk(position)
 	if Tomb.inside(position):
 		return not Tomb.walk(position)
 	if House.inside(position):
@@ -82,8 +84,7 @@ func _target() -> Node:
 	for o in get_tree().get_nodes_in_group("enemies"):
 		if o.hp <= 0 or o.status.under:
 			continue
-		var king := o is BoneKing
-		if _off(o.global_position, 20.0 if king else 0.0) < (48.0 if king else 26.0):
+		if _off(o.global_position, o.shot_lift()) < o.shot_radius():
 			return o
 	for a in get_tree().get_nodes_in_group("animals"):
 		if a.hp > 0 and _off(a.global_position) < (26.0 if a.deer else 17.0):

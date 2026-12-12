@@ -6,9 +6,10 @@ extends Node
 var _loops := {}            # name -> {player, gain}
 var _bird := 1.5
 var _crack := 0.0
+var _drip := 1.0
 
 func _ready() -> void:
-	for name in ["wind", "river"]:
+	for name in ["wind", "river", "rumble"]:
 		var d: Dictionary = GameData.of("audio")["loops"][name]
 		var stream: AudioStream = load("res://assets/audio/" + d["file"])
 		if stream is AudioStreamWAV:
@@ -30,9 +31,17 @@ func _process(dt: float) -> void:
 	var water := 0.0
 	var fire := 0.0
 	var outside := false
+	var rumble := 0.0
 	if world != null and p != null:
 		var at := p.global_position
-		if House.inside(at):
+		if Cave.inside(at) or Tomb.inside(at):
+			rumble = 0.2
+			if Cave.inside(at):
+				_drip -= dt
+				if _drip <= 0.0:
+					_drip = 1.2 + randf() * 3.5
+					Snd.ambient("drip", 1.0, randf_range(-0.7, 0.7))
+		elif House.inside(at):
 			fire = maxf(0.0, 1.0 - _far(at, House.HEARTH) / 560.0) * 0.75
 		else:
 			outside = true
@@ -43,6 +52,7 @@ func _process(dt: float) -> void:
 			water = maxf(water, maxf(0.0, 1.0 - maxf(0.0, lake) / 280.0) * 0.05)
 	_fade("wind", wind, dt, 0.6, (360.0 + wind * 2200.0) / 450.0)
 	_fade("river", water / 0.16 * 0.28, dt, 0.4)
+	_fade("rumble", rumble, dt, 0.6)
 	if outside:
 		_bird -= dt
 		if _bird <= 0.0:

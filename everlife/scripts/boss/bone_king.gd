@@ -26,6 +26,7 @@ static func n(key: String) -> float:
 	return EnemyData.of("bone_king")[key]
 
 func _enemy_ready() -> void:
+	home = HOME
 	max_hp = int(n("hp"))
 	hp = max_hp
 	hit_reach = 118.0
@@ -50,6 +51,15 @@ func xp_value() -> float:
 
 func is_boss() -> bool:
 	return true
+
+func shot_radius() -> float:
+	return 48.0
+
+func shot_lift() -> float:
+	return 20.0
+
+func is_minion() -> bool:
+	return false
 
 func is_big() -> bool:
 	return true
@@ -136,7 +146,7 @@ func _think(dt: float) -> void:
 		return
 	_vel = (q.global_position - _prev[q]) / dt if _prev.has(q) and dt > 0.0 else Vector2.ZERO
 	_prev[q] = q.global_position
-	var from_throne := _dist_from(q.global_position, HOME)
+	var from_throne := _dist_from(q.global_position, home)
 	if not on:
 		_go_home(dt, q, from_throne)
 		return
@@ -155,7 +165,7 @@ func _think(dt: float) -> void:
 		fs = 1.0 if ax > 0.0 else -1.0
 
 func _go_home(dt: float, q: Node2D, from_throne: float) -> void:
-	var v := Vector2(HOME.x - global_position.x, (HOME.y - global_position.y) / TILT)
+	var v := Vector2(home.x - global_position.x, (home.y - global_position.y) / TILT)
 	var d := v.length()
 	if d > 18.0:
 		global_position += Vector2(v.x / d, v.y / d * TILT) * 95.0 * dt

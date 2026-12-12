@@ -27,7 +27,8 @@ static func body(b: BoneKing) -> void:
 		b.draw_set_transform(Vector2.ZERO, 0, big)
 		SkelArt.poly(b, [[-14, -4], [-5, -9], [8, -6], [15, -2], [5, 2], [-10, 2]], BONE)
 		_oval(b, -3, -11, 7, 7, BONE)
-		SkelArt.poly(b, [[-8, -17], [-6, -23], [-2, -19], [1, -25], [4, -19], [8, -23], [9, -17]], GOLD)
+		if not b.is_minion():
+			SkelArt.poly(b, [[-8, -17], [-6, -23], [-2, -19], [1, -25], [4, -19], [8, -23], [9, -17]], GOLD)
 		b.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		return
 	_shadow(b, 34.0)
@@ -56,8 +57,11 @@ static func body(b: BoneKing) -> void:
 	b.draw_set_transform_matrix(base * Transform2D(0.0, Vector2(f * 0.5 * mv, hb)) * Transform2D(sin(t * 1.1) * 0.04 * iw, Vector2.ZERO))
 	_oval(b, 0, -47, 10, 10, C)
 	SkelArt.poly(b, [[-6, -41], [6, -41], [4, -36], [-4, -36]], C)
-	SkelArt.poly(b, [[-9, -55], [-7, -64], [-3, -58], [0, -67], [3, -58], [7, -64], [9, -55]], GOLD)
+	if not b.is_minion():
+		SkelArt.poly(b, [[-9, -55], [-7, -64], [-3, -58], [0, -67], [3, -58], [7, -64], [9, -55]], GOLD)
 	var eyes := Color("e0452f") if b.st != "idle" and b.on else (INK if b.on else Color("5a4a3a"))
+	if b.is_minion():
+		eyes = Color("e7c4ff") if b.st != "idle" and b.on else Color("a874ff")
 	b.draw_circle(Vector2(-4, -47), 2.8, eyes)
 	b.draw_circle(Vector2(4, -47), 2.8, eyes)
 	b.draw_set_transform_matrix(base)
