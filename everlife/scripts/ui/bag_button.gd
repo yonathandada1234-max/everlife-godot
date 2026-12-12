@@ -1,0 +1,45 @@
+class_name BagButton
+extends Control
+## The bag button at the top right (web bI = {x:W-88, y:34, r:20}). Opens the character screen for ONE local player.
+
+const INK := Color("2e2418")
+@export var player_path: NodePath
+var player: Node
+var screen: CharacterScreen
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	player = get_node_or_null(player_path)
+	screen = CharacterScreen.new()
+	screen.player = player
+	add_child.call_deferred(screen)
+
+func _center() -> Vector2:
+	return Vector2(get_viewport_rect().size.x - 88.0, 34.0)
+
+func _input(e: InputEvent) -> void:
+	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
+	if press and player and not screen.visible and not DialogBox.is_open and player.is_alive() and e.position.distance_to(_center()) < 32.0:
+		screen.open()
+		get_viewport().set_input_as_handled()
+
+func _process(_dt: float) -> void:
+	queue_redraw()
+
+func _draw() -> void:
+	if player == null:
+		return
+	var c := _center()
+	draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
+	draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
+	var o := c + Vector2(0, 2)   # web drawBagBtn()
+	var body := PackedVector2Array([o + Vector2(-9, -5), o + Vector2(9, -5), o + Vector2(10, 9), o + Vector2(-10, 9)])
+	draw_colored_polygon(body, Color("a27a4c"))
+	body.append(body[0])
+	draw_polyline(body, INK, 2.4)
+	draw_arc(o + Vector2(0, -5), 5.0, PI, TAU, 12, INK, 2.4)
+	draw_line(o + Vector2(-9, 1), o + Vector2(9, 1), INK, 2.4)
+	if player.state.points > 0:   # web: the Attributes tab is marked when points are waiting
+		draw_circle(c + Vector2(15, -14), 5.0, Color("d9a441"))
+		draw_arc(c + Vector2(15, -14), 5.0, 0, TAU, 12, INK, 1.6)

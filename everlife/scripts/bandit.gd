@@ -10,6 +10,9 @@ var did := false
 var bn_target: Node2D
 var _by_sk := false
 
+func xp_value() -> float:
+	return EnemyData.of("bandit")["xp"]
+
 func _enemy_ready() -> void:
 	max_hp = EnemyData.of("bandit")["hp"]
 	hp = max_hp
@@ -40,6 +43,7 @@ func bandit_damage(a: float, k: float, amt: float, sk: bool) -> void:
 	fl = 0.15
 	if sk:
 		_by_sk = true
+		last_hit_by = null
 	else:
 		hostile = true
 		talked = true

@@ -1,0 +1,46 @@
+{
+ "attr_max": 20,
+ "av_scale": 99,
+ "level_need": {
+  "base": 220,
+  "growth": 1.32
+ },
+ "xp_mult": 1.4,
+ "attributes": [
+  {
+   "id": "str",
+   "name": "Strength",
+   "color": "#e59a8f",
+   "icon": "<rect x=\"2\" y=\"8\" width=\"4\" height=\"8\" rx=\"1\"/><rect x=\"18\" y=\"8\" width=\"4\" height=\"8\" rx=\"1\"/><rect x=\"6\" y=\"10.5\" width=\"12\" height=\"3\"/>",
+   "desc": "Increases physical damage and lets you move heavy objects."
+  },
+  {
+   "id": "hp",
+   "name": "Health",
+   "color": "#e88378",
+   "icon": "<path d=\"M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z\"/>",
+   "desc": "Increases your maximum health."
+  },
+  {
+   "id": "mag",
+   "name": "Magic",
+   "color": "#8fd3df",
+   "icon": "<path d=\"M12 2l6 8-6 12-6-12z\"/><path d=\"M6.6 10h10.8\" stroke=\"#efe1b8\" stroke-width=\"1.5\"/>",
+   "desc": "Magic increases magical power, maximum Mana, mana regeneration, and the ability to interact with magical objects."
+  },
+  {
+   "id": "agi",
+   "name": "Agility",
+   "color": "#9fcdbf",
+   "icon": "<path d=\"M20 3C11 4 6 9 5 17l-2 4 2 .5L6.5 18C14 17 19 12 20 3z\"/><path d=\"M7.5 15.5l8-8\" stroke=\"#efe1b8\" stroke-width=\"1.4\" fill=\"none\"/>",
+   "desc": "Agility improves movement speed, attack speed, and the ability to overcome physical obstacles."
+  },
+  {
+   "id": "cun",
+   "name": "Cunning",
+   "color": "#c0a6d8",
+   "icon": "<path d=\"M3 3l5 5h8l5-5v9a9 9 0 0 1-18 0z\"/><circle cx=\"9\" cy=\"12.5\" r=\"1.5\" fill=\"#efe1b8\"/><circle cx=\"15\" cy=\"12.5\" r=\"1.5\" fill=\"#efe1b8\"/>",
+   "desc": "Opens clever new options when you talk to others."
+  }
+ ]
+}

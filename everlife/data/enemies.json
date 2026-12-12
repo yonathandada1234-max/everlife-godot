@@ -21,6 +21,7 @@
   },
   "bandit": {
     "hp": 160,
+    "xp": 60,
     "SPEED": 132.0,
     "HOME_SPEED": 70.0
   }

@@ -125,7 +125,7 @@ func _bar(x: float, y: float, w: float, h: float, f: float, col: Color, gh: floa
 func _draw() -> void:
 	# FPS counter (top-right corner)
 	var fs := get_viewport_rect().size
-	draw_string(ThemeDB.fallback_font, Vector2(fs.x - 110, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
+	draw_string(ThemeDB.fallback_font, Vector2(fs.x - 230, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
 	if player == null:
 		return
 	var st: PlayerState = player.state

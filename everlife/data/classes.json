@@ -1,0 +1,54 @@
+{
+ "level": {
+  "base": 40,
+  "power": 1.45,
+  "max": 60
+ },
+ "kill_xp_mult": 0.8,
+ "kill_xp_min": 4,
+ "boss_xp": 120,
+ "default_xp": 10,
+ "ability_xp_pool": 60,
+ "ability_xp_regen": 1,
+ "tier_need": [
+  0,
+  3,
+  5
+ ],
+ "classes": [
+  {
+   "id": "druid",
+   "n": "Druid",
+   "bone": "mbone",
+   "col": "#8fd06a",
+   "sub": "Keeper of the Green",
+   "d": "The Druid speaks for the old forest. Trees and bushes wake at their call, roots drag enemies under the earth, and poison spreads wherever they walk.",
+   "boneTxt": "Myrel’s Luz Bone"
+  },
+  {
+   "id": "feid",
+   "n": "Feidweaver",
+   "bone": "mbone",
+   "col": "#9b7cf0",
+   "sub": "Weaver of the Feid",
+   "d": "Feidweavers manipulate the very essence of existence, bending matter, energy and space to their will.",
+   "boneTxt": "Myrel’s Luz Bone"
+  },
+  {
+   "lock": 1,
+   "sil": "horn"
+  },
+  {
+   "lock": 1,
+   "sil": "skull"
+  },
+  {
+   "lock": 1,
+   "sil": "wing"
+  },
+  {
+   "lock": 1,
+   "sil": "flame"
+  }
+ ]
+}

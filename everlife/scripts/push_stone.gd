@@ -25,6 +25,7 @@ var _was_moving := false
 var ux := 0.0
 var uy := 0.0
 var hit_set := {}
+var pusher: Node = null   # who gets the XP for enemies the stone kills
 var hit_dmg := 6      # web rockHits(): big ? 15+round(str*1.5) : 6+round(str)
 var seed_x := 0.0     # the web uses the stone's start x to vary its outline
 var world: Node       # forest_world.gd
@@ -50,7 +51,7 @@ func button_anchor() -> Vector2:
 	return Vector2(position.x, position.y - (20.0 + r * 1.6))
 
 func button_ok_for(p: Node) -> bool:
-	return p.state.strength >= req or (big and _cave_blk() and p.state.agi >= 4)
+	return p.state.attr["str"] >= req or (big and _cave_blk() and p.state.attr["agi"] >= 4)
 
 func _cave_blk() -> bool:
 	var cv: Vector2 = world.cv
@@ -62,8 +63,8 @@ func _toast(s: String) -> void:
 		h.toast(s)
 
 func interact(p: Node) -> void:
-	if p.state.strength < req:
-		if big and _cave_blk() and p.state.agi >= 4:
+	if p.state.attr["str"] < req:
+		if big and _cave_blk() and p.state.attr["agi"] >= 4:
 			_toast("You squeeze through the gap beside the boulder. (The cave itself is not built yet.)")
 			return
 		shake = 0.4
@@ -100,7 +101,9 @@ func interact(p: Node) -> void:
 	ux = dx
 	uy = dy
 	hit_set = {}
-	hit_dmg = (15 + int(round(p.state.strength * 1.5))) if big else (6 + p.state.strength)
+	var av_str := Stats.av(p.state, "str")   # web rockHits(): AV(str)
+	hit_dmg = (15 + int(roundf(av_str * 1.5))) if big else (6 + int(roundf(av_str)))
+	pusher = p
 	fx = position.x
 	fy = position.y
 	tx = position.x + dx * best
@@ -134,6 +137,7 @@ func _rock_hits() -> void:
 		if Vector2(o.global_position.x - position.x, (o.global_position.y - position.y) / TILT).length() > rad:
 			continue
 		hit_set[o] = true
+		o.last_hit_by = pusher
 		o.hit_by_rock(hit_dmg, Vector2(ux, uy), big)
 
 func _draw() -> void:

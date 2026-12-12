@@ -52,7 +52,7 @@ func request_attack() -> void:
 	if state.hp <= 0 or acd > 0.0 or atk > 0.0 or dash > 0.0:
 		return
 	atk = ATK_TIME
-	acd = FISTS_CD / (1.0 + state.agi * 0.005)
+	acd = FISTS_CD / Stats.attack_speed_mult(state)
 	hit_done = false
 
 ## Central action: dash request (keyboard / touch button / later the network). No cooldown in the web game.
@@ -97,7 +97,8 @@ func _melee_hit() -> void:
 		if l < reach and e.has_method("take_hit"):
 			var d := absf(angle_difference(atan2(dy, dx), aim))
 			if d < 1.3:
-				e.take_hit(FISTS_DMG, Vector2(dx / l, dy / l))
+				e.last_hit_by = self
+				e.take_hit(Stats.melee_damage(state, FISTS_DMG), Vector2(dx / l, dy / l))
 
 func _respawn() -> void:
 	state.hp = state.max_hp
@@ -132,7 +133,7 @@ func _physics_process(dt: float) -> void:
 		facing = move_intent / al
 		if absf(move_intent.x) > 0.2:
 			face_side = 1.0 if move_intent.x > 0.0 else -1.0
-	var mv := BASE_SPEED * state.move_speed_mult()
+	var mv := BASE_SPEED * Stats.move_mult(state)
 	velocity = Vector2(move_intent.x * mv, move_intent.y * mv * TILT)
 	if atk > 0.0:
 		atk -= dt

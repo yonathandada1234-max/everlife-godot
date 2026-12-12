@@ -36,6 +36,13 @@ func open_bandit() -> void:
 			hostile = true
 			talked = true
 			dlg.show_dialog("Bandit", txt, [["Fight", dlg.close]])
-	dlg.show_dialog("Bandit", "Well, look at that. A lost little human. Haven’t seen one of your kind in years. Empty your pockets and maybe you walk away from this.", [
-		["I have nothing.", go.call("Shame. Then I’ll take it the hard way.")],
-		["Not a chance.", go.call("Brave. Stupid, but brave.")]])
+	var options: Array = []
+	var p := nearest_player()
+	if p != null and int(p.state.attr["cun"]) >= 2:
+		options.append(["[Cunning] Easy, fool. I’m your father, on a secret mission. Now get lost.", func() -> void:
+			talked = true
+			hostile = false
+			dlg.show_dialog("Bandit", "...Father? But you don’t even have horns... Wait, is that why mine are so crooked? ...A secret mission. Right. I never saw you, Dad.", [["Good boy.", dlg.close]])])
+	options.append(["I have nothing.", go.call("Shame. Then I’ll take it the hard way.")])
+	options.append(["Not a chance.", go.call("Brave. Stupid, but brave.")])
+	dlg.show_dialog("Bandit", "Well, look at that. A lost little human. Haven’t seen one of your kind in years. Empty your pockets and maybe you walk away from this.", options)

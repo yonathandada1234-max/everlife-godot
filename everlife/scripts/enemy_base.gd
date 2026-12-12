@@ -32,8 +32,27 @@ var hit_reach := 80.0    # player melee reach before the fists factor
 var _aph := 0.0
 var _last := Vector2.ZERO
 
+## Kill rewards go to the player who landed the last blow. Deaths caused by the bandit or skeletons give nothing (web _byBN/_bySk).
+var last_hit_by: Node = null
+var _rewarded := false
+
+func xp_value() -> float:
+	return 10.0
+
+func _check_kill() -> void:
+	if hp > 0:
+		_rewarded = false
+		return
+	if _rewarded:
+		return
+	_rewarded = true
+	if is_instance_valid(last_hit_by) and last_hit_by.is_in_group("players"):
+		Progression.on_kill(last_hit_by, self)
+	last_hit_by = null
+
 ## Redraw once per rendered frame (not per physics tick), and only when on screen.
 func _process(_dt: float) -> void:
+	_check_kill()
 	if ViewUtil.near_view(self, global_position, 260.0):
 		queue_redraw()
 
@@ -83,7 +102,8 @@ func take_hit(dmg: int, dir: Vector2) -> void:
 	_on_hit()
 
 ## The bandit hits this enemy (web hitAny(...,'bn')): flat damage, knockback 220, and it now fights the bandit.
-func hit_by_bandit(n: float, dir: Vector2, who: Node2D) -> void:
+func hit_by_bandit(n: float, dir: Vector2, who: Node) -> void:
+	last_hit_by = null
 	if hp <= 0:
 		return
 	hp -= int(n)

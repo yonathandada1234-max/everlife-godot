@@ -1,12 +1,12 @@
 class_name PlayerState
 extends Resource
 ## Game state for ONE player (kept out of scene nodes so it can sync over the network later).
-## Values copied from reference_web: P={... hp:140 ...}
+## Values copied from reference_web: P={... hp:140 ...}, ATTR, LV, XP, PTS, CLS.
 
 @export var hp: float = 140.0
 @export var max_hp: float = 140.0
-@export var agi: int = 0  # web ATTR.agi
-@export var strength: int = 0  # web ATTR.str (a pushing stone needs 2 / 4)  # MSPD() = 1 + agi*.004 in the web game
-
-func move_speed_mult() -> float:
-	return 1.0 + agi * 0.004
+@export var attr: Dictionary = {"str": 0, "dex": 0, "hp": 0, "agi": 0, "cun": 0, "int": 0, "mag": 0}  # web ATTR
+@export var level: int = 1    # web LV ("Feid Level")
+@export var xp: int = 0       # web XP
+@export var points: int = 0   # web PTS (attribute points)
+@export var classes: ClassState = ClassState.new()
