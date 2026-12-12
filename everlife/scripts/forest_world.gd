@@ -34,10 +34,14 @@ var stones: Array = []
 
 ## Web mTick: the forest has its theme; inside the house it is quiet.
 func music_track(p: Node2D) -> String:
+	if Reaper.inside(p.global_position):
+		return "reaper"
 	return "" if House.inside(p.global_position) else "forest"
 
 ## What the ground sounds like under a step (web SND.update).
 func step_surface(at: Vector2) -> String:
+	if Reaper.inside(at):
+		return "grass"
 	if Cave.inside(at) or Tomb.inside(at):
 		return "path"
 	if House.inside(at) or (absf(at.y - BY) < WaterRules.BW and absf(at.x - river_x(BY)) < WaterRules.RHW + 34.0):
@@ -148,6 +152,9 @@ func _ready() -> void:
 	var house := House.new()
 	house.world = self
 	add_child(house)
+	var reaper := Reaper.new()
+	reaper.world = self
+	add_child(reaper)
 	life = ForestLife.new()
 	life.world = self
 	add_child(life)
@@ -342,7 +349,9 @@ func _zoom() -> float:
 func _setup_cameras() -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		if p.has_method("setup_camera"):
-			if Cave.inside(p.global_position):
+			if Reaper.inside(p.global_position):
+				get_tree().call_group("reapers", "camera", p)
+			elif Cave.inside(p.global_position):
 				get_tree().call_group("caves", "camera", p)
 			elif Tomb.inside(p.global_position):
 				get_tree().call_group("tombs", "camera", p)

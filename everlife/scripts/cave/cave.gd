@@ -23,7 +23,7 @@ var minions: Array = []
 var wizard: DarkWizard
 
 static func inside(p: Vector2) -> bool:
-	return p.x > X0 - 500.0
+	return p.x > X0 - 500.0 and p.x < 120000.0
 
 static func in_chamber(p: Vector2, m := 0.0) -> bool:
 	return Vector2((p.x - CENTER.x) / (RX - m), (p.y - CENTER.y) / (RY - m * TILT)).length_squared() < 1.0

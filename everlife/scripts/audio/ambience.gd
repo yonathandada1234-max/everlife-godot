@@ -34,7 +34,9 @@ func _process(dt: float) -> void:
 	var rumble := 0.0
 	if world != null and p != null:
 		var at := p.global_position
-		if Cave.inside(at) or Tomb.inside(at):
+		if Reaper.inside(at):
+			rumble = 0.2
+		elif Cave.inside(at) or Tomb.inside(at):
 			rumble = 0.2
 			if Cave.inside(at):
 				_drip -= dt
