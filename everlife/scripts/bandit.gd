@@ -4,15 +4,15 @@ extends BanditDialog
 ## Port of updBN()/dmgBN()/hitBN()/openBandit()/drawBandit(). Home (380,1280). 160 HP.
 
 
-const SPEED := 132.0
-const HOME_SPEED := 70.0
+var SPEED: float = EnemyData.of("bandit")["SPEED"]
+var HOME_SPEED: float = EnemyData.of("bandit")["HOME_SPEED"]
 var did := false
 var bn_target: Node2D
 var _by_sk := false
 
 func _enemy_ready() -> void:
-	max_hp = 160
-	hp = 160
+	max_hp = EnemyData.of("bandit")["hp"]
+	hp = max_hp
 	hit_reach = 82.0
 	st = "idle"
 	cd = 1.0

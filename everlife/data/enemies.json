@@ -1,0 +1,27 @@
+{
+  "skeleton": {
+    "hp": 50,
+    "CHASE_SPEED": 122.0,
+    "AGGRO_LOSE": 420.0,
+    "ATTACK_START": 62.0,
+    "HIT_RANGE": 70.0,
+    "WIND_TIME": 0.3,
+    "SWING_TIME": 0.14,
+    "AFTER_CD": 0.55,
+    "ENEMY_DMG_MULT": 1.25,
+    "PLAYER_KNOCK": 30.0
+  },
+  "archer": {
+    "hp": 50,
+    "MOVE_SPEED": 60.0,
+    "AGGRO_LOSE": 460.0,
+    "AIM_TIME": 0.65,
+    "ARROW_SPEED": 530.0,
+    "ARROW_DMG_MULT": 1.25
+  },
+  "bandit": {
+    "hp": 160,
+    "SPEED": 132.0,
+    "HOME_SPEED": 70.0
+  }
+}

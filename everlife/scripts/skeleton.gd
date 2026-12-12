@@ -2,20 +2,22 @@ class_name Skeleton
 extends EnemyBase
 ## Melee skeleton: port of updF()/drawF() from the web game (the "F" skeleton, 50 HP).
 
-const CHASE_SPEED := 122.0   # web: v = 122*dt
-const AGGRO_LOSE := 420.0    # web: d>420 and not recently hit -> stops chasing
-const ATTACK_START := 62.0   # web: d<62 and cd<=0 -> wind-up
-const HIT_RANGE := 70.0
-const WIND_TIME := 0.3
-const SWING_TIME := 0.14
-const AFTER_CD := 0.55
-const ENEMY_DMG_MULT := 1.25 # web: hurt(..., NS()*1.25*dmm) -> n*20 damage
-const PLAYER_KNOCK := 30.0
+var CHASE_SPEED: float = EnemyData.of("skeleton")["CHASE_SPEED"]   # web: v = 122*dt
+var AGGRO_LOSE: float = EnemyData.of("skeleton")["AGGRO_LOSE"]    # web: d>420 and not recently hit -> stops chasing
+var ATTACK_START: float = EnemyData.of("skeleton")["ATTACK_START"]   # web: d<62 and cd<=0 -> wind-up
+var HIT_RANGE: float = EnemyData.of("skeleton")["HIT_RANGE"]
+var WIND_TIME: float = EnemyData.of("skeleton")["WIND_TIME"]
+var SWING_TIME: float = EnemyData.of("skeleton")["SWING_TIME"]
+var AFTER_CD: float = EnemyData.of("skeleton")["AFTER_CD"]
+var ENEMY_DMG_MULT: float = EnemyData.of("skeleton")["ENEMY_DMG_MULT"] # web: hurt(..., NS()*1.25*dmm) -> n*20 damage
+var PLAYER_KNOCK: float = EnemyData.of("skeleton")["PLAYER_KNOCK"]
 
 var did := false
 var flip := 1.0     # web F._fl: which way it circles
 
 func _enemy_ready() -> void:
+	max_hp = EnemyData.of("skeleton")["hp"]
+	hp = max_hp
 	st = "chase"
 	flip = 1.0 if randf() < 0.5 else -1.0
 

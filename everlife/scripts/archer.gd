@@ -4,17 +4,19 @@ extends EnemyBase
 ## Keeps its distance (retreats under 190, approaches over 300), aims 0.65 s, shoots an arrow.
 
 const ARROW := preload("res://scenes/arrow.tscn")
-const MOVE_SPEED := 60.0
-const AGGRO_LOSE := 460.0
-const AIM_TIME := 0.65
-const ARROW_SPEED := 530.0
-const ARROW_DMG_MULT := 1.25  # web: n = NS()*1.25*dmm
+var MOVE_SPEED: float = EnemyData.of("archer")["MOVE_SPEED"]
+var AGGRO_LOSE: float = EnemyData.of("archer")["AGGRO_LOSE"]
+var AIM_TIME: float = EnemyData.of("archer")["AIM_TIME"]
+var ARROW_SPEED: float = EnemyData.of("archer")["ARROW_SPEED"]
+var ARROW_DMG_MULT: float = EnemyData.of("archer")["ARROW_DMG_MULT"]  # web: n = NS()*1.25*dmm
 
 var sd := 1.0   # web E._sd (strafe side)
 var ss := 0.0   # web E._ss
 var sk := 0.0   # web E._sk
 
 func _enemy_ready() -> void:
+	max_hp = EnemyData.of("archer")["hp"]
+	hp = max_hp
 	st = "idle"
 	cd = 1.5
 	sd = -1.0 if randf() < 0.5 else 1.0
