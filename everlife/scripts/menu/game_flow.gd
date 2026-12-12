@@ -1,0 +1,17 @@
+class_name GameFlow
+extends RefCounted
+## Which scene comes after which. Only scene changes live here, no gameplay (co-op: every player runs the same flow).
+
+const HOME := "res://scenes/home_screen.tscn"
+const INTRO := "res://scenes/intro.tscn"
+const WORLD := "res://main.tscn"          # the first world
+
+const HOME_VIDEO := "res://assets/video/home.ogv"
+const INTRO_VIDEO := "res://assets/video/intro.ogv"
+
+## Web getSave(): is there a saved game? (Save/load is stage 5, so for now there is never one.)
+static func has_save() -> bool:
+	return false
+
+static func go(tree: SceneTree, path: String) -> void:
+	tree.change_scene_to_file(path)
