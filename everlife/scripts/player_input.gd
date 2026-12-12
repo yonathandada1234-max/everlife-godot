@@ -20,6 +20,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if _dash_key(e) and player:
 		player.request_dash()
 		get_viewport().set_input_as_handled()
+	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_E or e.physical_keycode == KEY_E) and player:
+		player.request_interact()
 	# web: J or K = attack
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_J or e.keycode == KEY_K or e.physical_keycode == KEY_J or e.physical_keycode == KEY_K):
 		if player:

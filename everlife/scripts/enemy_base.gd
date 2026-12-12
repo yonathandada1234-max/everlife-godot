@@ -91,6 +91,20 @@ func hit_by_bandit(n: float, dir: Vector2, who: Node2D) -> void:
 		dead = RESPAWN_TIME
 	_on_hit()
 
+## A rolling stone hits this enemy (web rockHits -> hitAny(...,'p'), then knockback 360 / big 520).
+func hit_by_rock(n: float, dir: Vector2, is_big: bool) -> void:
+	if hp <= 0:
+		return
+	hp -= int(n)
+	fl = 0.15
+	var kb := 520.0 if is_big else 360.0
+	kx = dir.x * kb
+	ky = dir.y * kb * TILT
+	ag = 6.0
+	if hp <= 0:
+		dead = RESPAWN_TIME
+	_on_hit()
+
 ## Web skTarget(): the bandit if it hit us and is within 380, otherwise the nearest living player.
 func pick_target() -> Node2D:
 	if foe != null and is_instance_valid(foe) and foe.hp > 0 and _dist(foe.global_position) < 380.0:

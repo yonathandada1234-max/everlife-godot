@@ -56,6 +56,12 @@ func request_attack() -> void:
 	hit_done = false
 
 ## Central action: dash request (keyboard / touch button / later the network). No cooldown in the web game.
+## Web talk/interact button: acts on the best nearby interactable (bandit, pushable stone, ...).
+func request_interact() -> void:
+	var t := Interact.pick(get_tree(), self)
+	if t:
+		t.interact(self)
+
 func request_dash() -> void:
 	if state.hp <= 0 or dash > 0.0:
 		return

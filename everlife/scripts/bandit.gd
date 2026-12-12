@@ -21,9 +21,26 @@ func _enemy_ready() -> void:
 	cd = 1.0
 	fs = 1.0
 	add_to_group("bandit")
+	add_to_group("interactables")
 
 func _on_hit() -> void:
 	pass
+
+# ---- interact button (web nearX(): alive, not hostile, within 95) ----
+var prio := 20
+var button_kind := "talk"
+
+func interact_dist(p: Node) -> float:
+	return _dist(p.global_position)
+
+func can_interact(p: Node) -> bool:
+	return hp > 0 and not hostile and interact_dist(p) < 95.0
+
+func button_anchor() -> Vector2:
+	return Vector2(global_position.x, global_position.y - 105.0)
+
+func interact(_p: Node) -> void:
+	open_bandit()
 
 func _dialog() -> DialogBox:
 	return get_tree().get_first_node_in_group("dialog")
@@ -34,6 +51,10 @@ func _hud() -> Node:
 ## Player melee (web hitBN -> dmgBN(angle, 260) with the player's damage): he turns hostile.
 func take_hit(dmg: int, dir: Vector2) -> void:
 	bandit_damage(dir.angle(), 260.0, float(dmg), false)
+
+## A rolling stone hits the bandit (web dmgBN(angle,320,n)): he turns hostile.
+func hit_by_rock(n: float, dir: Vector2, _is_big: bool) -> void:
+	bandit_damage(dir.angle(), 320.0, n, false)
 
 ## web dmgBN(a,k,amt,sk): sk=true means the damage came from skeletons (no hostility change).
 func bandit_damage(a: float, k: float, amt: float, sk: bool) -> void:

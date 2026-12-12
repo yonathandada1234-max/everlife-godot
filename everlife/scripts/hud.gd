@@ -9,6 +9,7 @@ var _toast := ""
 var _toast_t := 0.0
 var _finger := -1
 var _dash_finger := -1
+var _talk: Node = null  # what the interact button currently offers
 const INK := Color("2e2418")
 
 func _ready() -> void:
@@ -20,6 +21,24 @@ func _ready() -> void:
 func _btn_center() -> Vector2:
 	var s := get_viewport_rect().size
 	return Vector2(s.x - 58, s.y - 70)  # web: bA() = {x:W-58, y:H-70, r:38}
+
+## web talkBtnPos(): the button floats over the thing you can talk to / push (clamped to the screen).
+func _talk_center() -> Vector2:
+	var s := get_viewport_rect().size
+	var sp: Vector2 = get_viewport().get_canvas_transform() * _talk.button_anchor()
+	return Vector2(clampf(sp.x, 40.0, s.x - 40.0), clampf(sp.y, 40.0, s.y - 40.0))
+
+func _draw_talk() -> void:
+	var c := _talk_center()
+	var ok := true
+	if _talk.button_kind == "push":
+		ok = _talk.button_ok_for(player)
+		draw_circle(c, 26, Color(0.839, 0.788, 0.659, 0.96) if ok else Color(0.729, 0.698, 0.627, 0.9))
+	else:
+		draw_circle(c, 26, Color(0.902, 0.745, 0.353, 0.95))
+	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+	var lab := "Push" if _talk.button_kind == "push" else "Talk"
+	draw_string(ThemeDB.fallback_font, c + Vector2(-26, 5), lab, HORIZONTAL_ALIGNMENT_CENTER, 52, 14, INK if ok else Color(INK, 0.5))
 
 func _dash_center() -> Vector2:
 	var s := get_viewport_rect().size
@@ -38,6 +57,10 @@ func _input(e: InputEvent) -> void:
 		down = e.pressed
 		id = 99
 	else:
+		return
+	if down and _talk != null and player and pos.distance_to(_talk_center()) < 26.0 + 12.0:
+		player.request_interact()
+		get_viewport().set_input_as_handled()
 		return
 	var da := pos.distance_to(_btn_center())
 	var dd := pos.distance_to(_dash_center())
@@ -69,6 +92,7 @@ func toast(s: String) -> void:
 
 func _process(dt: float) -> void:
 	_toast_t -= dt
+	_talk = Interact.pick(get_tree(), player) if player else null
 	queue_redraw()
 
 func _bar(x: float, y: float, w: float, h: float, f: float, col: Color, gh: float) -> void:
@@ -111,6 +135,8 @@ func _draw() -> void:
 	draw_circle(dc, 30, Color(0.49, 0.41, 0.63, 0.55 if dp else 0.35))
 	draw_arc(dc, 30, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
 	draw_string(ThemeDB.fallback_font, dc + Vector2(-30, 5), "Dash", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1, 1, 1, 0.8))
+	if _talk != null:
+		_draw_talk()
 	if _toast_t > 0.0:
 		var vs := get_viewport_rect().size
 		draw_string(ThemeDB.fallback_font, Vector2(0, 70), _toast, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 18, Color(1, 0.97, 0.86, clampf(_toast_t, 0.0, 1.0)))

@@ -16,6 +16,13 @@ var BY: float
 var WW: float
 var WH: float
 var gate_x: float
+var cv := Vector2(330, 520)       # web CV (the cave)
+var lake := Vector2.ZERO          # web AR
+var ws := 0.12                    # web WS: wind strength (gusts every 28-58 s, 3-4.5 s long)
+var _wg := 0.0
+var _wgt := 0.0
+var rock_moved := false           # web ROCK.moved
+var stones: Array = []
 
 @onready var actors: Node2D = $Actors
 
@@ -49,6 +56,9 @@ func _ready() -> void:
 	gate_x = d["GATE"]["x"]
 	_build_ground()
 	_build_lake()
+	_build_cave()
+	_build_river_fx()
+	_build_stones()
 	_build_bridge()
 	_build_objects()
 	_build_walls()
@@ -105,11 +115,93 @@ func _chunked(ops: Array, z: int) -> void:
 		add_child(c)
 
 func _build_lake() -> void:
-	var lake := LakeDraw.new()
-	lake.position = Vector2(d["AR"]["x"], d["AR"]["y"])
-	lake.lr = d["LR"]
-	lake.z_index = -9
-	add_child(lake)
+	lake = Vector2(d["AR"]["x"], d["AR"]["y"])
+	var l := LakeDraw.new()
+	l.position = lake
+	l.lr = d["LR"]
+	l.world = self
+	l.z_index = -9
+	add_child(l)
+
+func _build_river_fx() -> void:
+	var r := RiverFx.new()
+	r.rxc = RXC
+	r.wh = WH
+	r.world = self
+	r.z_index = -9  # over the ground river, under the bridge (-8)
+	add_child(r)
+
+## Cave mound (web drawCave, sort key CV.y-20) + the panda on top (CV.y-19) + blocking mound ellipse.
+func _build_cave() -> void:
+	var c := CaveDraw.new()
+	c.position = Vector2(cv.x, cv.y - 20.0)
+	actors.add_child(c)
+	var pd := Panda.new()
+	pd.position = Vector2(cv.x, cv.y - 19.0)
+	pd.cv = cv
+	pd.world = self
+	actors.add_child(pd)
+	var body := StaticBody2D.new()
+	body.collision_layer = 1
+	add_child(body)
+	var cs := CollisionShape2D.new()
+	var sh := CircleShape2D.new()
+	sh.radius = 1.0
+	cs.shape = sh
+	cs.position = Vector2(cv.x, cv.y - 28.0)
+	cs.scale = Vector2(158.0, 46.0 * TILT)  # web inMound(): ellipse 158 x 46 around (CV.x, CV.y-28)
+	body.add_child(cs)
+
+func _build_stones() -> void:
+	for s in d["push"]:
+		var q := PushStone.new()
+		q.position = Vector2(s["x"], s["y"])
+		q.big = s["big"]
+		q.r = s["r"]
+		q.req = s["req"]
+		q.ang = s["ang"]
+		q.world = self
+		actors.add_child(q)
+		stones.append(q)
+
+## Web hitPush(): is (x,y) inside another stone?
+func hit_push(x: float, y: float, ex: Node) -> bool:
+	for q in stones:
+		if q != ex and absf(x - q.position.x) < q.r and absf(y - q.position.y) < q.r and Vector2(x - q.position.x, (y - q.position.y) / TILT).length() < q.r:
+			return true
+	return false
+
+## Web tree test used by pushRock (blocked(px,py,true)): trees/walls via a point query on the world layer.
+func tree_at(x: float, y: float) -> bool:
+	var sp := get_world_2d().direct_space_state
+	var qp := PhysicsPointQueryParameters2D.new()
+	qp.position = Vector2(x, y)
+	qp.collision_mask = 1
+	qp.collide_with_bodies = true
+	for r in sp.intersect_point(qp, 8):
+		if not (r.collider is PushStone):
+			return true
+	return false
+
+## Web pushRock(): the centre may not enter the map edge or the cave mound; other stones block.
+func stone_spot_bad(cx: float, cy: float, q: Node) -> bool:
+	var r: float = q.r
+	if cx < r or cy < r + 20.0 or cx > WW - r or cy > WH - r:
+		return true
+	var a := (cx - cv.x) / (158.0 + r * 0.6)
+	var b := (cy - (cv.y - 28.0)) / (46.0 + r * 0.25)
+	return a * a + b * b < 1.0 or hit_push(cx, cy, q)
+
+func _process(dt: float) -> void:
+	# web updWind(): gusts
+	_wgt -= dt
+	if _wgt <= 0.0 and _wg <= 0.0:
+		_wg = 3.0 + randf() * 1.5
+		_wgt = 28.0 + randf() * 30.0
+	var tgt := 1.0 if _wg > 0.0 else 0.12
+	if _wg > 0.0:
+		_wg -= dt
+	ws += (tgt - ws) * minf(1.0, dt * 1.1)
 
 func _build_bridge() -> void:
 	var b := BridgeDraw.new()
