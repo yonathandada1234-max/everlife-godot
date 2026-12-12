@@ -27,6 +27,9 @@ func _ready() -> void:
 	world.actors.add_child(cabin)
 	# web inHS(x, y, 12): the cabin blocks walking, and (value 8) stops arrows
 	_wall(Rect2(door_at.x - 102, door_at.y - 74, 204, 90), 9)
+	var ward := Ward.new()
+	ward.door_at = door_at
+	add_child(ward)
 	_build_room()
 
 func _build_room() -> void:

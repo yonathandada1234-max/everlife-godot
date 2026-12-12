@@ -16,6 +16,8 @@ var moving_blend := 0.0          # web: P._mv
 var atk := 0.0        # web: P.atk (attack animation time left)
 var acd := 0.0        # web: P.acd (attack cooldown)
 var hit_done := true
+var chv := 0.0        # web: P.chv, how charged this attack is
+var charge := AttackCharge.new()
 var inv := 0.0        # web: P.inv (invincibility after a hit)
 var flash := 0.0      # web: P.flash
 var dead_t := 0.0
@@ -39,6 +41,7 @@ func _ready() -> void:
 	var aim := AimOverlay.new()
 	aim.caster = abilities
 	add_child(aim)
+	add_child(charge)
 
 func is_alive() -> bool:
 	return state.hp > 0
@@ -53,14 +56,22 @@ func setup_camera(limits: Rect2, zoom: float) -> void:
 	cam.zoom = Vector2(zoom, zoom)
 
 ## Central action: attack request (keyboard / touch button / later the network).
-func request_attack() -> void:
+## `charged` 0..1 and `aim` come from holding and dragging the attack button.
+func request_attack(charged := 0.0, aim := Vector2.ZERO) -> void:
+	if aim != Vector2.ZERO:
+		facing = aim
+		if absf(aim.x) > 0.2:
+			face_side = 1.0 if aim.x > 0.0 else -1.0
 	if state.hp <= 0 or acd > 0.0 or atk > 0.0 or dash > 0.0:
 		return
+	chv = charged
 	atk = ATK_TIME
 	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / Stats.attack_speed_mult(state)
 	hit_done = false
-	_brush_plants()
 	var w: String = state.bag.weapon_id()
+	if w in ["bow", "wand"]:
+		return   # they shoot when the arm comes down
+	_brush_plants()
 	Snd.play("swing_fists" if w in ["", "fists"] else ("swing_lsword" if w == "lsword" else ("swing_hammer" if w == "yhammer" else "swing")))
 
 func _brush_plants() -> void:
@@ -114,20 +125,37 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 		dead_t = 0.0
 		atk = 0.0
 
+## Web PD(): round(wDmg * charge * empowerment); wDmg includes Feid Infusion.
+func attack_damage(mult: float) -> int:
+	return int(roundf((Stats.weapon_damage(state) + abilities.feid.passives.infusion()) * mult * abilities.feid.passives.empower()))
+
+func _strike() -> void:
+	var w: String = state.bag.weapon_id()
+	if w in ["bow", "wand"]:
+		Projectile.shoot(self, facing.angle(), w == "wand", 1.0 + chv)
+	else:
+		_melee_hit()
+
 func _melee_hit() -> void:
+	var rg := (1.0 if state.bag.weapon_id() != "" else 0.65) * (1.0 + chv * 0.3)   # web RG()
+	for ward in get_tree().get_nodes_in_group("wards"):
+		for r in range(24, int(98.0 * rg) + 1, 12):
+			var at := global_position + Vector2(facing.x * r, facing.y * r * TILT)
+			if ward.covers(at, 8.0):
+				ward.hit(at)
+				break
 	var aim := facing.angle()
 	var struck := false
 	for e in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("animals"):
 		var dx: float = e.global_position.x - global_position.x
 		var dy: float = (e.global_position.y - global_position.y) / TILT
 		var l := maxf(sqrt(dx * dx + dy * dy), 0.0001)
-		var reach: float = e.hit_reach * (1.0 if state.bag.weapon_id() != "" else 0.65)  # web RG()
+		var reach: float = e.hit_reach * rg  
 		if l < reach and e.has_method("take_hit") and not e.status.under:
 			var d := absf(angle_difference(atan2(dy, dx), aim))
 			if d < 1.3:
 				e.last_hit_by = self
-				# web PD(): round(wDmg * empowerment); wDmg includes Feid Infusion
-				var dmg := int(roundf((Stats.weapon_damage(state) + abilities.feid.passives.infusion()) * abilities.feid.passives.empower()))
+				var dmg := attack_damage(1.0 + chv)
 				if not struck:   # web: one weapon sample per swing, in place of the bone sound
 					struck = true
 					var w: String = state.bag.weapon_id()
@@ -176,7 +204,7 @@ func _physics_process(dt: float) -> void:
 		velocity = Vector2(velocity.x * 0.35 + facing.x * 70.0, velocity.y * 0.35 + facing.y * 70.0 * TILT)
 		if not hit_done and atk < 0.17:
 			hit_done = true
-			_melee_hit()
+			_strike()
 	if dash > 0.0:
 		dash -= dt
 		velocity = Vector2(facing.x * DASH_SPEED, facing.y * DASH_SPEED * TILT)
@@ -201,4 +229,6 @@ func _step_sound() -> void:
 			Snd.play("step_" + world.step_surface(global_position))
 
 func _draw() -> void:
-	PlayerArt.draw(self, PlayerArt.pose(state.bag, face_side, walk, moving_blend, atk, facing))
+	var pose := PlayerArt.pose(state.bag, face_side, walk, moving_blend, atk, facing)
+	pose["chv"] = chv
+	PlayerArt.draw(self, pose)

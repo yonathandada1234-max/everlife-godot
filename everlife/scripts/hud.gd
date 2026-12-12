@@ -109,6 +109,9 @@ func _input(e: InputEvent) -> void:
 	var pos := Vector2.ZERO
 	var down := false
 	var id := -2
+	if player and player.charge.on and _finger != -1 and ((e is InputEventScreenDrag and e.index == _finger) or (e is InputEventMouseMotion and _finger == 99)):
+		player.charge.drag(e.position - _btn_center())
+		return
 	if e is InputEventScreenTouch:
 		pos = e.position
 		down = e.pressed
@@ -136,11 +139,13 @@ func _input(e: InputEvent) -> void:
 		else:
 			_finger = id
 			if player:
-				player.request_attack()
+				player.charge.press()   # the attack goes out on release
 		queue_redraw()
 		get_viewport().set_input_as_handled()
 	elif not down and id == _finger:
 		_finger = -1
+		if player:
+			player.charge.release()
 		queue_redraw()
 	elif not down and id == _dash_finger:
 		_dash_finger = -1

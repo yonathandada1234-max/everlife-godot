@@ -127,13 +127,14 @@ static func draw(ci: CanvasItem, pose: Dictionary) -> void:
 		_weapon(ci, weapon, Vector2(hx, hy), sw if atk > 0.0 else (-0.9 if f > 0 else -2.24), atk, facing, f)
 	ci.draw_set_transform(Vector2.ZERO)
 	if atk > 0.0 and not ranged:   # the swing arc
-		var R: float = {"yhammer": 62.0, "lsword": 56.0, "": 30.0}.get(weapon, 50.0)
+		var chv: float = pose.get("chv", 0.0)
+		var R: float = {"yhammer": 62.0, "lsword": 56.0, "": 30.0}.get(weapon, 50.0) * (1.0 + chv * 0.35)
 		var A := 1.1 if weapon != "" else 0.6
 		ci.draw_set_transform(Vector2(0, -20), 0, Vector2(1, TILT))
 		var al := minf(1.0, atk * 6.0)
 		if p > 0.02:
 			ci.draw_arc(Vector2.ZERO, R, aim - A, aim - A + A * 2.0 * p, 20, Color(INK, al), 11.0, true)
-			ci.draw_arc(Vector2.ZERO, R, aim - A, aim - A + A * 2.0 * p, 20, Color(Color("f6ecc8"), al), 6.0, true)
+			ci.draw_arc(Vector2.ZERO, R, aim - A, aim - A + A * 2.0 * p, 20, Color(Color("ffd56b" if chv > 0.2 else "f6ecc8"), al), 6.0 + chv * 4.0, true)
 		ci.draw_set_transform(Vector2.ZERO)
 
 ## The weapon in the hand (web drawPlayer(), weapon branch).
