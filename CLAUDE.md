@@ -1,0 +1,39 @@
+# CLAUDE.md — Everlife Godot port
+
+## Who you work with
+- The user is a Hebrew speaker with NO programming experience. Reply in Hebrew, short and plain. In-game text stays English.
+- Conserve usage: inspect only the files you need, make focused changes, do not rewrite working systems, do not create unnecessary files, do not do work beyond the request.
+- Ask before expensive or unclear work. Otherwise just do it and give a 2-3 sentence summary.
+- Explain anything the user must do by hand one small step at a time (Windows).
+
+## Project
+- Everlife is a top-down mystery RPG. It already exists as a single-file HTML5 canvas game; we are porting it to Godot 4.8 (Compatibility renderer, mobile-first, later Steam/Sony).
+- Git repo root = this folder. The Godot project is in the `everlife/` subfolder (`everlife/project.godot`). Remote `origin` = github.com/yonathandada1234-max/everlife-godot (private).
+- After finishing each stage or meaningful change: `git add`, `git commit` with a clear message, `git push`.
+
+## The goal: a FAITHFUL port
+Everything that exists in the web game must exist in Godot with no differences: classes and paths (e.g. Feidweaver, Druid), abilities, characters, enemies and bosses, UI and menus, worlds and maps, items and inventory, enchanting, energy, audio (hit samples, voice, music), the intro cutscene, the animated home screen with logo.
+- The source of truth is `reference_web/`:
+  - `reference_web/src/*.js` — the game source (readable, split by system; `build.py` lists the final patches applied on top).
+  - `reference_web/built/index.html` — the final built game (use when a patch changes behavior).
+  - `reference_web/assets/` — audio, video, images.
+- Before implementing any feature, READ its JS first and copy numbers exactly (HP, damage, speed, cooldowns, ranges, drop rates, text). Do not invent, "improve" or simplify. If the web game does something odd, keep it and mention it to the user.
+- Port in this order, one stage at a time, each ending with something playable:
+  1. Player movement, camera, small map, touch + keyboard controls
+  2. Combat: attacks, one enemy, HP and damage, death
+  3. First world with its enemies and story
+  4. Home screen and intro cutscene
+  5. Systems: abilities, classes, inventory, save/load, sound
+  6. Remaining worlds and bosses
+  7. Export for phone (web and/or Android)
+
+## Co-op-ready architecture (online with a few friends comes later)
+Build for it from the first line, even though only one player exists at first:
+- The Player is a reusable scene that can be instanced N times. Never hard-code "the player" (no `get_node("/root/Main/Player")`). Put players in the group `players`.
+- Enemies pick their target as the nearest node in group `players`.
+- Gameplay goes through central action functions (input -> action request -> apply effect), not inside input handlers, so actions can later be sent over the network.
+- Game state (HP, inventory, quests, world flags) lives in small data objects/resources, not scattered in scene nodes.
+- When online is added: Godot high-level multiplayer (MultiplayerSpawner/MultiplayerSynchronizer, server authority). Keep this in mind when naming and structuring; do not build networking until the user asks.
+
+## Mobile and performance
+- Touch controls from the start. Keep textures small (the web version once froze in the Frostmore snow world because of a huge background canvas). Test the performance of heavy scenes.
