@@ -49,7 +49,15 @@ func edge_side(side: String, a: float) -> float:
 			v *= maxf(0.0, (dg - 175.0) / 65.0)
 	return maxf(0.0, v)
 
+var water: WaterRules
+
+## Called by every player after it moves: map rules that correct its position (co-op: any number of players).
+func constrain_player(p: Node2D) -> void:
+	water.apply(p)
+
 func _ready() -> void:
+	add_to_group("worlds")
+	water = WaterRules.new(self)
 	d = JSON.parse_string(FileAccess.get_file_as_string("res://data/forest_world.json"))
 	RXC = d["riverRXC"]
 	BY = d["BY"]
@@ -147,12 +155,8 @@ func _build_cave() -> void:
 	var body := StaticBody2D.new()
 	body.collision_layer = 1
 	add_child(body)
-	var cs := CollisionShape2D.new()
-	var sh := CircleShape2D.new()
-	sh.radius = 1.0
-	cs.shape = sh
+	var cs := Shapes.ellipse(158.0, 46.0)   # web inMound(): ellipse 158 x 46 around (CV.x, CV.y-28)
 	cs.position = Vector2(cv.x, cv.y - 28.0)
-	cs.scale = Vector2(158.0, 46.0 * TILT)  # web inMound(): ellipse 158 x 46 around (CV.x, CV.y-28)
 	body.add_child(cs)
 
 func _build_stones() -> void:
@@ -228,12 +232,9 @@ func _build_objects() -> void:
 		actors.add_child(f)
 		_trees.append(f)
 		if o["k"] != "bush":  # web blkObj(): bushes do not block. Radius cr+4, measured in tilted space.
-			var cs := CollisionShape2D.new()
-			var sh := CircleShape2D.new()
-			sh.radius = o["cr"] + 4.0
-			cs.shape = sh
+			var tr: float = o["cr"] + 4.0
+			var cs := Shapes.ellipse(tr, tr * TILT, 20)
 			cs.position = f.position
-			cs.scale = Vector2(1, TILT)
 			body.add_child(cs)
 
 func _spawn_enemies() -> void:

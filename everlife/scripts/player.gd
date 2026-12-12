@@ -108,6 +108,8 @@ func _respawn() -> void:
 	dash = 0.0
 	rotation = 0.0
 
+var river_side := 1.0   # web P.rs: which river bank the player was last on (see WaterRules)
+
 ## Central action: apply a movement request (called by input controllers).
 func request_move(dir: Vector2) -> void:
 	move_intent = dir.limit_length(1.0)
@@ -143,6 +145,8 @@ func _physics_process(dt: float) -> void:
 		velocity = Vector2(facing.x * DASH_SPEED, facing.y * DASH_SPEED * TILT)
 	var before := global_position
 	move_and_slide()
+	for world in get_tree().get_nodes_in_group("worlds"):
+		world.constrain_player(self)
 	var moved := global_position.distance_to(before)
 	walk += dt * (12.0 if al > 0.12 else 0.0)
 	moving_blend += ((1.0 if (moved > 0.15 or atk > 0.0 or dash > 0.0) else 0.0) - moving_blend) * 0.15

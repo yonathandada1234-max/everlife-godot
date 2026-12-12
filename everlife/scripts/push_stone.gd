@@ -34,12 +34,7 @@ var button_kind := "push"
 func _ready() -> void:
 	add_to_group("interactables")
 	collision_layer = 1
-	var cs := CollisionShape2D.new()
-	var sh := CircleShape2D.new()
-	sh.radius = r
-	cs.shape = sh
-	cs.scale = Vector2(1, TILT)
-	add_child(cs)
+	add_child(Shapes.ellipse(r, r * TILT, 20))
 	seed_x = position.x
 	fx = position.x
 	fy = position.y

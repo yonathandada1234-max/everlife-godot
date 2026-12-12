@@ -55,21 +55,14 @@ func build() -> void:
 				Vector2(w.river_x(yb) + hw, yb), Vector2(w.river_x(yb) - hw, yb)]))
 			ya = yb
 	# lake: blocked inside radius LR+8 (tilted)
-	var lcs := CollisionShape2D.new()
-	var lsh := CircleShape2D.new()
-	lsh.radius = float(w.d["LR"]) + 8.0
-	lcs.shape = lsh
+	var lr := float(w.d["LR"]) + 8.0
+	var lcs := Shapes.ellipse(lr, lr * TILT, 64)
 	lcs.position = Vector2(w.d["AR"]["x"], w.d["AR"]["y"])
-	lcs.scale = Vector2(1, TILT)
 	body.add_child(lcs)
 	# gate across the bottom opening (web gateHit; closed + fire at start)
 	var gx: float = w.d["GATE"]["x"]
 	var gy: float = w.d["GATE"]["y"]
 	_quad(body, PackedVector2Array([Vector2(gx - 118, gy - 128), Vector2(gx + 118, gy - 128), Vector2(gx + 118, gy + 4), Vector2(gx - 118, gy + 4)]))
-	var fcs := CollisionShape2D.new()
-	var fsh := CircleShape2D.new()
-	fsh.radius = 104.0
-	fcs.shape = fsh
+	var fcs := Shapes.ellipse(104.0, 104.0 * TILT)
 	fcs.position = Vector2(gx, gy)
-	fcs.scale = Vector2(1, TILT)
 	body.add_child(fcs)
