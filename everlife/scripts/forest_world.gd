@@ -178,17 +178,13 @@ func hit_push(x: float, y: float, ex: Node) -> bool:
 			return true
 	return false
 
-## Web tree test used by pushRock (blocked(px,py,true)): trees/walls via a point query on the world layer.
+## Web tree test used by pushRock (blocked(px,py,true) = trees only, not the cave, walls or water).
 func tree_at(x: float, y: float) -> bool:
 	var sp := get_world_2d().direct_space_state
 	var qp := PhysicsPointQueryParameters2D.new()
 	qp.position = Vector2(x, y)
-	qp.collision_mask = 1
-	qp.collide_with_bodies = true
-	for r in sp.intersect_point(qp, 8):
-		if not (r.collider is PushStone):
-			return true
-	return false
+	qp.collision_mask = 8
+	return not sp.intersect_point(qp, 1).is_empty()
 
 ## Web pushRock(): the centre may not enter the map edge or the cave mound; other stones block.
 func stone_spot_bad(cx: float, cy: float, q: Node) -> bool:
