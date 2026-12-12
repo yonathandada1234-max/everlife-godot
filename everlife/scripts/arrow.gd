@@ -1,0 +1,50 @@
+class_name Arrow
+extends Node2D
+## Enemy arrow: port of updArrows()/drawArrow(). Flies in a straight line, dies after 1 s, when it hits a tree
+## (web blkObj at its ground point) or a player (not while the player is dashing).
+
+const TILT := 0.78
+const INK := Color("2e2418")
+var vel := Vector2.ZERO
+var dir := Vector2.RIGHT
+var life := 1.0
+var n := 1.25   # damage multiplier: damage = n * 20
+
+func _physics_process(dt: float) -> void:
+	if DialogBox.is_open:
+		return
+	position += vel * dt
+	life -= dt
+	var dead := life <= 0.0
+	if not dead:
+		var q := PhysicsPointQueryParameters2D.new()
+		q.position = Vector2(position.x, position.y + 20.0)
+		q.collision_mask = 8  # trees/rocks only (web blocked(...,fly=true) -> blkObj)
+		dead = get_world_2d().direct_space_state.intersect_point(q, 1).size() > 0
+	if not dead:
+		for p in get_tree().get_nodes_in_group("players"):
+			if p.dash > 0.0:
+				continue
+			var d := Vector2(position.x - p.global_position.x, (position.y + 20.0 - p.global_position.y) / TILT).length()
+			if d < 16.0:
+				if p.inv <= 0.0 and p.state.hp > 0:
+					p.take_damage(dir, 14.0, n)
+				dead = true
+				break
+	if not dead:
+		for bn in get_tree().get_nodes_in_group("bandit"):
+			if bn.hp > 0 and Vector2(position.x - bn.global_position.x, (position.y + 20.0 - bn.global_position.y) / TILT).length() < 16.0:
+				bn.bandit_damage(dir.angle(), 140.0, round(20.0 * n), true)  # web: dmgBN(angle,140,round(20*n),true)
+				dead = true
+				break
+	if dead:
+		queue_free()
+	queue_redraw()
+
+func _draw() -> void:
+	draw_set_transform(Vector2(0, 20), 0, Vector2(1, 3.0 / 8.0))
+	draw_circle(Vector2.ZERO, 8.0, Color(INK, 0.2))
+	draw_set_transform(Vector2.ZERO, atan2(dir.y * TILT, dir.x), Vector2.ONE)
+	draw_line(Vector2(-14, 0), Vector2(10, 0), INK, 4.0)
+	draw_line(Vector2(-14, 0), Vector2(10, 0), Color("e8e0c8"), 2.0)
+	SkelArt.poly(self, [[10, -4], [17, 0], [10, 4]], INK)

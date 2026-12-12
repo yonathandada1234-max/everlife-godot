@@ -32,6 +32,8 @@ func _input(e: InputEvent) -> void:
 		_update_knob(e.position)
 
 func _press(id: int, pressed: bool, pos: Vector2) -> void:
+	if pressed and DialogBox.is_open:
+		return
 	if pressed and _finger == -1 and pos.x < get_viewport_rect().size.x * 0.6:
 		_finger = id
 		_center = pos

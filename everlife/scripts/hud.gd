@@ -5,11 +5,14 @@ extends Control
 @export var player_path: NodePath
 var player: Node
 var ghost := 1.0
+var _toast := ""
+var _toast_t := 0.0
 var _finger := -1
 var _dash_finger := -1
 const INK := Color("2e2418")
 
 func _ready() -> void:
+	add_to_group("hud")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	player = get_node_or_null(player_path)
@@ -59,7 +62,13 @@ func _input(e: InputEvent) -> void:
 		_dash_finger = -1
 		queue_redraw()
 
-func _process(_dt: float) -> void:
+## Web toast(): short message at the top for 3.5 s.
+func toast(s: String) -> void:
+	_toast = s
+	_toast_t = 3.5
+
+func _process(dt: float) -> void:
+	_toast_t -= dt
 	queue_redraw()
 
 func _bar(x: float, y: float, w: float, h: float, f: float, col: Color, gh: float) -> void:
@@ -102,6 +111,9 @@ func _draw() -> void:
 	draw_circle(dc, 30, Color(0.49, 0.41, 0.63, 0.55 if dp else 0.35))
 	draw_arc(dc, 30, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
 	draw_string(ThemeDB.fallback_font, dc + Vector2(-30, 5), "Dash", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1, 1, 1, 0.8))
+	if _toast_t > 0.0:
+		var vs := get_viewport_rect().size
+		draw_string(ThemeDB.fallback_font, Vector2(0, 70), _toast, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 18, Color(1, 0.97, 0.86, clampf(_toast_t, 0.0, 1.0)))
 	if st.hp <= 0:
 		var s := get_viewport_rect().size
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0.18, 0.14, 0.09, 0.45))

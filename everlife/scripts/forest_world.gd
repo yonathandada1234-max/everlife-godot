@@ -7,6 +7,8 @@ const TILT := 0.78
 const RHW := 55.0   # river half width
 const BW := 36.0    # bridge half length
 const SKELETON := preload("res://scenes/skeleton.tscn")
+const ARCHER := preload("res://scenes/archer.tscn")
+const BANDIT := preload("res://scenes/bandit.tscn")
 
 var d: Dictionary
 var RXC: float
@@ -122,6 +124,7 @@ func _build_bridge() -> void:
 func _build_objects() -> void:
 	var body := StaticBody2D.new()
 	body.name = "Obstacles"
+	body.collision_layer = 9  # layer 1 (blocks bodies) + layer 4 (value 8: trees, also stops arrows)
 	add_child(body)
 	for o in d["objs"]:
 		var f := ForestObject.new()
@@ -202,7 +205,16 @@ func _build_walls() -> void:
 	body.add_child(fcs)
 
 func _spawn_enemies() -> void:
-	# SWS = the 5 sword skeletons (the archers, ARS, come in pass 2)
+	# BN: the bandit, sitting at (380, 1280)
+	var bn := BANDIT.instantiate()
+	bn.position = Vector2(380, 1280)
+	actors.add_child(bn)
+	# SWS = the 5 sword skeletons, ARS = the 5 archers
+	for s in d["archers"]:
+		var a := ARCHER.instantiate()
+		a.position = Vector2(s["x"], s["y"])
+		a.dmm = s["dmm"]
+		actors.add_child(a)
 	for s in d["swords"]:
 		var e := SKELETON.instantiate()
 		e.position = Vector2(s["x"], s["y"])

@@ -1,0 +1,167 @@
+class_name EnemyBase
+extends CharacterBody2D
+## Shared enemy logic: HP, hit/knockback, death + respawn, nearest-player targeting, HP bar.
+## Targets are always the nearest living node in group "players" (co-op ready).
+
+const TILT := 0.78
+const RESPAWN_TIME := 60.0        # web: dead = 60
+const RESPAWN_BLOCK_DIST := 520.0 # web: respawns only if the player is farther than this from home
+const INK := Color("2e2418")
+const BONE := Color("e8e0c8")
+
+var max_hp := 50
+var hp := 50
+var st := ""
+var t := 0.0
+var cd := 0.0
+var fl := 0.0     # hit flash
+var kx := 0.0
+var ky := 0.0
+var dead := 0.0
+var fs := -1.0
+var walk := 0.0
+var ax := 1.0
+var ay := 0.0
+var ag := 0.0     # aggro timer (6 s after being hit)
+var dmm := 1.0    # damage multiplier (1.1 in the first world)
+var mvb := 0.0    # smoothed "is moving" (web aMv)
+var home := Vector2.ZERO
+var target: Node2D
+var foe: Node2D          # web o.foe: the bandit, if the bandit hit this enemy
+var hit_reach := 80.0    # player melee reach before the fists factor
+var _aph := 0.0
+var _last := Vector2.ZERO
+
+func _ready() -> void:
+	add_to_group("enemies")
+	home = global_position
+	_last = global_position
+	_aph = randf() * 9.0
+	hp = max_hp
+	_enemy_ready()
+
+func _enemy_ready() -> void:
+	pass
+
+func anim_t() -> float:
+	return Time.get_ticks_msec() / 1000.0 + _aph
+
+func _dist(p: Vector2) -> float:
+	return Vector2(p.x - global_position.x, (p.y - global_position.y) / TILT).length()
+
+func _dist_from(a: Vector2, b: Vector2) -> float:
+	return Vector2(a.x - b.x, (a.y - b.y) / TILT).length()
+
+func nearest_player() -> Node2D:
+	var best: Node2D = null
+	var bd := 1e9
+	for p in get_tree().get_nodes_in_group("players"):
+		if p.has_method("is_alive") and not p.is_alive():
+			continue
+		var d := _dist(p.global_position)
+		if d < bd:
+			bd = d
+			best = p
+	return best
+
+## Central action: receive a hit from a player (melee).
+func take_hit(dmg: int, dir: Vector2) -> void:
+	if hp <= 0:
+		return
+	hp -= dmg
+	fl = 0.15
+	kx = dir.x * 260.0
+	ky = dir.y * 260.0 * TILT
+	ag = 6.0
+	if hp <= 0:
+		dead = RESPAWN_TIME
+	_on_hit()
+
+## The bandit hits this enemy (web hitAny(...,'bn')): flat damage, knockback 220, and it now fights the bandit.
+func hit_by_bandit(n: float, dir: Vector2, who: Node2D) -> void:
+	if hp <= 0:
+		return
+	hp -= int(n)
+	fl = 0.15
+	kx = dir.x * 220.0
+	ky = dir.y * 220.0 * TILT
+	ag = 6.0
+	foe = who
+	if hp <= 0:
+		dead = RESPAWN_TIME
+	_on_hit()
+
+## Web skTarget(): the bandit if it hit us and is within 380, otherwise the nearest living player.
+func pick_target() -> Node2D:
+	if foe != null and is_instance_valid(foe) and foe.hp > 0 and _dist(foe.global_position) < 380.0:
+		return foe
+	foe = null
+	return nearest_player()
+
+## Damage dealt to the bandit by this enemy's melee/arrows (web dmgBN with sk=true).
+func hurt_target(q: Node2D, dir: Vector2, knock: float, n_mult: float, flat: float) -> void:
+	if q.has_method("take_damage"):
+		q.take_damage(dir, knock, n_mult)
+	elif q.has_method("bandit_damage"):
+		q.bandit_damage(dir.angle(), 200.0, flat, true)
+
+func _on_hit() -> void:
+	pass
+
+func _on_respawn() -> void:
+	pass
+
+func slide(v: Vector2) -> void:
+	move_and_collide(Vector2(v.x, 0.0))
+	move_and_collide(Vector2(0.0, v.y))
+
+func blocked_at(offset: Vector2) -> bool:
+	return test_move(global_transform, offset)
+
+## Returns true while dead (and handles the respawn timer).
+func tick_dead(dt: float) -> bool:
+	if hp > 0:
+		return false
+	dead -= dt
+	if dead <= 0.0:
+		var near := false
+		for p in get_tree().get_nodes_in_group("players"):
+			if _dist_from(p.global_position, home) <= RESPAWN_BLOCK_DIST:
+				near = true
+		if not near:
+			global_position = home
+			hp = max_hp
+			kx = 0.0
+			ky = 0.0
+			ag = 0.0
+			_on_respawn()
+	return true
+
+func tick_knock(dt: float) -> void:
+	fl -= dt
+	ag -= dt
+	slide(Vector2(kx, ky) * dt)
+	var dk := pow(0.01, dt)
+	kx *= dk
+	ky *= dk
+
+func update_mv() -> void:
+	var moved := global_position.distance_to(_last)
+	_last = global_position
+	mvb += ((1.0 if moved > 0.1 else 0.0) - mvb) * 0.15
+
+func draw_dead_pile() -> void:
+	var al := clampf(dead, 0.0, 1.0)
+	var col := Color(BONE, al)
+	draw_colored_polygon(PackedVector2Array([Vector2(-12, -3), Vector2(-4, -7), Vector2(6, -4), Vector2(12, -2), Vector2(4, 1), Vector2(-8, 1)]), col)
+	draw_circle(Vector2(-2, -8), 5, col)
+
+func draw_shadow(rx: float) -> void:
+	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
+	draw_circle(Vector2.ZERO, rx, Color(INK, 0.22))
+	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+
+func draw_bar(y_top: float) -> void:
+	draw_rect(Rect2(-17, y_top, 34, 9), INK)
+	draw_rect(Rect2(-15, y_top + 2, 30, 5), Color("6b3a3a"))
+	draw_rect(Rect2(-15, y_top + 2, 30.0 * hp / max_hp, 5), Color("cf4b3a"))

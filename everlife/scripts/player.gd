@@ -83,11 +83,11 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 
 func _melee_hit() -> void:
 	var aim := facing.angle()
-	var reach := 80.0 * 0.65  # RG() without weapon
 	for e in get_tree().get_nodes_in_group("enemies"):
 		var dx: float = e.global_position.x - global_position.x
 		var dy: float = (e.global_position.y - global_position.y) / TILT
 		var l := maxf(sqrt(dx * dx + dy * dy), 0.0001)
+		var reach: float = e.hit_reach * 0.65  # RG() without weapon
 		if l < reach and e.has_method("take_hit"):
 			var d := absf(angle_difference(atan2(dy, dx), aim))
 			if d < 1.3:
