@@ -13,11 +13,11 @@ func _ready() -> void:
 	player = get_node_or_null(player_path)
 	screen = CharacterScreen.new()
 	screen.player = player
-	add_child.call_deferred(screen)
 	if GameFlow.editor:
 		var crystal := CrystalButton.new()
 		crystal.bag = self
 		add_child.call_deferred(crystal)
+	add_child.call_deferred(screen)   # added last, so the panel covers the buttons
 
 func can_open() -> bool:
 	return player != null and not screen.visible and not DialogBox.is_open and player.is_alive()

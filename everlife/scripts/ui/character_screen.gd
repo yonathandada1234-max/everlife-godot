@@ -70,6 +70,7 @@ func _bar(frac: float, color: Color, h: float) -> ProgressBar:
 func _button(text: String, size_u: float) -> Button:
 	var b := Button.new()
 	b.text = text
+	b.text_direction = Control.TEXT_DIRECTION_LTR   # "+10" must not flip on a Hebrew system
 	b.add_theme_font_override("font", MenuStyle.FONT_TEXT)
 	b.add_theme_font_size_override("font_size", maxi(14, int(MenuStyle.u(self) * size_u)))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
