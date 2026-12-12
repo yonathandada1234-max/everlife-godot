@@ -15,6 +15,7 @@ static func _rise(p: Node, z: float, s: String, col: Color, life := 0.9) -> void
 
 ## Something was picked up off the ground.
 static func receive(p: Node, id: String) -> void:
+	SaveManager.request(p.get_tree())
 	var bag: Inventory = p.state.bag
 	if ItemData.is_gear(id):
 		if id not in bag.own:
@@ -118,4 +119,5 @@ static func drop(p: Node, id: String) -> bool:
 		return false
 	var at: Vector2 = p.global_position + Vector2(p.facing.x * 24.0 + randf_range(-7, 7), p.facing.y * 18.0 * 0.78 + 12.0 + randf_range(-4, 4))
 	DropItem.spawn(p.get_parent(), at, id, p)
+	SaveManager.request(p.get_tree())
 	return true

@@ -23,6 +23,8 @@ var wind := Wind.new()
 var ws: float:                    # web WS: wind strength
 	get:
 		return wind.strength
+var bandit: Node              # web BN
+var life: ForestLife
 var rock_moved := false           # web ROCK.moved
 var stones: Array = []
 
@@ -78,9 +80,12 @@ func _ready() -> void:
 	var house := House.new()
 	house.world = self
 	add_child(house)
-	var life := ForestLife.new()
+	life = ForestLife.new()
 	life.world = self
 	add_child(life)
+	var saves := SaveManager.new()
+	saves.world = self
+	add_child(saves)
 	_setup_cameras()
 	get_viewport().size_changed.connect(_setup_cameras)
 
@@ -246,6 +251,7 @@ func _spawn_enemies() -> void:
 	var bn := BANDIT.instantiate()
 	bn.position = Vector2(380, 1280)
 	actors.add_child(bn)
+	bandit = bn
 	# SWS = the 5 sword skeletons, ARS = the 5 archers
 	for s in d["archers"]:
 		var a := ARCHER.instantiate()

@@ -18,6 +18,10 @@ static func _plant_kind() -> String:
 
 func _physics_process(dt: float) -> void:
 	_frames += 1
+	if GameFlow.editor:   # web Editor Mode: the purse never runs low
+		for p in get_tree().get_nodes_in_group("players"):
+			if p.state.bag.count("luz") < 999:
+				p.state.bag.counts["luz"] = 999
 	if _frames < 3:   # the physics space has to know the trees first
 		return
 	if not _started:
@@ -64,6 +68,22 @@ func _start() -> void:
 		for p in get_tree().get_nodes_in_group("players"):
 			if not p.state.bag.has("hkey"):
 				DropItem.spawn(world.actors, p.global_position + Vector2(90, 30), "hkey")
+
+## For the save: seconds left before each missing plant sprouts.
+func grow_times() -> Array:
+	return _grow.duplicate()
+
+## A loaded game brings its own plants and ground items (web lifeLoad).
+func restore(plants: Array, grow: Array, drops: Array) -> void:
+	_started = true
+	_grow = grow.duplicate()
+	for q in plants:
+		var plant := _plant(Vector2(q[0], q[1]))
+		plant.kind = q[2]
+		plant.ripe = q[3]
+		plant.ripen_t = q[4]
+	for q in drops:
+		DropItem.spawn(world.actors, Vector2(q[0], q[1]), q[2]).natural = q[3]
 
 func picked() -> void:
 	_grow.append((120.0 + randf() * 180.0) / 2.0)

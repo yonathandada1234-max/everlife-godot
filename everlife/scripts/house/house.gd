@@ -20,6 +20,7 @@ var _locked_out := {}              # player -> true until they step away from th
 var _book: Furniture
 
 func _ready() -> void:
+	add_to_group("houses")
 	door_at = Vector2(world.d["HSE"]["x"], world.d["HSE"]["y"])
 	var cabin := Cabin.new()
 	cabin.position = door_at
@@ -115,6 +116,7 @@ func _move(p: Node, to: Vector2, facing: Vector2) -> void:
 		a.queue_free()
 	var cam: Camera2D = p.get_node("Camera2D")
 	cam.reset_smoothing.call_deferred()
+	SaveManager.request(get_tree())
 	for h in get_tree().get_nodes_in_group("hud"):
 		if h.player == p:
 			h.fade()

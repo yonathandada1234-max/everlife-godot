@@ -55,6 +55,7 @@ func _ready() -> void:
 	b_cont.pressed.connect(_on_continue)
 	b_new.pressed.connect(_on_new)
 	b_ed.pressed.connect(_on_editor)
+	b_edc.pressed.connect(_on_editor_continue)
 	_build_confirm(col)
 	get_viewport().size_changed.connect(_apply_sizes)
 	_refresh()
@@ -99,7 +100,7 @@ func _refresh() -> void:
 	_confirm.visible = false
 	_menu.visible = true
 	b_cont.disabled = not has
-	b_edc.disabled = not has
+	b_edc.disabled = not (has or SaveStore.has(true))
 	b_cont.set_meta("bg", MenuStyle.GOLD if has else MenuStyle.PAPER)
 	b_new.set_meta("bg", MenuStyle.PAPER if has else MenuStyle.GOLD)
 	_apply_sizes()
@@ -141,7 +142,9 @@ func _apply_sizes() -> void:
 
 func _on_continue() -> void:
 	if GameFlow.has_save():
-		GameFlow.go(get_tree(), GameFlow.WORLD)   # loading a save is stage 5
+		GameFlow.editor = false
+		GameFlow.start_mode = "continue"
+		GameFlow.go(get_tree(), GameFlow.WORLD)
 
 func _on_new() -> void:
 	if GameFlow.has_save():
@@ -154,8 +157,16 @@ func _on_new() -> void:
 
 func _start_intro() -> void:
 	GameFlow.editor = false
+	GameFlow.start_mode = "new"   # the old save is erased when the world opens (web startPlay)
 	GameFlow.go(get_tree(), GameFlow.INTRO)
+
+func _on_editor_continue() -> void:
+	if GameFlow.has_save() or SaveStore.has(true):
+		GameFlow.editor = true
+		GameFlow.start_mode = "continue"
+		GameFlow.go(get_tree(), GameFlow.WORLD)
 
 func _on_editor() -> void:
 	GameFlow.editor = true
+	GameFlow.start_mode = "new"
 	GameFlow.go(get_tree(), GameFlow.WORLD)   # web: startPlay(false,true), no intro (web EDIT = true)

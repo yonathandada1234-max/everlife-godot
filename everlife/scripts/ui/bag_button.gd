@@ -24,7 +24,7 @@ func _ready() -> void:
 	add_child.call_deferred(class_screen)
 
 func can_open() -> bool:
-	return player != null and not screen.visible and not class_screen.visible and not DialogBox.is_open and player.is_alive()
+	return player != null and not get_tree().paused and not screen.visible and not class_screen.visible and not DialogBox.is_open and player.is_alive()
 
 func _center() -> Vector2:
 	return Vector2(get_viewport_rect().size.x - 88.0, 34.0)

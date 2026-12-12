@@ -55,6 +55,10 @@ func _check_kill() -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		p.abilities.on_kill(self, by_player)
 
+## A save says this one is already dead: no rewards for it.
+func mark_rewarded() -> void:
+	_rewarded = true
+
 ## Web: every skeleton leaves Luz bones behind, whoever killed it (now and then two).
 func _drop_loot() -> void:
 	var n := 2 if randf() < 0.2 else 1

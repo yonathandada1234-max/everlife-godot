@@ -29,6 +29,7 @@ func open() -> void:
 func close() -> void:
 	visible = false
 	get_tree().paused = false
+	SaveManager.request(get_tree())
 
 ## Web keys: Escape, I or Tab close the bag.
 func _input(e: InputEvent) -> void:

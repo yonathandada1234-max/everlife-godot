@@ -33,6 +33,7 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	SaveManager.request(get_tree())
 	get_tree().paused = false
 
 func go(v: String) -> void:

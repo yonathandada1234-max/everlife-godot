@@ -1,0 +1,101 @@
+class_name PauseMenu
+extends Control
+## The pause button at the top right and the "Paused" card (web #pm): Resume, Back to home.
+
+const INK := Color("2e2418")
+
+var player: Node
+var _cover: Control = null
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	z_index = 20
+
+func is_open() -> bool:
+	return _cover != null
+
+func _center() -> Vector2:
+	return Vector2(get_viewport_rect().size.x - 36.0, 34.0)   # web bP()
+
+func _input(e: InputEvent) -> void:
+	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
+	if press and not is_open() and not get_tree().paused and e.position.distance_to(_center()) < 30.0:
+		open()
+		get_viewport().set_input_as_handled()
+
+## Esc: the bag and the Crystal take it first; otherwise it pauses and resumes.
+func _unhandled_key_input(e: InputEvent) -> void:
+	if not (e.pressed and not e.echo and e.keycode == KEY_ESCAPE):
+		return
+	if is_open():
+		close()
+	elif not get_tree().paused:
+		open()
+	get_viewport().set_input_as_handled()
+
+func open() -> void:
+	get_tree().paused = true
+	SaveManager.request(get_tree())
+	_cover = ColorRect.new()
+	_cover.color = Color(INK, 0.45)
+	_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_cover)
+	var mid := CenterContainer.new()
+	mid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cover.add_child(mid)
+	var u := MenuStyle.u(self)
+	var card := PanelContainer.new()
+	var box := MenuStyle.box(MenuStyle.PAPER, u * 6.0, u * 4.0)
+	box.set_corner_radius_all(18)
+	box.corner_radius_top_right = 5
+	box.corner_radius_bottom_left = 5
+	card.add_theme_stylebox_override("panel", box)
+	mid.add_child(card)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", int(u * 3.0))
+	card.add_child(v)
+	_build(v)
+
+func _build(v: VBoxContainer) -> void:
+	var u := MenuStyle.u(self)
+	v.add_child(_title("Paused"))
+	for entry in [["Resume", MenuStyle.GOLD, close], ["Back to home", MenuStyle.PAPER, _home]]:
+		var b := MenuStyle.button(entry[0], entry[1])
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		MenuStyle.size_button(b, u, 7.0, 40.0, 4.0, 0.8)
+		b.pressed.connect(entry[2])
+		v.add_child(b)
+
+func _title(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", MenuStyle.FONT_TITLE)
+	l.add_theme_font_size_override("font_size", int(MenuStyle.u(self) * 11.0))
+	l.add_theme_color_override("font_color", INK)
+	return l
+
+func close() -> void:
+	if _cover:
+		_cover.queue_free()
+		_cover = null
+	get_tree().paused = false
+
+func _home() -> void:
+	SaveManager.request(get_tree())
+	_leave.call_deferred()
+
+func _leave() -> void:
+	get_tree().paused = false
+	DialogBox.is_open = false
+	GameFlow.go(get_tree(), GameFlow.HOME)
+
+func _draw() -> void:
+	var c := _center()
+	draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
+	draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
+	draw_rect(Rect2(c.x - 7, c.y - 8, 5, 16), INK)
+	draw_rect(Rect2(c.x + 2, c.y - 8, 5, 16), INK)

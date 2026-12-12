@@ -12,9 +12,12 @@ const INTRO_VIDEO := "res://assets/video/intro.ogv"
 ## Web EDIT: Editor Mode (free attribute points). Set by the home screen buttons.
 static var editor := false
 
-## Web getSave(): is there a saved game? (Save/load is stage 5, so for now there is never one.)
+## How the world should open: "new", "continue", or "" (opened directly from the Godot editor: no saving).
+static var start_mode := ""
+
+## Web getSave(): is there a saved game?
 static func has_save() -> bool:
-	return false
+	return SaveStore.has(false)
 
 static func go(tree: SceneTree, path: String) -> void:
 	tree.change_scene_to_file(path)
