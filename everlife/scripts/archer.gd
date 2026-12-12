@@ -86,7 +86,7 @@ func _physics_process(dt: float) -> void:
 		cd -= dt
 		if cd <= 0.0 and d < 300.0:
 			st = "aim"
-			t = AIM_TIME
+			t = 0.5 if DayNight.night > 0.5 else AIM_TIME
 	elif st == "aim":
 		if t > 0.25:
 			ax = dx / d
@@ -96,8 +96,8 @@ func _physics_process(dt: float) -> void:
 			var a := ARROW.instantiate()
 			a.position = Vector2(global_position.x, global_position.y - 20.0)
 			a.dir = Vector2(ax, ay)
-			a.vel = Vector2(ax * ARROW_SPEED, ay * ARROW_SPEED * TILT)
-			a.n = ARROW_DMG_MULT * dmm
+			a.vel = Vector2(ax, ay * TILT) * ARROW_SPEED * DayNight.speed_mult()
+			a.n = ARROW_DMG_MULT * dmm * DayNight.damage_mult()
 			get_parent().add_child(a)
 			Snd.play("arrow", global_position)
 			st = "idle"
@@ -138,6 +138,10 @@ func _draw() -> void:
 	draw_set_transform_matrix(body * SkelArt.head_xform(f, tt, iw, mvb))
 	SkelArt.skel_head(self, C, tt, 0.0 if aim else -1.0)
 	var eye := Color("d2503a") if aim else INK
+	if DayNight.night > 0.5:
+		draw_circle(Vector2(-4, -47), 5.6, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
+		draw_circle(Vector2(4, -47), 5.6, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
+		eye = eye if aim else Color("ffb347")
 	draw_circle(Vector2(-4, -47), 2.8, eye)
 	draw_circle(Vector2(4, -47), 2.8, eye)
 	# bow (in body space, mirrored by facing)

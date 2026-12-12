@@ -20,8 +20,11 @@ func _ready() -> void:
 		crystal.classes = class_screen
 		add_child.call_deferred(crystal)
 	class_screen.player = player
-	add_child.call_deferred(screen)   # panels added last, so they cover the buttons
-	add_child.call_deferred(class_screen)
+	var top := CanvasLayer.new()   # panels cover every HUD button
+	top.layer = 5
+	add_child(top)
+	top.add_child.call_deferred(screen)
+	top.add_child.call_deferred(class_screen)
 
 func can_open() -> bool:
 	return player != null and not get_tree().paused and not screen.visible and not class_screen.visible and not DialogBox.is_open and player.is_alive()

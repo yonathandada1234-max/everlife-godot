@@ -85,6 +85,15 @@ func restore(plants: Array, grow: Array, drops: Array) -> void:
 	for q in drops:
 		DropItem.spawn(world.actors, Vector2(q[0], q[1]), q[2]).natural = q[3]
 
+## Time passed at once (the "+1h" button): growing things catch up.
+func skip(secs: float) -> void:
+	_branch_t -= secs
+	for i in _grow.size():
+		_grow[i] -= secs
+	for q in get_tree().get_nodes_in_group("plants"):
+		if not q.ripe:
+			q.ripen_t -= secs
+
 func picked() -> void:
 	_grow.append((120.0 + randf() * 180.0) / 2.0)
 

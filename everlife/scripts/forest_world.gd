@@ -93,9 +93,22 @@ func _ready() -> void:
 	king.story = story
 	king.position = BoneKing.HOME
 	actors.add_child(king)
+	DayNight.night = 0.0
 	var clock := WorldClock.new()
 	clock.story = story
 	add_child(clock)
+	add_child(NightTint.new())
+	for i in 2:   # the two shades of the night
+		var shade := Shade.new()
+		shade.collision_layer = 4
+		shade.collision_mask = 1
+		var cs := CollisionShape2D.new()
+		var circle := CircleShape2D.new()
+		circle.radius = 9.0
+		cs.shape = circle
+		shade.add_child(cs)
+		shade.spawn_t = 4.0 + i * 9.0 + randf() * 5.0
+		actors.add_child(shade)
 	actors.add_child(BrotherCorpse.new())
 	var bambi := Bambi.new()
 	bambi.story = story

@@ -7,3 +7,4 @@ var story: StoryState
 func _physics_process(dt: float) -> void:
 	if not DialogBox.is_open:
 		story.clock += dt * 2.0
+	DayNight.night = DayNight.night_at(story.clock)

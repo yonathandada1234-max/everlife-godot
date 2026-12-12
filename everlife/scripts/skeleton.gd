@@ -14,6 +14,7 @@ var PLAYER_KNOCK: float = EnemyData.of("skeleton")["PLAYER_KNOCK"]
 
 var did := false
 var flip := 1.0     # web F._fl: which way it circles
+var speed := 1.0    # web F.spm
 
 func _enemy_ready() -> void:
 	max_hp = EnemyData.of("skeleton")["hp"]
@@ -54,7 +55,7 @@ func _physics_process(dt: float) -> void:
 			fs = 1.0 if dx > 0 else -1.0
 			var s := _steer(dx, dy, d)
 			if s.z > 0.0:
-				var v := CHASE_SPEED * dt * s.z
+				var v := CHASE_SPEED * DayNight.speed_mult() * speed * dt * s.z
 				slide(Vector2(s.x * v, s.y * v * TILT))
 				walk += dt * 11.0 * s.z
 			if d < ATTACK_START and cd <= 0.0:
@@ -107,7 +108,7 @@ func _swing_hit() -> void:
 		var a := absf(angle_difference(atan2(ddy, ddx), atan2(ay, ax)))
 		if a < 1.2:
 			var before: float = q.state.hp if q.is_in_group("players") else 0.0
-			hurt_target(q, Vector2(ddx / l, ddy / l), PLAYER_KNOCK, ENEMY_DMG_MULT * dmm, 25.0)
+			hurt_target(q, Vector2(ddx / l, ddy / l), PLAYER_KNOCK, ENEMY_DMG_MULT * dmm * DayNight.damage_mult(), 25.0 * DayNight.damage_mult())
 			if q.is_in_group("players") and q.state.hp < before:
 				Snd.play("hit_sword", q.global_position, false, 1.06)
 
@@ -149,6 +150,10 @@ func _draw() -> void:
 	SkelArt.skel_head(self, C, tt, 2.5 if wd else -1.0)
 	SkelArt.poly(self, [[-11, -47], [-9, -58], [0, -61], [9, -58], [11, -47], [0, -50]], Color("7a7f84"))
 	var eye := Color("d2503a") if wd else INK
+	if DayNight.night > 0.5:   # the eyes of the dead glow at night
+		draw_circle(Vector2(-4, -45), 5.4, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
+		draw_circle(Vector2(4, -45), 5.4, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
+		eye = eye if wd else Color("ffb347")
 	draw_circle(Vector2(-4, -45), 2.6, eye)
 	draw_circle(Vector2(4, -45), 2.6, eye)
 	draw_set_transform_matrix(body)

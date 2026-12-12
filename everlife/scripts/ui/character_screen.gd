@@ -75,6 +75,9 @@ func render() -> void:
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(gap)
+	var clock := ClockWidget.new()
+	clock.screen = self
+	head.add_child(clock)
 	head.add_child(BagUI.button(self, "✕", 4.4, close))
 	match tab:
 		"Bag":
