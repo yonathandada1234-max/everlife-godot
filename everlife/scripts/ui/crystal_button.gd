@@ -1,10 +1,11 @@
 class_name CrystalButton
 extends Control
-## TEMPORARY, Editor Mode only (not in the web game): a crystal button that opens the attribute screen.
-## In the web game the Crystal stands in the cabin and opens the class menu; remove this once that is built.
+## TEMPORARY, Editor Mode only (not in the web game): a crystal button that opens the class screen (the Crystal).
+## In the web game the Crystal stands in the cabin; remove this button once the cabin is built.
 
 const INK := Color("2e2418")
 var bag: BagButton
+var classes: ClassScreen
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -16,7 +17,7 @@ func _center() -> Vector2:
 func _input(e: InputEvent) -> void:
 	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
 	if press and e.position.distance_to(_center()) < 26.0 and bag.can_open():
-		bag.screen.open()
+		classes.open()
 		get_viewport().set_input_as_handled()
 
 func _draw() -> void:

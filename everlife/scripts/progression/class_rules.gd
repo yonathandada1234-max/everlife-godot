@@ -141,3 +141,9 @@ static func class_xp(player: Node, c: String, amount: float) -> void:
 		var h := player.get_tree().get_first_node_in_group("hud")
 		if h:
 			h.toast("%s Level up! %s Level %d" % [cname, cname, d["lv"]])
+
+static func spent_total(id: String) -> int:
+	var t := 0
+	for q in ability(id)["nodes"]:
+		t += int(q["max"])
+	return t

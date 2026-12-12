@@ -6,6 +6,7 @@ const INK := Color("2e2418")
 @export var player_path: NodePath
 var player: Node
 var screen: CharacterScreen
+var class_screen := ClassScreen.new()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -16,11 +17,14 @@ func _ready() -> void:
 	if GameFlow.editor:
 		var crystal := CrystalButton.new()
 		crystal.bag = self
+		crystal.classes = class_screen
 		add_child.call_deferred(crystal)
-	add_child.call_deferred(screen)   # added last, so the panel covers the buttons
+	class_screen.player = player
+	add_child.call_deferred(screen)   # panels added last, so they cover the buttons
+	add_child.call_deferred(class_screen)
 
 func can_open() -> bool:
-	return player != null and not screen.visible and not DialogBox.is_open and player.is_alive()
+	return player != null and not screen.visible and not class_screen.visible and not DialogBox.is_open and player.is_alive()
 
 func _center() -> Vector2:
 	return Vector2(get_viewport_rect().size.x - 88.0, 34.0)
