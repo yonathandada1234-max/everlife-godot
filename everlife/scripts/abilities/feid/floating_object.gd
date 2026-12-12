@@ -1,12 +1,14 @@
-class_name FloatingStone
+class_name FloatingObject
 extends Node2D
-## A stone held or thrown by Telekinesis (web fwUpdFloat, fwDrawObj).
+## A stone, branch or lump of charcoal held or thrown by Telekinesis (web fwUpdFloat, fwDrawObj).
+## A stone goes back to being a stone; a branch or charcoal that hits something breaks apart.
 
 const TILT := 0.78
 const INK := Color("2e2418")
 
 var feid: FeidPowers
-var stone: PushStone
+var kind := "stone"       # "stone", "branch" or "coal"
+var stone: PushStone = null
 var st := "rise"     # rise, orbit, fly
 var z := 0.0
 var _t := 0.0
@@ -25,12 +27,15 @@ func throw_at(o: Node, delay: float) -> void:
 	_delay = delay
 	_last_target = o.global_position
 
-## Put the stone back on the ground at (or near) a point.
+## Put it back on the ground at (or near) a point.
 func drop(at: Vector2) -> void:
 	var p := at
 	if AbilityWorld.blocked(feid.player, p):
 		p = AbilityWorld.free_near(feid.player, at, 20.0)
-	stone.put(p)
+	if kind == "stone":
+		stone.put(p)
+	else:
+		DropItem.spawn(feid.player.get_parent(), p, kind, feid.player)   # web np: step away before picking it up
 	queue_free()
 
 func _physics_process(dt: float) -> void:
@@ -80,11 +85,15 @@ func _fly(dt: float) -> void:
 		return
 	if o:
 		var dmg: Dictionary = GameData.of("abilities")["feid"]["tk"]["dmg"]
-		var dm: float = dmg["stone"] * (1.0 + FeidPowers.num("tk", "impR") * feid.rk("f_tk", "imp")) * feid.mag(FeidPowers.num("tk", "mag")) * feid.passives.empower()
+		var dm: float = dmg[kind] * (1.0 + FeidPowers.num("tk", "impR") * feid.rk("f_tk", "imp")) * feid.mag(FeidPowers.num("tk", "mag")) * feid.passives.empower()
 		feid.hit(o, dm, v / d if d > 0.0 else Vector2.RIGHT)
 		SpellFx.burst(feid.caster.world(), o.global_position, FeidPassives.COLORS, 10, 120.0, 20.0)
 	feid.floating.erase(self)
-	drop(_last_target)
+	if kind == "stone" or o == null:
+		drop(_last_target)
+		return
+	SpellFx.burst(feid.caster.world(), _last_target, [Color("2a2420" if kind == "coal" else "8a6a44")], 10, 120.0, 20.0)
+	queue_free()
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.4))
@@ -92,6 +101,18 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0, -z))
 	draw_circle(Vector2.ZERO, 22.0, Color(170 / 255.0, 140 / 255.0, 1.0, 0.25))
 	draw_set_transform(Vector2(0, -z), _rot * 0.3)
+	if kind == "branch":
+		for seg in [[Vector2(-16, 6), Vector2(16, -6)], [Vector2(2, 0), Vector2(8, -12)]]:
+			draw_line(seg[0], seg[1], INK, 7.0, true)
+			draw_line(seg[0], seg[1], Color("8a6a44"), 4.0, true)
+		return
+	if kind == "coal":
+		var lump := PackedVector2Array([Vector2(-9, -5), Vector2(-2, -9), Vector2(8, -6), Vector2(10, 3), Vector2(2, 8), Vector2(-8, 5)])
+		draw_colored_polygon(lump, Color("2e2824"))
+		lump.append(lump[0])
+		draw_polyline(lump, INK, 3.0, true)
+		draw_circle(Vector2(2, 0), 2.0, Color(0.94, 0.54, 0.21, 0.6))
+		return
 	var pts := PackedVector2Array()
 	for i in 8:
 		var a := i / 8.0 * TAU

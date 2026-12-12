@@ -73,7 +73,7 @@ func _draw() -> void:
 		rr = 80.0 * (1.0 + 0.15 * dp.rk("d_spore", "wide")) if id == "d_spore" else 130.0 * (1.0 + 0.15 * dp.rk("d_bloom", "rad"))
 		if id == "f_hole":
 			rr = FeidPowers.num("hole", "R") * (1.0 + (FeidPowers.num("hole", "RR") if caster.feid.rk("f_hole", "grav") >= 1 else 0.0))
-	elif tg is PushStone:
+	elif tg is PushStone or tg is DropItem:
 		rr = 22.0 + sin(ts * 6.0) * 3.0
 	elif tg is EnemyBase and tg.is_big():
 		rr = 40.0 + sin(ts * 6.0) * 3.0

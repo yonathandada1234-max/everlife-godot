@@ -4,7 +4,7 @@ extends Node
 
 var caster: AbilityCaster
 var clone: FeidClone = null
-var floating: Array = []          # FloatingStone nodes (Telekinesis)
+var floating: Array = []          # FloatingObject nodes (Telekinesis)
 var hole: BlackHole = null
 var shield: ShieldWall
 var passives: FeidPassives
@@ -97,7 +97,7 @@ func _clone() -> bool:
 	caster.ability_xp(6)
 	return true
 
-# ---- Telekinesis (stones; branches and charcoal come with the items) ----
+# ---- Telekinesis: small stones, fallen branches and charcoal ----
 func reach() -> float:
 	return num("tk", "reach") * (1.0 + num("tk", "reachR") * rk("f_tk", "reach"))
 
@@ -105,7 +105,9 @@ func capacity() -> int:
 	return mini(4, int(num("tk", "cap")) + rk("f_tk", "cap"))
 
 func liftables() -> Array:
-	return get_tree().get_nodes_in_group("interactables").filter(func(q): return q is PushStone and not q.big and q.t >= 1.0 and q.position.x > -90000.0)
+	var list: Array = get_tree().get_nodes_in_group("interactables").filter(func(q): return q is PushStone and not q.big and q.t >= 1.0 and q.position.x > -90000.0)
+	list.append_array(get_tree().get_nodes_in_group("drops").filter(func(d): return (d.id == "branch" or d.id == "coal") and not d.is_queued_for_deletion()))
+	return list
 
 func held() -> Array:
 	return floating.filter(func(f): return is_instance_valid(f) and f.st != "fly")
@@ -133,7 +135,7 @@ func pick(at: Vector2, R: float) -> Node:
 
 func _telekinesis(tg: Variant) -> bool:
 	var me := player.global_position
-	if tg is PushStone:
+	if tg is PushStone or tg is DropItem:
 		return _lift(tg)
 	if tg != null and tg.hp > 0:
 		return _throw(tg)
@@ -147,7 +149,7 @@ func _telekinesis(tg: Variant) -> bool:
 		return _lift(q)
 	return false
 
-func _lift(q: PushStone) -> bool:
+func _lift(q: Node2D) -> bool:
 	if held().size() >= capacity():
 		return false
 	var cost := caster.cost("f_tk")
@@ -156,11 +158,16 @@ func _lift(q: PushStone) -> bool:
 		caster.fail()
 		return false
 	caster.spend(cost)
-	var f := FloatingStone.new()
+	var f := FloatingObject.new()
 	f.feid = self
-	f.stone = q
 	f.position = q.position
-	q.take()
+	if q is PushStone:
+		f.stone = q
+		q.take()
+	else:
+		f.kind = q.id
+		q.remove_from_group("drops")
+		q.queue_free()
 	caster.world().add_child(f)
 	f.sparks(12)
 	floating.append(f)
