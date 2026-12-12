@@ -105,6 +105,7 @@ func _home() -> void:
 	_leave.call_deferred()
 
 func _leave() -> void:
+	Snd.voice.stop()
 	get_tree().paused = false
 	DialogBox.is_open = false
 	GameFlow.go(get_tree(), GameFlow.HOME)

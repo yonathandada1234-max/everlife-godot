@@ -89,6 +89,10 @@ func _stream(d: Dictionary) -> AudioStream:
 	var files: Array = d["files"]
 	return load("res://assets/audio/" + files[randi() % files.size()])
 
+## A spoken moment that is not a dialog box (ids in data/audio.json "cues").
+func cue(name: String, index := 0) -> void:
+	voice.say([GameData.of("audio")["cues"][name][index]])
+
 ## A dialog box shows this text: speak it if there are recordings (web say()).
 func say(who: String, text: String) -> void:
 	voice.say(VoicePlayer.lines_for(who, text))

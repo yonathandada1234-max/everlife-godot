@@ -42,6 +42,7 @@ func say(ids: Array, rate := 1.0) -> bool:
 		if not ResourceLoader.exists("res://assets/audio/voice/%s.mp3" % id):
 			return false
 	_queue = ids.duplicate()
+	_wait = 0.0   # the first line starts at once; the breath is only between lines
 	_player.pitch_scale = rate
 	return ids.size() > 0
 

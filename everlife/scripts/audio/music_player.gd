@@ -7,14 +7,20 @@ const BOSS := ["bone", "wiz", "yeti"]   # these fade faster
 
 var _on := {}   # id -> {player, gain}
 
-## The track wanted right now ("" = none). Bosses and other worlds add their ids here (stage 6).
+## The track wanted right now ("" = silence), for this device's player (web mTick).
+## A fighting boss (group "boss_music", music_track(player)) wins over the area; the area is asked from the
+## world (music_track(player)), so new worlds and bosses only have to answer these.
 func _wanted() -> String:
 	var tree := get_tree()
-	if tree.get_first_node_in_group("worlds") == null:
+	var p := tree.get_first_node_in_group("players")
+	if p == null or not p.is_alive() or Snd.values["music"] <= 0.0:
 		return ""
-	for p in tree.get_nodes_in_group("players"):
-		if p.is_alive():
-			return "forest"
+	for boss in tree.get_nodes_in_group("boss_music"):
+		var track: String = boss.music_track(p)
+		if track != "":
+			return track
+	for world in tree.get_nodes_in_group("worlds"):
+		return world.music_track(p)
 	return ""
 
 func _process(dt: float) -> void:

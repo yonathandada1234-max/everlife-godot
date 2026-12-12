@@ -30,6 +30,10 @@ var stones: Array = []
 
 @onready var actors: Node2D = $Actors
 
+## Web mTick: the forest has its theme; inside the house it is quiet.
+func music_track(p: Node2D) -> String:
+	return "" if House.inside(p.global_position) else "forest"
+
 ## What the ground sounds like under a step (web SND.update).
 func step_surface(at: Vector2) -> String:
 	if House.inside(at) or (absf(at.y - BY) < WaterRules.BW and absf(at.x - river_x(BY)) < WaterRules.RHW + 34.0):

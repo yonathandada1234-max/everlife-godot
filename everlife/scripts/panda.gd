@@ -1,7 +1,7 @@
 class_name Panda
 extends Node2D
 ## The panda sitting on the cave (web PDA / drawPanda). Says two lines when you walk within 270 px of the cave.
-## Voice not ported yet (the web plays voice clips with the same two lines).
+## Its voice speaks the first line as it starts and the second one 3.9 s later (web pan01 / pan02).
 ## Node sits at (330, 501) for y-sorting (web key CV.y-19); the body is drawn at PDA = (CV.x+112, CV.y-70).
 
 const TILT := 0.78
@@ -15,6 +15,7 @@ var cv := Vector2(330, 520)
 var say := 0.0
 var cdt := 0.0
 var near := false
+var _second := true   # web PDA.v2: the second line was already spoken
 var world: Node
 
 func _local_origin() -> Vector2:
@@ -32,6 +33,11 @@ func _physics_process(dt: float) -> void:
 	if nr and not near and cdt <= 0.0:
 		say = 8.5
 		cdt = 25.0
+		_second = false
+		Snd.cue("panda", 0)
+	if say > 0.0 and say <= 4.6 and not _second:
+		_second = true
+		Snd.cue("panda", 1)
 	near = nr
 	if ViewUtil.near_view(self, global_position + Vector2(112, -70), 330.0):
 		queue_redraw()
