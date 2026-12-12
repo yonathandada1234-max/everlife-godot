@@ -113,6 +113,9 @@ func _ready() -> void:
 	var bambi := Bambi.new()
 	bambi.story = story
 	actors.add_child(bambi)
+	var wildlife := Wildlife.new()
+	wildlife.world = self
+	add_child(wildlife)
 	var mermaid := Mermaid.new()
 	mermaid.story = story
 	mermaid.lake = Vector2(d["AR"]["x"], d["AR"]["y"])

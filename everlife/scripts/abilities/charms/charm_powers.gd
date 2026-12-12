@@ -48,7 +48,7 @@ func _tide(p: Player, dur: float) -> void:
 	SpellFx.ring(w, p.global_position, 115.0, 0.45, Color("7fc8e6"))
 	Puddle.make(w, p.global_position, 115.0)
 	var dmg := int(roundf(8.0 * (1.0 + Stats.av(p.state, "mag") * 0.02)))
-	for o in AbilityWorld.foes(get_tree()):
+	for o in AbilityWorld.foes(get_tree()) + get_tree().get_nodes_in_group("animals"):
 		var boss: bool = o.is_in_group("bosses")
 		if boss and not o.bar_on():
 			continue

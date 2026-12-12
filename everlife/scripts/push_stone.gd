@@ -146,7 +146,7 @@ func _physics_process(dt: float) -> void:
 	_was_moving = t < 1.0 or shake > 0.0
 
 func _rock_hits() -> void:
-	for o in get_tree().get_nodes_in_group("enemies"):
+	for o in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("animals"):
 		if o.hp <= 0 or hit_set.has(o):
 			continue
 		var rad := r + 16.0

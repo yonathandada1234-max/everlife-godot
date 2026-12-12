@@ -117,7 +117,7 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 func _melee_hit() -> void:
 	var aim := facing.angle()
 	var struck := false
-	for e in get_tree().get_nodes_in_group("enemies"):
+	for e in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("animals"):
 		var dx: float = e.global_position.x - global_position.x
 		var dy: float = (e.global_position.y - global_position.y) / TILT
 		var l := maxf(sqrt(dx * dx + dy * dy), 0.0001)

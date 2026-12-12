@@ -108,6 +108,9 @@ func _plant(at: Vector2) -> Plant:
 	world.actors.add_child(q)
 	return q
 
+func free_spot(min_player: float) -> Variant:
+	return _free_spot(min_player)
+
 ## Web freeSpot(): open ground away from water, people and other plants.
 func _free_spot(min_player: float) -> Variant:
 	var space := world.get_world_2d().direct_space_state
