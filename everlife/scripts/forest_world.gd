@@ -1,3 +1,4 @@
+class_name ForestWorld
 extends Node2D
 ## The first world ("forest"). Built from data/forest_world.json, which was exported from the web game
 ## (its seeded generator + recorded ground drawing), so layout and positions are identical.
@@ -18,9 +19,10 @@ var WH: float
 var gate_x: float
 var cv := Vector2(330, 520)       # web CV (the cave)
 var lake := Vector2.ZERO          # web AR
-var ws := 0.12                    # web WS: wind strength (gusts every 28-58 s, 3-4.5 s long)
-var _wg := 0.0
-var _wgt := 0.0
+var wind := Wind.new()
+var ws: float:                    # web WS: wind strength
+	get:
+		return wind.strength
 var rock_moved := false           # web ROCK.moved
 var stones: Array = []
 
@@ -54,6 +56,7 @@ func _ready() -> void:
 	WW = d["WW"]
 	WH = d["WH"]
 	gate_x = d["GATE"]["x"]
+	add_child(wind)
 	_build_ground()
 	_build_lake()
 	_build_cave()
@@ -61,7 +64,7 @@ func _ready() -> void:
 	_build_stones()
 	_build_bridge()
 	_build_objects()
-	_build_walls()
+	ForestWalls.new(self).build()
 	_spawn_enemies()
 	_setup_cameras()
 	get_viewport().size_changed.connect(_setup_cameras)
@@ -201,15 +204,6 @@ func _process(dt: float) -> void:
 	for t in _trees:
 		if vr.has_point(t.position):
 			t.sway(ws, ts, dt)
-	# web updWind(): gusts
-	_wgt -= dt
-	if _wgt <= 0.0 and _wg <= 0.0:
-		_wg = 3.0 + randf() * 1.5
-		_wgt = 28.0 + randf() * 30.0
-	var tgt := 1.0 if _wg > 0.0 else 0.12
-	if _wg > 0.0:
-		_wg -= dt
-	ws += (tgt - ws) * minf(1.0, dt * 1.1)
 
 func _build_bridge() -> void:
 	var b := BridgeDraw.new()
@@ -241,69 +235,6 @@ func _build_objects() -> void:
 			cs.position = f.position
 			cs.scale = Vector2(1, TILT)
 			body.add_child(cs)
-
-func _quad(body: StaticBody2D, pts: PackedVector2Array) -> void:
-	var cs := CollisionShape2D.new()
-	var sh := ConvexPolygonShape2D.new()
-	sh.points = pts
-	cs.shape = sh
-	body.add_child(cs)
-
-func _build_walls() -> void:
-	var body := StaticBody2D.new()
-	body.name = "Walls"
-	add_child(body)
-	var step := 16.0
-	# forest border (uneven, from eSide) - at least 14px like the web's pOK()
-	var x := 0.0
-	while x < WW:
-		var x2 := minf(x + step, WW)
-		var t0 := maxf(edge_side("t", x), 14.0)
-		var t1 := maxf(edge_side("t", x2), 14.0)
-		var b0 := WH - maxf(edge_side("b", x), 14.0)
-		var b1 := WH - maxf(edge_side("b", x2), 14.0)
-		_quad(body, PackedVector2Array([Vector2(x, -300), Vector2(x2, -300), Vector2(x2, t1), Vector2(x, t0)]))
-		_quad(body, PackedVector2Array([Vector2(x, b0), Vector2(x2, b1), Vector2(x2, WH + 300), Vector2(x, WH + 300)]))
-		x = x2
-	var y := 0.0
-	while y < WH:
-		var y2 := minf(y + step, WH)
-		var l0 := maxf(edge_side("l", y), 14.0)
-		var l1 := maxf(edge_side("l", y2), 14.0)
-		var r0 := WW - maxf(edge_side("r", y), 14.0)
-		var r1 := WW - maxf(edge_side("r", y2), 14.0)
-		_quad(body, PackedVector2Array([Vector2(-300, y), Vector2(l0, y), Vector2(l1, y2), Vector2(-300, y2)]))
-		_quad(body, PackedVector2Array([Vector2(r0, y), Vector2(WW + 300, y), Vector2(WW + 300, y2), Vector2(r1, y2)]))
-		y = y2
-	# river: blocked where |x - riverX(y)| < RHW+10, except on the bridge (|y-BY| < BW-4)
-	var hw := RHW + 10.0
-	for seg in [[0.0, BY - (BW - 4.0)], [BY + (BW - 4.0), WH]]:
-		var ya: float = seg[0]
-		while ya < seg[1]:
-			var yb := minf(ya + 8.0, seg[1])
-			_quad(body, PackedVector2Array([
-				Vector2(river_x(ya) - hw, ya), Vector2(river_x(ya) + hw, ya),
-				Vector2(river_x(yb) + hw, yb), Vector2(river_x(yb) - hw, yb)]))
-			ya = yb
-	# lake: blocked inside radius LR+8 (tilted)
-	var lcs := CollisionShape2D.new()
-	var lsh := CircleShape2D.new()
-	lsh.radius = float(d["LR"]) + 8.0
-	lcs.shape = lsh
-	lcs.position = Vector2(d["AR"]["x"], d["AR"]["y"])
-	lcs.scale = Vector2(1, TILT)
-	body.add_child(lcs)
-	# gate across the bottom opening (web gateHit; closed + fire at start)
-	var gx: float = d["GATE"]["x"]
-	var gy: float = d["GATE"]["y"]
-	_quad(body, PackedVector2Array([Vector2(gx - 118, gy - 128), Vector2(gx + 118, gy - 128), Vector2(gx + 118, gy + 4), Vector2(gx - 118, gy + 4)]))
-	var fcs := CollisionShape2D.new()
-	var fsh := CircleShape2D.new()
-	fsh.radius = 104.0
-	fcs.shape = fsh
-	fcs.position = Vector2(gx, gy)
-	fcs.scale = Vector2(1, TILT)
-	body.add_child(fcs)
 
 func _spawn_enemies() -> void:
 	# BN: the bandit, sitting at (380, 1280)
