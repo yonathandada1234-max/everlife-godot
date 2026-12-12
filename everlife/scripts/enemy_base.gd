@@ -32,6 +32,11 @@ var hit_reach := 80.0    # player melee reach before the fists factor
 var _aph := 0.0
 var _last := Vector2.ZERO
 
+## Redraw once per rendered frame (not per physics tick), and only when on screen.
+func _process(_dt: float) -> void:
+	if ViewUtil.near_view(self, global_position, 260.0):
+		queue_redraw()
+
 func _ready() -> void:
 	add_to_group("enemies")
 	home = global_position

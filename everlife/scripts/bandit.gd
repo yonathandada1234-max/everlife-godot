@@ -118,7 +118,6 @@ func _hurt(q: Node2D, dir: Vector2, knock: float, n_mult: float, flat: float) ->
 		q.hit_by_bandit(flat, dir, self)
 
 func _physics_process(dt: float) -> void:
-	queue_redraw()
 	if hp <= 0:
 		return
 	if DialogBox.is_open:

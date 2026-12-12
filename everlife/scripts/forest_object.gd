@@ -7,7 +7,6 @@ extends Node2D
 const INK := Color("2e2418")
 var kind := "pine"
 var data: Dictionary = {}
-var world: Node          # forest_world.gd (has .ws, the wind strength)
 var sh := 0.0
 var body: ForestBody
 
@@ -26,9 +25,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
 	draw_circle(Vector2.ZERO, rx, Color(INK, 0.22))
 
-func _process(dt: float) -> void:
-	var ws: float = world.ws if world else 0.12
-	var ts := Time.get_ticks_msec()
+## Called by the world once per frame for trees near the screen only.
+func sway(ws: float, ts: float, dt: float) -> void:
 	var r := (sin(ts / 650.0 + position.x * 0.013) * (0.008 + 0.03 * ws) + ws * 0.02) * (0.6 if kind == "bush" else 1.0)
 	if sh > 0.0:
 		r += sin(ts / 35.0) * 0.07 * sh

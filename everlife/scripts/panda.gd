@@ -33,7 +33,8 @@ func _physics_process(dt: float) -> void:
 		say = 8.5
 		cdt = 25.0
 	near = nr
-	queue_redraw()
+	if ViewUtil.near_view(self, global_position + Vector2(112, -70), 330.0):
+		queue_redraw()
 
 func _player() -> Node:
 	var n := get_tree().get_nodes_in_group("players")

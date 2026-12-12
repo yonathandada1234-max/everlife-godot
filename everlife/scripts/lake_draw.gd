@@ -9,7 +9,8 @@ var lr := 150.0
 var world: Node
 
 func _process(_dt: float) -> void:
-	queue_redraw()
+	if ViewUtil.near_view(self, global_position, lr + 60.0):
+		queue_redraw()
 
 func _blob(r: float, wob: float) -> PackedVector2Array:
 	var p := PackedVector2Array()

@@ -18,7 +18,16 @@ func riv(y: float) -> float:
 	return rxc + sin(y / 170.0) * 28.0
 
 func _process(_dt: float) -> void:
-	queue_redraw()
+	var vr := ViewUtil.visible_rect(self)
+	var cx := riv(vr.get_center().y)
+	if cx + RHW + 60.0 > vr.position.x and cx - RHW - 60.0 < vr.end.x:
+		queue_redraw()
+
+func _inside_river(poly: PackedVector2Array) -> bool:
+	for v in poly:
+		if absf(v.x - riv(v.y)) > RHW - 2.0:
+			return false
+	return true
 
 func _ell(c: Vector2, rx: float, ry: float, rot: float = 0.0, n: int = 14) -> PackedVector2Array:
 	var p := PackedVector2Array()
@@ -65,6 +74,9 @@ func _draw() -> void:
 			var a := atan2(riv(yy + 20.0) - riv(yy - 20.0), 40.0)
 			for e in [[Vector2(cx, yy), wd, ln * 0.5], [Vector2(cx, yy) + Vector2(0, ln * 0.12).rotated(-a), wd * 0.6, ln * 0.32]]:
 				var poly := _ell(e[0], e[1], e[2], -a)
+				if _inside_river(poly):
+					draw_colored_polygon(poly, col)
+					continue
 				for r in Geometry2D.intersect_polygons(poly, clip):
 					if r.size() >= 3 and not Geometry2D.triangulate_polygon(r).is_empty():
 						draw_colored_polygon(r, col)

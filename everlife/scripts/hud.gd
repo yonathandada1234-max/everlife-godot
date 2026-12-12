@@ -9,6 +9,8 @@ var _toast := ""
 var _toast_t := 0.0
 var _finger := -1
 var _dash_finger := -1
+var _fps_t := 0.0
+var _fps_log := OS.get_cmdline_user_args().has("--fpslog")
 var _talk: Node = null  # what the interact button currently offers
 const INK := Color("2e2418")
 
@@ -92,6 +94,11 @@ func toast(s: String) -> void:
 
 func _process(dt: float) -> void:
 	_toast_t -= dt
+	if _fps_log:
+		_fps_t += dt
+		if _fps_t >= 1.0:
+			_fps_t = 0.0
+			print("FPS ", Engine.get_frames_per_second(), " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " proc_ms ", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1), " phys_ms ", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1))
 	_talk = Interact.pick(get_tree(), player) if player else null
 	queue_redraw()
 
@@ -116,6 +123,9 @@ func _bar(x: float, y: float, w: float, h: float, f: float, col: Color, gh: floa
 		draw_style_box(fill, Rect2(x, y, maxf(w * f, h), h))
 
 func _draw() -> void:
+	# FPS counter (top-right corner)
+	var fs := get_viewport_rect().size
+	draw_string(ThemeDB.fallback_font, Vector2(fs.x - 110, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
 	if player == null:
 		return
 	var st: PlayerState = player.state

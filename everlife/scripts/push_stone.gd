@@ -21,6 +21,7 @@ var ty := 0.0
 var a0 := 0.0
 var da := 0.0
 var shake := 0.0
+var _was_moving := false
 var ux := 0.0
 var uy := 0.0
 var hit_set := {}
@@ -125,7 +126,10 @@ func _physics_process(dt: float) -> void:
 		_rock_hits()
 	if shake > 0.0:
 		shake -= dt
-	queue_redraw()
+		queue_redraw()
+	elif _was_moving or t < 1.0:
+		queue_redraw()
+	_was_moving = t < 1.0 or shake > 0.0
 
 func _rock_hits() -> void:
 	for o in get_tree().get_nodes_in_group("enemies"):

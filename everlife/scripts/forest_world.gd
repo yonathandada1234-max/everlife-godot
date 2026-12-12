@@ -192,7 +192,15 @@ func stone_spot_bad(cx: float, cy: float, q: Node) -> bool:
 	var b := (cy - (cv.y - 28.0)) / (46.0 + r * 0.25)
 	return a * a + b * b < 1.0 or hit_push(cx, cy, q)
 
+var _trees: Array = []
+
 func _process(dt: float) -> void:
+	# tree sway: only trees near the screen (the rest are not visible anyway)
+	var vr := ViewUtil.visible_rect(self).grow(120.0)
+	var ts := Time.get_ticks_msec()
+	for t in _trees:
+		if vr.has_point(t.position):
+			t.sway(ws, ts, dt)
 	# web updWind(): gusts
 	_wgt -= dt
 	if _wgt <= 0.0 and _wg <= 0.0:
@@ -224,6 +232,7 @@ func _build_objects() -> void:
 		f.data = o
 		f.position = Vector2(o["x"], o["y"])
 		actors.add_child(f)
+		_trees.append(f)
 		if o["k"] != "bush":  # web blkObj(): bushes do not block. Radius cr+4, measured in tilted space.
 			var cs := CollisionShape2D.new()
 			var sh := CircleShape2D.new()

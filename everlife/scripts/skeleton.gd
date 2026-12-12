@@ -31,7 +31,6 @@ func _on_respawn() -> void:
 func _physics_process(dt: float) -> void:
 	if DialogBox.is_open:
 		return
-	queue_redraw()
 	if tick_dead(dt):
 		return
 	update_mv()
