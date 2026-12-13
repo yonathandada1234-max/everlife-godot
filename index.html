@@ -103,6 +103,14 @@ body {
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
 </style>
 <script>
+// The screen's refresh rate (60, 90, 120 Hz): the shortest gap between animation frames, shown by the game's frame line.
+(function () {
+	var last = 0, gaps = [];
+	function tick(t) { if (last) gaps.push(t - last); last = t; if (gaps.length < 90) requestAnimationFrame(tick); else { gaps.sort(function (a, b) { return a - b; }); window.everlifeHz = Math.round(1000 / gaps[Math.floor(gaps.length * 0.2)]); } }
+	requestAnimationFrame(tick);
+})();
+</script>
+<script>
 addEventListener('DOMContentLoaded', function () {
 	var r = document.createElement('div');
 	r.id = 'rotate';
@@ -137,7 +145,7 @@ addEventListener('touchend', function () {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25440280,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25445000,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
