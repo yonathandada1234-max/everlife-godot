@@ -12,7 +12,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _center() -> Vector2:
-	return Vector2(get_viewport_rect().size.x - 140.0, 34.0)
+	return Vector2(get_viewport_rect().size.x - 192.0, 34.0)   # left of the map button (web bWM is at -140)
 
 func _input(e: InputEvent) -> void:
 	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
