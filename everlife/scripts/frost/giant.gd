@@ -14,9 +14,23 @@ class Leg extends Node2D:
 	var sh := 0.0
 	var from_x := INF
 	var collider: CollisionShape2D
+	var _key := Node2D.new()   # it glints, so it is drawn apart from the still leg
+	var _drawn := []
 
+	func _ready() -> void:
+		_key.show_behind_parent = true
+		add_child(_key)
+		_key.draw.connect(func(): giant.draw_key(_key, self))
+
+	## The leg is a big drawing: only paint it again when something about it changes.
 	func _process(_dt: float) -> void:
-		queue_redraw()
+		_key.visible = index == 0 and giant.key_waiting()
+		if _key.visible:
+			_key.queue_redraw()
+		var now := [position, lift, fx, sh if sh > 0.0 else 0.0, giant.leg_top(self), giant.leg_seen(self)]
+		if now != _drawn:
+			_drawn = now
+			queue_redraw()
 
 	func _draw() -> void:
 		giant.draw_leg(self)
@@ -206,17 +220,26 @@ func _draw() -> void:
 		draw_primitive(PackedVector2Array([Vector2.ZERO, pts[i], pts[(i + 1) % 24]]),
 				PackedColorArray([Color(60 / 255.0, 80 / 255.0, 110 / 255.0, 0.24), cols[i], cols[i]]), PackedVector2Array())
 
+## How far up the leg is painted: past the top of the screen, in steps, so it seldom changes.
+func leg_top(L: Leg) -> float:
+	return floorf((ViewUtil.visible_rect(L).position.y - 90.0 - L.position.y) / 128.0) * 128.0
+
+func leg_seen(L: Leg) -> bool:
+	var view := ViewUtil.visible_rect(L)
+	var x := L.position.x + L.fx
+	return x + 90.0 >= view.position.x and x - 90.0 <= view.end.x
+
+func key_waiting() -> bool:
+	return not _keyed and not get_tree().get_nodes_in_group("players").any(func(p): return p.state.bag.has("hkey"))
+
 ## Web drawGiantLeg(), in the leg's own space.
 func draw_leg(L: Leg) -> void:
-	var view := ViewUtil.visible_rect(L)
 	var fx: float = L.fx + (sin(L.sh * 80.0) * 2.5 if L.sh > 0.0 else 0.0)
 	var fy: float = -L.lift * 48.0
-	var top := view.position.y - 90.0 - L.position.y
-	if fy - 20.0 < top or L.position.x + fx + 90.0 < view.position.x or L.position.x + fx - 90.0 > view.end.x:
+	var top := leg_top(L)
+	if fy - 20.0 < top or not leg_seen(L):
 		return
 	L.draw_colored_polygon(SkelArt.ell_pts(L.fx, 3, 46.0 - L.lift * 12.0, 14, 20), Color(60 / 255.0, 75 / 255.0, 100 / 255.0, 0.32 - L.lift * 0.15))
-	if L.index == 0 and not _keyed and not get_tree().get_nodes_in_group("players").any(func(p): return p.state.bag.has("hkey")):
-		_draw_key(L)
 	var skin := Color("c4d0d8")
 	var sole := SkelArt.ell_pts(fx, fy - 5, 35, 15, 24)
 	ReaperArt.shape(L, sole, skin, INK, 2.6)
@@ -256,20 +279,20 @@ func draw_leg(L: Leg) -> void:
 		y -= 17.0
 
 ## The key glinting in the snow by its foot.
-func _draw_key(L: Leg) -> void:
+func draw_key(on: Node2D, L: Leg) -> void:
 	var at := Frostmore.place("giant") + Vector2(-62 + 30, 5) - L.position
 	var brass := Color("b8873e")
-	L.draw_set_transform(at, -0.35)
-	L.draw_line(Vector2(-12, 0), Vector2(4, 0), INK, 7.0)
-	L.draw_line(Vector2(-12, 0), Vector2(4, 0), brass, 3.5)
-	L.draw_circle(Vector2(9, 0), 6.0, brass)
-	L.draw_arc(Vector2(9, 0), 6.0, 0, TAU, 20, INK, 2.2)
+	on.draw_set_transform(at, -0.35)
+	on.draw_line(Vector2(-12, 0), Vector2(4, 0), INK, 7.0)
+	on.draw_line(Vector2(-12, 0), Vector2(4, 0), brass, 3.5)
+	on.draw_circle(Vector2(9, 0), 6.0, brass)
+	on.draw_arc(Vector2(9, 0), 6.0, 0, TAU, 20, INK, 2.2)
 	var tw := fmod(Time.get_ticks_msec() / 700.0, 3.0)
 	if tw < 1.0:
 		var k := sin(tw * PI) * 4.0
-		L.draw_line(Vector2(10, -5 - k), Vector2(10, -5 + k), Color("fff7dc"), 1.6)
-		L.draw_line(Vector2(10 - k, -5), Vector2(10 + k, -5), Color("fff7dc"), 1.6)
-	L.draw_set_transform(Vector2.ZERO)
+		on.draw_line(Vector2(10, -5 - k), Vector2(10, -5 + k), Color("fff7dc"), 1.6)
+		on.draw_line(Vector2(10 - k, -5), Vector2(10 + k, -5), Color("fff7dc"), 1.6)
+	on.draw_set_transform(Vector2.ZERO)
 
 ## The giant speaks from above the screen (web drawGiantSay).
 func _draw_words() -> void:

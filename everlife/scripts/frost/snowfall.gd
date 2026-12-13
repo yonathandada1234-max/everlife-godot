@@ -9,13 +9,18 @@ var wind: Wind
 var _flakes: Array = []
 var _cam := Vector2.INF
 var _zoom := 1.0
-var _sheet := Node2D.new()
-var _hex := SkelArt.ell_pts(0, 0, 1, 1, 8)
+var _dots := MultiMesh.new()
 
 func _ready() -> void:
 	layer = 0   # over the world, under the buttons
-	add_child(_sheet)
-	_sheet.draw.connect(_draw_flakes)
+	var brush := MeshBrush.new()
+	brush.ell(0, 0, 1, 1, Color.WHITE, 8)
+	_dots.use_colors = true
+	_dots.mesh = brush.mesh()
+	_dots.instance_count = COUNT
+	var sheet := MultiMeshInstance2D.new()
+	sheet.multimesh = _dots
+	add_child(sheet)
 
 func _process(dt: float) -> void:
 	var p := get_tree().get_first_node_in_group("players") as Node2D
@@ -28,11 +33,14 @@ func _process(dt: float) -> void:
 	_zoom = cam.zoom.x   # the web counts in its own pixels
 	var at := cam.get_screen_center_position()
 	while _flakes.size() < COUNT:
-		_flakes.append([Vector2(randf() * size.x, randf() * size.y), .35 + randf() * .9, randf() * 6.0])
+		var z := .35 + randf() * .9
+		_dots.set_instance_color(_flakes.size(), Color(1, 1, 1, minf(1.0, .45 + .45 * z)))
+		_flakes.append([Vector2(randf() * size.x, randf() * size.y), z, randf() * 6.0])
 	var moved := Vector2.ZERO if _cam == Vector2.INF else (at - _cam) * _zoom
 	_cam = at
 	var now := Time.get_ticks_msec() / 1000.0
-	for f in _flakes:
+	for i in COUNT:
+		var f: Array = _flakes[i]
 		var q: Vector2 = f[0]
 		var z: float = f[1]
 		if not get_tree().paused:
@@ -45,20 +53,5 @@ func _process(dt: float) -> void:
 			q.y = size.y + 6.0
 		q.x = wrapf(q.x, -6.0, size.x + 6.0)
 		f[0] = q
-	_sheet.queue_redraw()
-
-func _draw_flakes() -> void:
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
-	for f in _flakes:
-		var r: float = (.9 + f[1] * 1.9) * _zoom
-		var col := Color(1, 1, 1, minf(1.0, .45 + .45 * f[1]))
-		var base := pts.size()
-		for h in _hex:
-			pts.append(f[0] + h * r)
-			cols.append(col)
-		for i in range(1, _hex.size() - 1):
-			idx.append_array([base, base + i, base + i + 1])
-	if not idx.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(_sheet.get_canvas_item(), idx, pts, cols)
+		var r: float = (.9 + z * 1.9) * _zoom
+		_dots.set_instance_transform_2d(i, Transform2D(Vector2(r, 0), Vector2(0, r), q))
