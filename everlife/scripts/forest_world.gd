@@ -121,6 +121,9 @@ func _ready() -> void:
 	var renewal := WorldRenewal.new()
 	renewal.world = self
 	add_child(renewal)
+	var revival := BossRevival.new()
+	revival.world = self
+	add_child(revival)
 	for i in 2:   # the two shades of the night
 		var shade := Shade.new()
 		shade.collision_layer = 4
