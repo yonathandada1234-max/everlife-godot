@@ -17,6 +17,7 @@ const INK := Color("2e2418")
 
 func _ready() -> void:
 	add_to_group("hud")
+	add_to_group("layout_users")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	player = get_node_or_null(player_path)
@@ -47,11 +48,11 @@ func _ready() -> void:
 
 func _btn_center() -> Vector2:
 	var s := get_viewport_rect().size
-	return Vector2(s.x - 58, s.y - 70)  # web: bA() = {x:W-58, y:H-70, r:38}
+	return ControlLayout.at("atk", Vector2(s.x - 58, s.y - 70), s)  # web: bA() = {x:W-58, y:H-70, r:38}
 
 func _lock_center() -> Vector2:
 	var s := get_viewport_rect().size
-	return Vector2(s.x - 50, s.y - 140)  # web: bLk() = {x:W-50, y:H-140, r:19}
+	return ControlLayout.at("lock", Vector2(s.x - 50, s.y - 140), s)  # web: bLk() = {x:W-50, y:H-140, r:19}
 
 ## web talkBtnPos(): the button floats over the thing you can talk to / push (clamped to the screen).
 func _talk_center() -> Vector2:
@@ -141,7 +142,7 @@ func _draw_moon(c: Vector2) -> void:
 
 func _dash_center() -> Vector2:
 	var s := get_viewport_rect().size
-	return Vector2(s.x - 132, s.y - 40)  # web: bD() = {x:W-132, y:H-40, r:30}
+	return ControlLayout.at("dash", Vector2(s.x - 132, s.y - 40), s)  # web: bD() = {x:W-132, y:H-40, r:30}
 
 func _input(e: InputEvent) -> void:
 	var pos := Vector2.ZERO
@@ -164,7 +165,7 @@ func _input(e: InputEvent) -> void:
 		player.request_interact()
 		get_viewport().set_input_as_handled()
 		return
-	if down and player and pos.distance_to(_lock_center()) < 19.0 + 6.0:
+	if down and player and pos.distance_to(_lock_center()) < 19.0 * ControlLayout.size_scale() + 6.0:
 		LockOn.toggle()
 		queue_redraw()
 		get_viewport().set_input_as_handled()
@@ -172,8 +173,8 @@ func _input(e: InputEvent) -> void:
 	var da := pos.distance_to(_btn_center())
 	var dd := pos.distance_to(_dash_center())
 	# web hit(): distance < r + 12; the nearest button wins
-	var on_attack := da < 38.0 + 12.0
-	var on_dash := dd < 30.0 + 12.0
+	var on_attack := da < 38.0 * ControlLayout.size_scale() + 12.0
+	var on_dash := dd < 30.0 * ControlLayout.size_scale() + 12.0
 	if down and (on_attack or on_dash):
 		if on_dash and (not on_attack or dd < da):
 			_dash_finger = id
@@ -252,15 +253,19 @@ func _draw() -> void:
 	# attack button
 	var c := _btn_center()
 	var pressed := _finger != -1
+	ControlLayout.scale_around(self, c)
 	draw_circle(c, 38, Color(1, 1, 1, 0.28 if pressed else 0.14))
 	draw_arc(c, 38, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
 	draw_string(ThemeDB.fallback_font, c + Vector2(-30, 5), "Attack", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1, 1, 1, 0.8))
+	ControlLayout.scale_around(self, _lock_center())
 	_draw_lock()
 	var dc := _dash_center()
 	var dp := _dash_finger != -1
+	ControlLayout.scale_around(self, dc)
 	draw_circle(dc, 30, Color(0.49, 0.41, 0.63, 0.55 if dp else 0.35))
 	draw_arc(dc, 30, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
 	draw_string(ThemeDB.fallback_font, dc + Vector2(-30, 5), "Dash", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1, 1, 1, 0.8))
+	draw_set_transform(Vector2.ZERO)
 	if _talk != null:
 		_draw_talk()
 	if _toast_t > 0.0:

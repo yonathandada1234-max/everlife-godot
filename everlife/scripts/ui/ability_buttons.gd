@@ -10,13 +10,14 @@ var _id := -2          # finger (or mouse) holding a button
 var _from := Vector2.ZERO
 
 func _ready() -> void:
+	add_to_group("layout_users")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layout_direction = Control.LAYOUT_DIRECTION_LTR   # Hebrew system locale would mirror it
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _center(slot: int) -> Vector2:
 	var s := get_viewport_rect().size
-	return Vector2(s.x - (196 if slot else 140), s.y - (98 if slot else 104))
+	return ControlLayout.at("ab%d" % slot, Vector2(s.x - (196 if slot else 140), s.y - (98 if slot else 104)), s)
 
 func _input(e: InputEvent) -> void:
 	var caster: AbilityCaster = player.abilities
@@ -26,7 +27,7 @@ func _input(e: InputEvent) -> void:
 			if _id != -2:
 				return
 			for slot in 2:
-				if caster.slot_ability(slot) != "" and e.position.distance_to(_center(slot)) < 24.0 + 6.0:
+				if caster.slot_ability(slot) != "" and e.position.distance_to(_center(slot)) < 24.0 * ControlLayout.size_scale() + 6.0:
 					_id = id
 					_from = _center(slot)
 					caster.aim_start(slot)
@@ -59,7 +60,9 @@ func _draw() -> void:
 	for slot in 2:
 		var id := caster.slot_ability(slot)
 		if id != "":
+			ControlLayout.scale_around(self, _center(slot))
 			_button(caster, id, slot)
+			draw_set_transform(Vector2.ZERO)
 
 func _mana_bar(caster: AbilityCaster) -> void:
 	var mx := Stats.max_mana(caster.state())

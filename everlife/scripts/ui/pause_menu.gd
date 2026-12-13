@@ -31,6 +31,8 @@ func _input(e: InputEvent) -> void:
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not (e.pressed and not e.echo and e.keycode == KEY_ESCAPE):
 		return
+	if get_children().any(func(c): return c is LayoutEditor):
+		return
 	if is_open():
 		close()
 	elif not get_tree().paused:
@@ -76,6 +78,11 @@ func _settings(v: VBoxContainer) -> void:
 	var u := MenuStyle.u(self)
 	v.add_child(_title("Settings"))
 	v.add_child(SoundSettings.new(u))
+	var layout := MenuStyle.button("Controls layout", MenuStyle.PAPER)
+	layout.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	MenuStyle.size_button(layout, u, 7.0, 40.0, 4.0, 0.8)
+	layout.pressed.connect(_layout)
+	v.add_child(layout)
 	var back := MenuStyle.button("Back", MenuStyle.GOLD)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	MenuStyle.size_button(back, u, 7.0, 40.0, 4.0, 0.8)
@@ -84,6 +91,15 @@ func _settings(v: VBoxContainer) -> void:
 			c.queue_free()
 		_build(v))
 	v.add_child(back)
+
+## Web ledOpen / ledClose: the card steps aside while the buttons are being arranged.
+func _layout() -> void:
+	_cover.visible = false
+	var editor := LayoutEditor.new()
+	add_child(editor)
+	editor.done.connect(func() -> void:
+		editor.queue_free()
+		_cover.visible = true)
 
 func _title(text: String) -> Label:
 	var l := Label.new()

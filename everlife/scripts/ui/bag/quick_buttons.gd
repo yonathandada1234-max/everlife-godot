@@ -6,20 +6,21 @@ const INK := Color("2e2418")
 var player: Node
 
 func _ready() -> void:
+	add_to_group("layout_users")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _center(i: int) -> Vector2:
 	var s := get_viewport_rect().size
-	return Vector2(s.x - (258.0 if i else 204.0), s.y - 34.0)
+	return ControlLayout.at("q%d" % i, Vector2(s.x - (258.0 if i else 204.0), s.y - 34.0), s)
 
 func _input(e: InputEvent) -> void:
 	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
 	if not press or player == null:
 		return
 	for i in 2:
-		if player.state.bag.quick[i] != null and e.position.distance_to(_center(i)) < 34.0:
+		if player.state.bag.quick[i] != null and e.position.distance_to(_center(i)) < 22.0 * ControlLayout.size_scale() + 12.0:
 			ItemActions.use_quick(player, i)
 			get_viewport().set_input_as_handled()
 			return
@@ -40,8 +41,10 @@ func _draw() -> void:
 		if id == null or bag.count(id) <= 0:
 			continue
 		var c := _center(i)
+		ControlLayout.scale_around(self, c)
 		draw_circle(c, 22.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.92))
 		draw_arc(c, 22.0, 0, TAU, 32, INK, 3.5)
 		draw_texture_rect(CrystalUI.icon(id), Rect2(c.x - 15, c.y - 16, 30, 30), false)
 		draw_string_outline(ThemeDB.fallback_font, c + Vector2(0, 21), str(bag.count(id)), HORIZONTAL_ALIGNMENT_RIGHT, 22, 16, 6, INK)
 		draw_string(ThemeDB.fallback_font, c + Vector2(0, 21), str(bag.count(id)), HORIZONTAL_ALIGNMENT_RIGHT, 22, 16, Color("fff7dc"))
+		draw_set_transform(Vector2.ZERO)

@@ -13,12 +13,17 @@ var _knob := Vector2.ZERO
 var value := Vector2.ZERO
 
 func _ready() -> void:
+	add_to_group("layout_users")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_viewport().size_changed.connect(queue_redraw)
 
 func _rest_center() -> Vector2:
-	return Vector2(130, get_viewport_rect().size.y - 130)
+	var s := get_viewport_rect().size
+	return ControlLayout.at("joy", Vector2(130, s.y - 130), s)
+
+func _radius() -> float:
+	return RADIUS * ControlLayout.size_scale()
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
@@ -34,9 +39,12 @@ func _input(e: InputEvent) -> void:
 func _press(id: int, pressed: bool, pos: Vector2) -> void:
 	if pressed and DialogBox.is_open:
 		return
-	if pressed and _finger == -1 and pos.x < get_viewport_rect().size.x * 0.6:
+	ControlLayout.ensure()
+	var fixed := ControlLayout.jf   # web LAY.jf: only a touch near its place takes it
+	var takes := pos.distance_to(_rest_center()) < _radius() * 2.2 if fixed else pos.x < get_viewport_rect().size.x * 0.6
+	if pressed and _finger == -1 and takes:
 		_finger = id
-		_center = pos
+		_center = _rest_center() if fixed else pos
 		_update_knob(pos)
 	elif not pressed and id == _finger:
 		_finger = -1
@@ -46,14 +54,14 @@ func _press(id: int, pressed: bool, pos: Vector2) -> void:
 		queue_redraw()
 
 func _update_knob(p: Vector2) -> void:
-	_knob = (p - _center).limit_length(RADIUS)
-	value = _knob / RADIUS
+	_knob = (p - _center).limit_length(_radius())
+	value = _knob / _radius()
 	changed.emit(value)
 	queue_redraw()
 
 func _draw() -> void:
 	var c := _center if _finger != -1 else _rest_center()
 	var a := 1.0 if _finger != -1 else 0.6
-	draw_circle(c, RADIUS, Color(1, 1, 1, 0.14 * a))
-	draw_arc(c, RADIUS, 0, TAU, 48, Color(1, 1, 1, 0.5 * a), 2.0)
-	draw_circle(c + _knob, 28, Color(1, 1, 1, 0.5 * a))
+	draw_circle(c, _radius(), Color(1, 1, 1, 0.14 * a))
+	draw_arc(c, _radius(), 0, TAU, 48, Color(1, 1, 1, 0.5 * a), 2.0)
+	draw_circle(c + _knob, 28 * ControlLayout.size_scale(), Color(1, 1, 1, 0.5 * a))
