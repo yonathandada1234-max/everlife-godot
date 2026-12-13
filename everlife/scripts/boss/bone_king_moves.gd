@@ -24,6 +24,9 @@ static func step(b: BoneKing, q: Node2D, dt: float) -> void:
 					var w := _to(b.global_position, p)
 					if w.length() < 135.0 and absf(w.angle_to(Vector2(b.ax, b.ay))) < 1.5:
 						p.take_damage(w.normalized(), 36.0, 1.5)
+				Allies.hurt_area(b.get_tree(), b.global_position, func(at):
+					var w := Vector2(at.x - b.global_position.x, (at.y - b.global_position.y) / TILT)
+					return w.length() < 135.0 and absf(w.angle_to(Vector2(b.ax, b.ay))) < 1.5, 1.35)
 		"slam":
 			b.t -= dt
 			if b.t > 0.25:
@@ -43,6 +46,7 @@ static func step(b: BoneKing, q: Node2D, dt: float) -> void:
 					var w := _to(at, p)
 					if w.length() < 44.0:
 						p.take_damage(w.normalized(), 30.0, 2.5)
+				Allies.hurt_area(b.get_tree(), at, func(a): return Vector2(a.x - at.x, (a.y - at.y) / TILT).length() < 44.0, 2.25)
 		"swing", "slamhit":
 			b.t -= dt
 			if b.t <= 0.0:
@@ -104,7 +108,7 @@ static func _idle(b: BoneKing, u: Vector2, d: float, dt: float) -> void:
 	elif roll < 0.85:
 		b.st = "chw"
 		b.t = 0.5
-		b.aim_ahead(b.nearest_player(), 0.3)
+		b.aim_ahead(Allies.pick(b.get_tree(), b.global_position, b.nearest_player(), Allies.BOSS_REACH), 0.3)
 	else:
 		b.cd = 0.2
 
@@ -117,6 +121,10 @@ static func _charge(b: BoneKing, dt: float) -> void:
 		if not b.hit_out and _to(b.global_position, p).length() < 50.0:
 			b.hit_out = true
 			p.take_damage(Vector2(b.ax, b.ay), 40.0, 1.6)
+	for a in Allies.living(b.get_tree()):
+		if not b.hit_out and _to(b.global_position, a).length() < 50.0:
+			b.hit_out = true
+			Allies.hurt(a, Vector2(b.ax, b.ay), 1.44)
 	if b.t <= 0.0:
 		b.st = "idle"
 		b.cd = 0.9
@@ -132,6 +140,14 @@ static func _flying(b: BoneKing, dt: float) -> void:
 			else:
 				b.hit_back = true
 			p.take_damage(w.normalized(), 26.0, 2.5)
+	for a in Allies.living(b.get_tree()):
+		var w := _to(head, a)
+		if w.length() < 30.0 and not (b.hit_out if b.st == "out" else b.hit_back):
+			if b.st == "out":
+				b.hit_out = true
+			else:
+				b.hit_back = true
+			Allies.hurt(a, w.normalized(), 2.25)
 	if b.st == "out" and b.len >= 450.0:
 		b.st = "back"
 	if b.st == "back" and b.len <= 0.0:

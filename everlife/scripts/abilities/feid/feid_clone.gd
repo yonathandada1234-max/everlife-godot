@@ -27,6 +27,7 @@ var _step_k := 0
 var _look := Node2D.new()
 
 func _ready() -> void:
+	add_to_group("allies")
 	add_child(_look)
 	_look.draw.connect(func(): PlayerArt.draw(_look, PlayerArt.pose(feid.caster.state().bag, fs, walk, _mv, atk, facing)))
 

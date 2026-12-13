@@ -46,6 +46,12 @@ func _physics_process(dt: float) -> void:
 				dead = true
 				break
 	if not dead:
+		for a in Allies.living(get_tree()):
+			if Vector2(position.x - a.global_position.x, (position.y + 20.0 - a.global_position.y) / TILT).length() < 18.0:
+				Allies.hurt(a, dir, 1.0)
+				dead = true
+				break
+	if not dead:
 		for bn in get_tree().get_nodes_in_group("bandit"):
 			if bn.hp > 0 and Vector2(position.x - bn.global_position.x, (position.y + 20.0 - bn.global_position.y) / TILT).length() < 16.0:
 				bn.bandit_damage(dir.angle(), 140.0, round(20.0 * n), true)  # web: dmgBN(angle,140,round(20*n),true)

@@ -53,6 +53,7 @@ func _shock_tick() -> void:
 	for p in get_tree().get_nodes_in_group("players"):
 		if p.is_alive() and p.dash <= 0.0 and covers(p.global_position):
 			p.take_damage(Vector2.ZERO, 0.0, 0.45)
+	Allies.hurt_area(get_tree(), global_position, covers, 0.5)
 
 ## Ice or frost on the water (web pudFreeze).
 func freeze() -> void:

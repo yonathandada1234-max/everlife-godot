@@ -183,6 +183,7 @@ func _breathe(dt: float) -> void:
 				p.take_damage(v.normalized(), 24.0, DayNight.damage_mult() * 1.21)
 				if p.state.hp < before:
 					Afflictions.of(p).chill = 2.6
+		Allies.hurt_area(get_tree(), global_position, func(at): return _in_cone(at, aim), 1.2)
 		for pud in get_tree().get_nodes_in_group("puddles"):
 			if _in_cone(pud.global_position, aim):
 				pud.freeze()

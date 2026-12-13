@@ -142,7 +142,7 @@ func _physics_process(dt: float) -> void:
 	update_mv()
 	fl -= dt
 	say_t -= dt
-	var p := nearest_player()
+	var p := boss_target(dt) if on else nearest_player()
 	if p == null:   # everyone has fallen
 		on = false
 		if st != "walk":
@@ -291,6 +291,9 @@ func _flurry(dt: float, d: float, u: Vector2, face: float, rage: bool, spd: floa
 			var v := _to(p.global_position, global_position)
 			if v.length() < R and absf(angle_difference(v.angle(), atan2(ay, ax))) < ang:
 				p.take_damage(v.normalized(), 64.0 if final else 34.0, 2.4 if final else (1.9 if k % 2 else 1.3))
+		Allies.hurt_area(get_tree(), global_position, func(at):
+			var v := _to(at, global_position)
+			return v.length() < R and absf(angle_difference(v.angle(), atan2(ay, ax))) < ang, (2.4 if final else (1.9 if k % 2 else 1.3)) * 0.9)
 		var at := global_position + Vector2(ax * 70.0, ay * 50.0)
 		if final:
 			ScreenFx.shake(7.0)
@@ -319,6 +322,11 @@ func _hammer_flight(dt: float, rage: bool) -> void:
 		if v.length() < 38.0 and not (h_out if st == "tout" else h_back):
 			struck = true
 			p.take_damage(v.normalized(), 44.0, 3.0)
+	for a in Allies.living(get_tree()):
+		var v := _to(a.global_position, head)
+		if v.length() < 38.0 and not (h_out if st == "tout" else h_back):
+			struck = true
+			Allies.hurt(a, v.normalized(), 2.7)
 	if struck:
 		if st == "tout":
 			h_out = true
@@ -342,6 +350,7 @@ func _around(r: float, knock: float, mult: float) -> void:
 		var v := _to(p.global_position, global_position)
 		if v.length() < r:
 			p.take_damage(v.normalized(), knock, mult)
+	Allies.hurt_area(get_tree(), global_position, func(at): return _to(at, global_position).length() < r, mult * 0.9)
 
 func _draw() -> void:
 	WarlordArt.draw(self, self)

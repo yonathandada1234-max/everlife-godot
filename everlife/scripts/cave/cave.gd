@@ -286,6 +286,7 @@ func _strike(q: Dictionary) -> void:
 		for p in players():
 			if Geometry2D.get_closest_point_to_segment(p.global_position, from, to).distance_to(p.global_position) < 26.0:
 				p.take_damage(Vector2(u.x, u.y / TILT), 34.0, 2.8)
+		Allies.hurt_area(get_tree(), from, func(a): return Geometry2D.get_closest_point_to_segment(a, from, to).distance_to(a) < 26.0, 2.2)
 		return
 	var at: Vector2 = q["at"]
 	var r: float = q["r"]
@@ -299,3 +300,4 @@ func _strike(q: Dictionary) -> void:
 		var v := Vector2(p.global_position.x - at.x, (p.global_position.y - at.y) / TILT)
 		if v.length() < r:
 			p.take_damage(v.normalized(), 44.0 if nova else 30.0, 2.4 if nova else 3.2)
+	Allies.hurt_area(get_tree(), at, func(a): return Vector2(a.x - at.x, (a.y - at.y) / TILT).length() < r, 2.0 if nova else 2.4)

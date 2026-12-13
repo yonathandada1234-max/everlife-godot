@@ -1,12 +1,13 @@
 class_name AllyDeer
 extends Node2D
-## A deer answering the Hart Charm (web callDeer / updAllies / drawAlly). Enemies do not hunt it yet.
+## A deer answering the Hart Charm (web callDeer / updAllies / drawAlly). Foes hunt it too (Allies).
 
 const TILT := 0.78
 
 var owner_player: Player
 var side := 1.0
 var life := 14.0
+var hp := 20.0
 var age := 0.0
 var cd := 0.4
 var hop := 0.0
@@ -16,6 +17,7 @@ var moving := false
 
 func _ready() -> void:
 	add_to_group("ally_deer")
+	add_to_group("allies")
 
 func _w(from: Vector2, to: Vector2) -> Vector2:
 	return Vector2(to.x - from.x, (to.y - from.y) / TILT)
@@ -26,7 +28,7 @@ func _physics_process(dt: float) -> void:
 	cd -= dt
 	hop -= dt
 	var p := owner_player
-	if life <= 0.0 or not is_instance_valid(p) or not p.is_alive():
+	if life <= 0.0 or hp <= 0.0 or not is_instance_valid(p) or not p.is_alive():
 		SpellFx.burst(get_parent(), global_position, SpellFx.LEAVES, 12)
 		queue_free()
 		return
@@ -79,3 +81,7 @@ func _draw() -> void:
 	draw_polyline(ring, Color(246 / 255.0, 214 / 255.0, 92 / 255.0, 0.7), 1.8)
 	var up := Vector2(0, -sin(hop / 0.2 * PI) * 10.0 if hop > 0.0 else 0.0)
 	AnimalArt.deer(self, up, true, false, moving, false, walk, fs)
+	if hp < 20.0:   # web: a health bar once hurt
+		draw_rect(Rect2(-15, -62, 30, 8), Color("2e2418"))
+		draw_rect(Rect2(-13, -60, 26, 4), Color("6b3a3a"))
+		draw_rect(Rect2(-13, -60, 26.0 * maxf(0.0, hp) / 20.0, 4), Color("cf4b3a"))

@@ -226,12 +226,27 @@ func hit_by_rock(n: float, dir: Vector2, is_big: bool) -> void:
 	_impact()
 	_on_hit()
 
-## Web skTarget(): the bandit if it hit us and is within 380, otherwise the nearest living player.
+## Web skTarget(): the bandit if it hit us and is within 380, otherwise the nearest player or summon.
+var _boss_t: Node2D
+var _boss_wait := 0.0
+
+## Web bossPick(): a great foe may turn on a summon, and keeps to its choice for 2.5 seconds.
+func boss_target(dt: float) -> Node2D:
+	var p := nearest_player()
+	if p == null:
+		return null
+	if _boss_wait > 0.0 and is_instance_valid(_boss_t) and (_boss_t.is_alive() if _boss_t.has_method("is_alive") else _boss_t.hp > 0):
+		_boss_wait -= dt
+		return _boss_t
+	_boss_t = Allies.pick(get_tree(), global_position, p, Allies.BOSS_REACH)
+	_boss_wait = 2.5
+	return _boss_t
+
 func pick_target() -> Node2D:
 	if foe != null and is_instance_valid(foe) and foe.hp > 0 and _dist(foe.global_position) < 380.0:
 		return foe
 	foe = null
-	return nearest_player()
+	return Allies.pick(get_tree(), global_position, nearest_player(), Allies.REACH)
 
 ## Damage dealt to the bandit by this enemy's melee/arrows (web dmgBN with sk=true).
 func hurt_target(q: Node2D, dir: Vector2, knock: float, n_mult: float, flat: float) -> void:
@@ -239,6 +254,8 @@ func hurt_target(q: Node2D, dir: Vector2, knock: float, n_mult: float, flat: flo
 		q.take_damage(dir, knock, n_mult)
 	elif q.has_method("bandit_damage"):
 		q.bandit_damage(dir.angle(), 200.0, flat, true)
+	elif q.is_in_group("allies"):
+		Allies.hurt(q, dir, dmm)
 
 func _on_hit() -> void:
 	pass

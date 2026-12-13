@@ -92,6 +92,11 @@ func _bn_target() -> Node2D:
 		if d < bd:
 			bd = d
 			best = o
+	for o in Allies.living(get_tree()):   # web bnTarget: summons are fair game
+		var d := _dist(o.global_position)
+		if d < bd:
+			bd = d
+			best = o
 	var p := nearest_player()
 	if hostile and p != null:
 		var dp := _dist(p.global_position)
@@ -104,6 +109,15 @@ func _hurt(q: Node2D, dir: Vector2, knock: float, n_mult: float, flat: float) ->
 		q.take_damage(dir, knock, n_mult)
 	elif q.has_method("hit_by_bandit"):
 		q.hit_by_bandit(flat, dir, self)
+	elif q.is_in_group("allies"):   # web bnHitAlly: a hostile bandit's blow also catches whoever stands in it
+		var cone := knock > 30.0
+		Allies.hurt(q, dir, 1.6 if cone else 1.4)
+		var p := nearest_player()
+		if not hostile or p == null:
+			return
+		var v := Vector2(p.global_position.x - global_position.x, (p.global_position.y - global_position.y) / TILT)
+		if (v.length() < 108.0 and absf(angle_difference(v.angle(), atan2(ay, ax))) < 0.95) if cone else v.length() < 40.0:
+			p.take_damage(v.normalized() if cone else Vector2(ax, ay), knock, n_mult)
 
 func _physics_process(dt: float) -> void:
 	if hp <= 0:

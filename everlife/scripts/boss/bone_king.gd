@@ -163,7 +163,7 @@ func _think(dt: float) -> void:
 		st = "idle"
 		cd = 1.2
 		return
-	BoneKingMoves.step(self, q, dt)
+	BoneKingMoves.step(self, Allies.pick(get_tree(), global_position, q, Allies.BOSS_REACH), dt)
 	if st != "idle":
 		fs = 1.0 if ax > 0.0 else -1.0
 

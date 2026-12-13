@@ -190,6 +190,7 @@ func _blow(inside: Callable, knock: float, mult: float, burn: float, fixed_dir :
 			var a := Afflictions.of(p)
 			a.burn_hit = n("twice_burn") if twice() else 6.0
 			a.ignite(burn)
+	Allies.hurt_area(get_tree(), global_position, func(at): return inside.call(Vector2(at.x - global_position.x, (at.y - global_position.y) / TILT)), mult * might() * 0.9)
 	return landed
 
 func _physics_process(dt: float) -> void:
@@ -210,7 +211,7 @@ func _physics_process(dt: float) -> void:
 		return
 	dt = status_dt(dt)
 	fl -= dt
-	var p := nearest_player()
+	var p := boss_target(dt) if on else nearest_player()
 	if p == null or not Reaper.inside(p.global_position):
 		if st != "sit" and st != "move":
 			_go("move", 0.0)
@@ -458,6 +459,7 @@ func explode(at: Vector2, radius: float) -> void:
 	Snd.play("fimp", at, true)
 	purple(at, 36, 10.0)
 	fx.blast(at, radius, 0.5)
+	Allies.hurt_area(get_tree(), at, func(q): return Vector2(q.x - at.x, (q.y - at.y) / TILT).length() < radius, 2.4)
 	for p in get_tree().get_nodes_in_group("players"):
 		var v := Vector2(p.global_position.x - at.x, (p.global_position.y - at.y) / TILT)
 		if v.length() < radius and p.state.hp > 0:
@@ -575,7 +577,7 @@ func _returned_move(dt: float, p: Node2D, dx: float, dy: float, d: float, sp: fl
 				purple(global_position + Vector2((randf() - 0.5) * 50.0, 0), 1, 20.0 + randf() * 120.0)
 			if st_t > 0.0:
 				return
-			var face: Vector2 = p.facing
+			var face: Vector2 = p.facing if p is Player else nearest_player().facing
 			var at := p.global_position - Vector2(face.x, face.y * TILT) * 120.0
 			if not Reaper.walk(at, true):
 				at = p.global_position + Vector2(global_position.x - p.global_position.x, global_position.y - p.global_position.y) / d * 120.0

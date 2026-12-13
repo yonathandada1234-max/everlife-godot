@@ -41,6 +41,7 @@ var damage_taken: float:   # Root Elder
 		return DruidPowers.num("wake", "elder_dr") if powers.rk("d_wake", "elder") > 0 else 1.0
 
 func _ready() -> void:
+	add_to_group("allies")
 	seed_a = -1.0 if randf() < 0.5 else 1.0
 	_look = CreatureLook.new()
 	_look.c = self
