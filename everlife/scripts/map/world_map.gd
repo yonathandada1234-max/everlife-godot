@@ -39,7 +39,8 @@ func _here() -> String:
 	return "frost" if player and Frostmore.inside(player.global_position) else "forest"
 
 func _center() -> Vector2:
-	return Vector2(get_viewport_rect().size.x - 140.0, 34.0)
+	var s := get_viewport_rect().size
+	return ControlLayout.at("map", Vector2(s.x - 140.0, 34.0), s)
 
 func _has_button() -> bool:
 	var s := _story()
@@ -123,7 +124,7 @@ func _input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	var press: bool = (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
-	if press and _can_open() and e.position.distance_to(_center()) < 26.0:
+	if press and _can_open() and e.position.distance_to(_center()) < 26.0 * Mobile.ui_k():
 		Snd.play("click")
 		open()
 		get_viewport().set_input_as_handled()
@@ -136,6 +137,7 @@ func _draw() -> void:
 	if _screen.visible or not _has_button():
 		return
 	var c := _center()
+	ControlLayout.scale_around(self, c, Mobile.ui_k())
 	draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
 	draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
 	var p := PackedVector2Array()

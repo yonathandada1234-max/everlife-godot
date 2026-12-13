@@ -110,6 +110,7 @@ func _impact(at: Vector2, n0: float, dir: Vector2, kind: String, s: float, dead:
 		ScreenFx.impact(dead, big)
 	var count := mini(45 if is_player else 18, int(roundf((13 if is_player else 6) * n * (1.15 if dead else 1.0) * (1.3 if big else 1.0) \
 			if blood else (11 if is_player else 8) * n * (1.15 if dead else 1.0) * (1.3 if big else 1.0))))
+	count = Mobile.fewer(count)
 	var a0 := dir.angle()
 	var cols: Array = SHADE if kind == "shade" else (BLOOD if blood else BONES)
 	for i in count:
@@ -137,6 +138,8 @@ func _splat(at: Vector2, r: float, col: Color) -> void:
 	var blobs := []
 	for i in 2 + randi() % 4:
 		blobs.append([Vector2((randf() - 0.5) * r * 1.6, (randf() - 0.5) * r * 1.1), r * (0.35 + randf() * 0.6)])
+	while Mobile.on() and _splats.size() >= MAX_SPLATS / 4:
+		_splats.pop_front()
 	_splats.append({"at": at, "r": r, "col": col, "blobs": blobs, "life": 30.0})
 	if _splats.size() > MAX_SPLATS:
 		_splats.pop_front()

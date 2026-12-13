@@ -2,6 +2,7 @@ class_name RiverFx
 extends Node2D
 ## Port of drawRiver(): moving light/dark water patches, glints, small fish shadows swimming upstream,
 ## and a big fish that jumps now and then. Drawn on top of the ground, under the bridge.
+## The many small shapes are two MultiMeshes (one draw call each), not one polygon each.
 
 const RHW := 55.0
 const INK := Color("2e2418")
@@ -13,21 +14,39 @@ var _bf_next := 5.0
 var _bf_x := 0.0
 var _bf_y := 0.0
 var _bf_d := 1.0
+var _ovals := MultiMesh.new()   # water patches, glints, fish bodies
+var _tails := MultiMesh.new()
+var _no := 0
+var _nt := 0
+
+func _ready() -> void:
+	var circle := MeshBrush.new()
+	circle.ell(0, 0, 1, 1, Color.WHITE, 14)
+	var tri := MeshBrush.new()
+	tri.tri(Vector2.ZERO, Vector2(-5, -3), Vector2(-5, 3), Color.WHITE, Color.WHITE, Color.WHITE)
+	for p in [[_ovals, circle.mesh(), 256], [_tails, tri.mesh(), 24]]:
+		p[0].transform_format = MultiMesh.TRANSFORM_2D
+		p[0].use_colors = true
+		p[0].mesh = p[1]
+		p[0].instance_count = p[2]
+
+func _oval(at: Vector2, rx: float, ry: float, rot: float, col: Color) -> void:
+	if _no >= _ovals.instance_count:
+		return
+	_ovals.set_instance_transform_2d(_no, Transform2D(rot, Vector2(rx, ry), 0.0, at))
+	_ovals.set_instance_color(_no, col)
+	_no += 1
 
 func riv(y: float) -> float:
 	return rxc + sin(y / 170.0) * 28.0
 
 func _process(_dt: float) -> void:
+	if Mobile.rest():
+		return
 	var vr := ViewUtil.visible_rect(self)
 	var cx := riv(vr.get_center().y)
 	if cx + RHW + 60.0 > vr.position.x and cx - RHW - 60.0 < vr.end.x:
 		queue_redraw()
-
-func _inside_river(poly: PackedVector2Array) -> bool:
-	for v in poly:
-		if absf(v.x - riv(v.y)) > RHW - 2.0:
-			return false
-	return true
 
 func _ell(c: Vector2, rx: float, ry: float, rot: float = 0.0, n: int = 14) -> PackedVector2Array:
 	var p := PackedVector2Array()
@@ -48,16 +67,8 @@ func _draw() -> void:
 	var cy := tl.y + vh / 2.0
 	if not (riv(cy) + RHW + 60.0 > tl.x and riv(cy) - RHW - 60.0 < tl.x + vw):
 		return
-	# river slice used as the clip region for the patches
-	var clip := PackedVector2Array()
-	var y := y0
-	while y <= y1 + 12.0:
-		clip.append(Vector2(riv(y) - RHW + 1.0, y))
-		y += 12.0
-	var yl := floorf((y1 + 12.0 - y0) / 12.0) * 12.0 + y0
-	while yl >= y0:
-		clip.append(Vector2(riv(yl) + RHW - 1.0, yl))
-		yl -= 12.0
+	_no = 0
+	_nt = 0
 	# moving patches
 	for j in 8:
 		var off := -40.0 + j * 11.5 + sin(j * 2.3) * 5.0
@@ -70,16 +81,11 @@ func _draw() -> void:
 		var col := Color(150 / 255.0, 215 / 255.0, 205 / 255.0, 0.30) if lt else Color(48 / 255.0, 110 / 255.0, 115 / 255.0, 0.20)
 		var yy := floorf(y0 / gap) * gap + ph - ln
 		while yy < y1 + ln:
-			var cx := riv(yy) + off + sin(t * 0.8 + yy / 60.0 + j) * 4.0
+			var room := RHW - 2.0 - wd   # keep the patch off the banks
+			var cx := riv(yy) + clampf(off + sin(t * 0.8 + yy / 60.0 + j) * 4.0, -room, room)
 			var a := atan2(riv(yy + 20.0) - riv(yy - 20.0), 40.0)
-			for e in [[Vector2(cx, yy), wd, ln * 0.5], [Vector2(cx, yy) + Vector2(0, ln * 0.12).rotated(-a), wd * 0.6, ln * 0.32]]:
-				var poly := _ell(e[0], e[1], e[2], -a)
-				if _inside_river(poly):
-					draw_colored_polygon(poly, col)
-					continue
-				for r in Geometry2D.intersect_polygons(poly, clip):
-					if r.size() >= 3 and not Geometry2D.triangulate_polygon(r).is_empty():
-						draw_colored_polygon(r, col)
+			_oval(Vector2(cx, yy), wd, ln * 0.5, -a, col)
+			_oval(Vector2(cx, yy) + Vector2(0, ln * 0.12).rotated(-a), wd * 0.6, ln * 0.32, -a, col)
 			yy += gap
 	# glints
 	for k in 10:
@@ -89,7 +95,7 @@ func _draw() -> void:
 		while yy2 < y1:
 			var q := fposmod(t * 0.5 + k * 0.31, 1.0)
 			var cx2 := riv(yy2) + sin(k * 4.1) * 34.0
-			draw_colored_polygon(_ell(Vector2(cx2, yy2), 2.2, 5.0), Color(235 / 255.0, 250 / 255.0, 245 / 255.0, sin(q * PI) * 0.45))
+			_oval(Vector2(cx2, yy2), 2.2, 5.0, 0.0, Color(235 / 255.0, 250 / 255.0, 245 / 255.0, sin(q * PI) * 0.45))
 			yy2 += gp
 	# small fish shadows swimming upstream
 	for k in 16:
@@ -101,10 +107,17 @@ func _draw() -> void:
 		var w := sin(t * 9.0 + k) * 0.25
 		var m := k % 3
 		var col2 := Color(Color("24494c"), 0.42)
-		draw_set_transform(Vector2(fx, fy), -PI / 2.0 + w * 0.4, Vector2.ONE)
-		draw_colored_polygon(_ell(Vector2.ZERO, 7.0 + m, 2.8), col2)
-		draw_colored_polygon(PackedVector2Array([Vector2(-6 - m, 0), Vector2(-11 - m, -3 + w * 4), Vector2(-11 - m, 3 + w * 4)]), col2)
-		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		var rot := -PI / 2.0 + w * 0.4
+		_oval(Vector2(fx, fy), 7.0 + m, 2.8, rot, col2)
+		if _nt < _tails.instance_count:
+			var turn := Transform2D(rot, Vector2(fx, fy))
+			_tails.set_instance_transform_2d(_nt, turn * Transform2D(Vector2(1, -0.8 * w), Vector2(0, 1), Vector2(-6 - m, 0)))
+			_tails.set_instance_color(_nt, col2)
+			_nt += 1
+	_ovals.visible_instance_count = _no
+	_tails.visible_instance_count = _nt
+	draw_multimesh(_ovals, null)
+	draw_multimesh(_tails, null)
 	_big_fish(t, tl, vh)
 
 func _big_fish(t: float, tl: Vector2, vh: float) -> void:

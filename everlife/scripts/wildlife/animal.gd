@@ -169,7 +169,7 @@ func _physics_process(dt: float) -> void:
 			t = 4.0
 
 func _process(_dt: float) -> void:
-	if ViewUtil.near_view(self, global_position, 80.0):
+	if not Mobile.rest() and ViewUtil.near_view(self, global_position, 80.0):
 		queue_redraw()
 
 func _draw() -> void:

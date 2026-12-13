@@ -58,10 +58,12 @@ func _lock_center() -> Vector2:
 func _talk_center() -> Vector2:
 	var s := get_viewport_rect().size
 	var sp: Vector2 = get_viewport().get_canvas_transform() * _talk.button_anchor()
-	return Vector2(clampf(sp.x, 40.0, s.x - 40.0), clampf(sp.y, 40.0, s.y - 40.0))
+	var m := 40.0 * Mobile.ui_k()
+	return Vector2(clampf(sp.x, m, s.x - m), clampf(sp.y, m, s.y - m))
 
 func _draw_talk() -> void:
 	var c := _talk_center()
+	ControlLayout.scale_around(self, c, Mobile.ui_k())
 	var ok := true
 	if _talk.button_kind == "crystal":   # web drawCrBtn()
 		_draw_crystal(c)
@@ -161,7 +163,7 @@ func _input(e: InputEvent) -> void:
 		id = 99
 	else:
 		return
-	if down and _talk != null and player and pos.distance_to(_talk_center()) < 26.0 + 12.0:
+	if down and _talk != null and player and pos.distance_to(_talk_center()) < 26.0 * Mobile.ui_k() + 12.0:
 		player.request_interact()
 		get_viewport().set_input_as_handled()
 		return
@@ -214,30 +216,29 @@ func _process(dt: float) -> void:
 	_talk = Interact.pick(get_tree(), player) if player else null
 	queue_redraw()
 
+var _boxes := {}   # made once: color + corner -> StyleBoxFlat
+
+func _box(col: Color, radius: int) -> StyleBoxFlat:
+	var key := [col.to_rgba32(), radius]
+	if not _boxes.has(key):
+		var b := StyleBoxFlat.new()
+		b.bg_color = col
+		b.set_corner_radius_all(radius)
+		_boxes[key] = b
+	return _boxes[key]
+
 func _bar(x: float, y: float, w: float, h: float, f: float, col: Color, gh: float) -> void:
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = INK
-	frame.set_corner_radius_all(int((h + 6) / 2))
-	draw_style_box(frame, Rect2(x - 3, y - 3, w + 6, h + 6))
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color("4a3650")
-	back.set_corner_radius_all(int(h / 2))
-	draw_style_box(back, Rect2(x, y, w, h))
+	draw_style_box(_box(INK, int((h + 6) / 2)), Rect2(x - 3, y - 3, w + 6, h + 6))
+	draw_style_box(_box(Color("4a3650"), int(h / 2)), Rect2(x, y, w, h))
 	if gh > f:
-		var g := StyleBoxFlat.new()
-		g.bg_color = Color("f3e8c6")
-		g.set_corner_radius_all(int(h / 2))
-		draw_style_box(g, Rect2(x, y, w * gh, h))
+		draw_style_box(_box(Color("f3e8c6"), int(h / 2)), Rect2(x, y, w * gh, h))
 	if f > 0.0:
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = col
-		fill.set_corner_radius_all(int(h / 2))
-		draw_style_box(fill, Rect2(x, y, maxf(w * f, h), h))
+		draw_style_box(_box(col, int(h / 2)), Rect2(x, y, maxf(w * f, h), h))
 
 func _draw() -> void:
 	# FPS counter (top-right corner)
 	var fs := get_viewport_rect().size
-	draw_string(ThemeDB.fallback_font, Vector2(fs.x - 290, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
+	draw_string(ThemeDB.fallback_font, Vector2(fs.x * 0.5 - 50 if Mobile.on() else fs.x - 290, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
 	if player == null:
 		return
 	var st: PlayerState = player.state
@@ -268,6 +269,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if _talk != null:
 		_draw_talk()
+		draw_set_transform(Vector2.ZERO)
 	if _toast_t > 0.0:
 		var vs := get_viewport_rect().size
 		draw_string(ThemeDB.fallback_font, Vector2(0, 70), _toast, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 18, Color(1, 0.97, 0.86, clampf(_toast_t, 0.0, 1.0)))

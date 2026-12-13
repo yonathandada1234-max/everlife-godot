@@ -27,7 +27,7 @@ func _physics_process(dt: float) -> void:
 			return
 
 func _process(_dt: float) -> void:
-	if ViewUtil.near_view(self, global_position, 60.0):
+	if not Mobile.rest() and ViewUtil.near_view(self, global_position, 60.0):
 		queue_redraw()
 
 func _oval(x: float, y: float, rx: float, ry: float, col: Color) -> void:

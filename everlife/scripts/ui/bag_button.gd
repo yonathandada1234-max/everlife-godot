@@ -30,11 +30,12 @@ func can_open() -> bool:
 	return player != null and not get_tree().paused and not screen.visible and not class_screen.visible and not DialogBox.is_open and player.is_alive()
 
 func _center() -> Vector2:
-	return Vector2(get_viewport_rect().size.x - 88.0, 34.0)
+	var s := get_viewport_rect().size
+	return ControlLayout.at("bag", Vector2(s.x - 88.0, 34.0), s)
 
 func _input(e: InputEvent) -> void:
 	var press: bool = (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
-	if press and can_open() and e.position.distance_to(_center()) < 32.0:
+	if press and can_open() and e.position.distance_to(_center()) < 32.0 * Mobile.ui_k():
 		Snd.play("click")
 		screen.open()
 		get_viewport().set_input_as_handled()
@@ -52,6 +53,7 @@ func _draw() -> void:
 	if player == null:
 		return
 	var c := _center()
+	ControlLayout.scale_around(self, c, Mobile.ui_k())
 	draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
 	draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
 	var o := c + Vector2(0, 2)   # web drawBagBtn()

@@ -66,7 +66,7 @@ func _press(at: Vector2) -> void:
 	var near := 1.0e9
 	for item in ITEMS:
 		var d := at.distance_to(_where(item[0]))
-		if d < item[2] * ControlLayout.sc + 16.0 and d < near:
+		if d < item[2] * ControlLayout.size_scale() + 16.0 and d < near:
 			near = d
 			best = item[0]
 	if best != "":
@@ -102,7 +102,7 @@ func _draw() -> void:
 	for item in order:
 		var id: String = item[0]
 		var c := _where(id)
-		var r: float = item[2] * ControlLayout.sc
+		var r: float = item[2] * ControlLayout.size_scale()
 		var col := Color(CREAM, 0.85)
 		if id == "atk":
 			col = Color(210 / 255.0, 100 / 255.0, 70 / 255.0, 0.92)
@@ -119,7 +119,7 @@ func _draw() -> void:
 			for k in 14:
 				draw_arc(c, r, TAU * k / 14.0, TAU * (k + 0.6) / 14.0, 5, CREAM, 2.5, true)
 		if id == "joy":
-			draw_circle(c, 28.0 * ControlLayout.sc, Color(CREAM, 0.8))
+			draw_circle(c, 28.0 * ControlLayout.size_scale(), Color(CREAM, 0.8))
 		var px := 16
 		var wide: float = MenuStyle.FONT_TEXT.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		_text(c, item[1], int(clampf(px * r * 1.75 / wide, 9.0, 16.0)), Color("fff7dc"), 4)

@@ -1,6 +1,6 @@
 class_name ForestObject
 extends Node2D
-## A tree / bush from the first world: shadow (static) + a swaying ForestBody child.
+## A tree / bush from the first world: a swaying ForestBody child (which also carries the shadow).
 ## Sway = port of drawObj0(): rotate((sin(ts/650 + x*.013)*(.008+.03*WS) + WS*.02) * (bush ? .6 : 1)),
 ## plus the hit-shake (o.sh) when the player punches it: rotate(sin(ts/35)*.07*sh), sh falls by .03 per frame.
 
@@ -19,6 +19,7 @@ func _ready() -> void:
 	body = ForestBody.new()
 	body.kind = kind
 	body.data = data
+	body.shadow = true
 	add_child(body)
 
 func set_awake(on: bool) -> void:
@@ -51,13 +52,6 @@ func regrow() -> void:
 
 func hit_shake() -> void:
 	sh = 1.0
-
-func _draw() -> void:
-	if kind == "char":
-		return
-	var rx := 24.0 if kind == "pine" else (28.0 if kind == "round" else 16.0)
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
-	draw_circle(Vector2.ZERO, rx, Color(INK, 0.22))
 
 ## Called by the world once per frame for trees near the screen only.
 func sway(ws: float, ts: float, dt: float) -> void:

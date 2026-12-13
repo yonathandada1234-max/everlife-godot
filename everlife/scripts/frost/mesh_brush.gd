@@ -57,8 +57,17 @@ func line(pts: PackedVector2Array, col: Color, w: float, closed := false) -> voi
 		tri(p[k] - e + n, p[k + 1] + e + n, p[k + 1] + e - n, col, col, col)
 		tri(p[k] - e + n, p[k + 1] + e - n, p[k] - e - n, col, col, col)
 
+## A straight stroke with square ends (no overlap, so it also suits see-through colours).
+func segment(a: Vector2, b: Vector2, col: Color, w: float) -> void:
+	var d := (b - a).normalized()
+	var n := Vector2(-d.y, d.x) * w / 2.0
+	tri(a + n, b + n, b - n, col, col, col)
+	tri(a + n, b - n, a - n, col, col, col)
+
 func mesh() -> ArrayMesh:
 	var m := ArrayMesh.new()
+	if _v.is_empty():
+		return m
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _v

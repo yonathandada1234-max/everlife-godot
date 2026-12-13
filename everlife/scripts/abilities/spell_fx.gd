@@ -41,7 +41,7 @@ static func ring(parent: Node, at: Vector2, r: float, t: float, col: Color, heal
 static func burst(parent: Node, at: Vector2, colors: Array, n: int, speed := 140.0, z := 30.0) -> void:
 	var f := _make(parent, "bits", 0.9, 40)
 	f.position = at
-	for i in n:
+	for i in Mobile.fewer(n):
 		var an := randf() * TAU
 		var sp := speed * (0.3 + randf())
 		f.bits.append([Vector2.ZERO, z * randf(), Vector2(cos(an), sin(an) * 0.6) * sp, 70.0 + randf() * 150.0, colors[i % colors.size()], 2.0 + randf() * 1.6])

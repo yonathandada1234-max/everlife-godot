@@ -12,16 +12,18 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _center() -> Vector2:
-	return Vector2(get_viewport_rect().size.x - 192.0, 34.0)   # left of the map button (web bWM is at -140)
+	var s := get_viewport_rect().size
+	return ControlLayout.at("crystal", Vector2(s.x - 192.0, 34.0), s)   # left of the map button (web bWM is at -140)
 
 func _input(e: InputEvent) -> void:
 	var press: bool = (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
-	if press and e.position.distance_to(_center()) < 26.0 and bag.can_open():
+	if press and e.position.distance_to(_center()) < 26.0 * Mobile.ui_k() and bag.can_open():
 		classes.open()
 		get_viewport().set_input_as_handled()
 
 func _draw() -> void:
 	var c := _center()
+	ControlLayout.scale_around(self, c, Mobile.ui_k())
 	draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
 	draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
 	var gem := PackedVector2Array([c + Vector2(0, -12), c + Vector2(8, -2), c + Vector2(0, 12), c + Vector2(-8, -2)])

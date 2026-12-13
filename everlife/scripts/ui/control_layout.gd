@@ -38,16 +38,21 @@ static func reset() -> void:
 
 static func size_scale() -> float:
 	ensure()
-	return sc
+	return sc * Mobile.ui_k()
 
 ## The middle of button `id`: where the player put it, else `normal`.
 static func at(id: String, normal: Vector2, screen: Vector2) -> Vector2:
 	ensure()
 	if p.has(id):
 		return Vector2(p[id][0], p[id][1]) * screen
+	if Mobile.on():
+		var spot: Variant = Mobile.spot(id, screen)
+		if spot != null:
+			return spot
 	return normal
 
-## Draw calls after this come out `sc` times bigger around `c`.
-static func scale_around(item: CanvasItem, c: Vector2) -> void:
-	var k := size_scale()
+## Draw calls after this come out size_scale() times bigger around `c`.
+static func scale_around(item: CanvasItem, c: Vector2, k := 0.0) -> void:
+	if k <= 0.0:
+		k = size_scale()
 	item.draw_set_transform(c * (1.0 - k), 0.0, Vector2(k, k))
