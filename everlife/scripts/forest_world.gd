@@ -107,6 +107,7 @@ func _ready() -> void:
 	_build_bridge()
 	_build_objects()
 	ForestWalls.new(self).build()
+	_add_edge("forest", Vector2.ZERO, Vector2(WW, WH))
 	_spawn_enemies()
 	king = BoneKing.new()
 	king.story = story
@@ -339,6 +340,14 @@ func _build_objects() -> void:
 			cs.position = f.position
 			body.add_child(cs)
 			f.collider = cs
+
+func _add_edge(map: String, origin: Vector2, size: Vector2) -> void:
+	var e := MapEdge.new()
+	e.map = map
+	e.world = self
+	e.origin = origin
+	e.size = size
+	add_child(e)
 
 func _spawn_enemies() -> void:
 	# BN: the bandit, sitting at (380, 1280)

@@ -38,6 +38,8 @@ static func walk(p: Vector2, fly := false) -> bool:
 		return false
 	if fly:
 		return true
+	if p.y < MapEdge.thickness("reaper", "t", x) or p.y > sz.y - MapEdge.thickness("reaper", "b", x) or x < MapEdge.thickness("reaper", "l", p.y) or x > sz.x - MapEdge.thickness("reaper", "r", p.y):
+		return false   # the border band
 	for s in [-1.0, 1.0]:
 		if Vector2(x - (d["gate"][0] + s * 105.0), (p.y - d["gate"][1]) / TILT).length() < 30.0:
 			return false
@@ -69,6 +71,7 @@ func _ready() -> void:
 	dark.area = self
 	add_child(dark)
 	_walls()
+	world._add_edge("reaper", Vector2(X0, 0), size())
 	_people()
 	boss = Athronos.new()
 	boss.story = world.story
@@ -106,6 +109,27 @@ func _walls() -> void:
 		cs.shape = shape
 		cs.position = rc.get_center()
 		body.add_child(cs)
+	# the border band (web eBlkM): walls follow its uneven line
+	for side in ["t", "b", "l", "r"]:
+		var horiz: bool = side == "t" or side == "b"
+		var length := sz.x if horiz else sz.y
+		var a := 0.0
+		while a < length:
+			var b := minf(a + 16.0, length)
+			var ta := MapEdge.thickness("reaper", side, a)
+			var tb := MapEdge.thickness("reaper", side, b)
+			var pts: Array
+			match side:
+				"t": pts = [Vector2(a, -300), Vector2(b, -300), Vector2(b, tb), Vector2(a, ta)]
+				"b": pts = [Vector2(a, sz.y - ta), Vector2(b, sz.y - tb), Vector2(b, sz.y + 300), Vector2(a, sz.y + 300)]
+				"l": pts = [Vector2(-300, a), Vector2(ta, a), Vector2(tb, b), Vector2(-300, b)]
+				_: pts = [Vector2(sz.x - ta, a), Vector2(sz.x + 300, a), Vector2(sz.x + 300, b), Vector2(sz.x - tb, b)]
+			var cs := CollisionShape2D.new()
+			var shape := ConvexPolygonShape2D.new()
+			shape.points = Transform2D(0.0, Vector2(X0, 0)) * PackedVector2Array(pts)
+			cs.shape = shape
+			body.add_child(cs)
+			a = b
 	var rounds := []
 	for s in [-1.0, 1.0]:
 		rounds.append([gate_at + Vector2(s * 105.0, 0), 24.0])
