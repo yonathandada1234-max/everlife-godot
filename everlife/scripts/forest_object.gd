@@ -12,6 +12,7 @@ var body: ForestBody
 var collider: CollisionShape2D   # null for bushes (they do not block)
 var awake := false               # woken by a Druid: the creature has it
 var regrow_at := 0.0
+var _grown := ""              # what it was before it burnt
 
 func _ready() -> void:
 	add_to_group("trees")
@@ -28,9 +29,24 @@ func set_awake(on: bool) -> void:
 
 ## Burnt down: no more trunk in the way, no crown.
 func set_charred() -> void:
+	_grown = kind
 	kind = "char"
 	if collider:
 		collider.set_deferred("disabled", true)
+	queue_redraw()
+
+## A burnt stump grows back into the tree it was.
+func regrow() -> void:
+	if kind != "char":
+		return
+	kind = _grown
+	body.visible = true
+	if collider:
+		collider.set_deferred("disabled", false)
+	var fire: Node = get_meta("fire")
+	remove_meta("fire")
+	remove_from_group("burnt_trees")
+	fire.queue_free()
 	queue_redraw()
 
 func hit_shake() -> void:

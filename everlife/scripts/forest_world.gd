@@ -118,6 +118,9 @@ func _ready() -> void:
 	clock.story = story
 	add_child(clock)
 	add_child(NightTint.new())
+	var renewal := WorldRenewal.new()
+	renewal.world = self
+	add_child(renewal)
 	for i in 2:   # the two shades of the night
 		var shade := Shade.new()
 		shade.collision_layer = 4
@@ -257,15 +260,20 @@ func _build_cave() -> void:
 
 func _build_stones() -> void:
 	for s in d["push"]:
-		var q := PushStone.new()
-		q.position = Vector2(s["x"], s["y"])
-		q.big = s["big"]
-		q.r = s["r"]
-		q.req = s["req"]
-		q.ang = s["ang"]
-		q.world = self
-		actors.add_child(q)
-		stones.append(q)
+		add_stone(s)
+
+## One pushable stone, from its entry in forest_world.json ("push").
+func add_stone(s: Dictionary) -> PushStone:
+	var q := PushStone.new()
+	q.position = Vector2(s["x"], s["y"])
+	q.big = s["big"]
+	q.r = s["r"]
+	q.req = s["req"]
+	q.ang = s["ang"]
+	q.world = self
+	actors.add_child(q)
+	stones.append(q)
+	return q
 
 ## Web hitPush(): is (x,y) inside another stone?
 func hit_push(x: float, y: float, ex: Node) -> bool:

@@ -64,7 +64,9 @@ static func apply(d: Dictionary, world: ForestWorld) -> void:
 				p.state.stones["mewen"] = {"r": 1, "w": ""}
 				p.state.bag.fresh["fs:mewen"] = true
 	var stones: Array = d["pk"]
-	for i in mini(stones.size(), world.stones.size()):
+	while world.stones.size() < stones.size():   # stones the land grew back
+		world.add_stone(world.d["push"].filter(func(s): return not s["big"])[0])
+	for i in stones.size():
 		world.stones[i].put(Vector2(stones[i][0], stones[i][1]))
 	world.rock_moved = d["cv"]
 	if d["bn"]:
