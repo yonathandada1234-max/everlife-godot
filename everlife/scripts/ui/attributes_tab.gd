@@ -71,7 +71,7 @@ func _fill() -> void:
 	top.add_child(_label("Feid Level %d" % s.level, 5.0))
 	var need := Stats.level_need(s.level)
 	top.add_child(_bar(minf(1.0, float(s.xp) / need), Color("e7b04c"), u * 2.6))
-	top.add_child(_label("%d / %d XP" % [s.xp, need], 3.6))
+	top.add_child(_label("%s / %s XP" % [Stats.short_number(s.xp), Stats.short_number(need)], 3.6))
 	if GameFlow.editor:
 		top.add_child(_label("Editor", 4.2))
 		_editor_row()

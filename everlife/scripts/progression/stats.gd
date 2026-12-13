@@ -31,6 +31,18 @@ static func level_need(level: int) -> int:
 	var n: Dictionary = GameData.of("progression")["level_need"]
 	return int(roundf(float(n["base"]) * pow(float(n["growth"]), level - 1) / 10.0) * 10)
 
+## Big numbers made short for the screen: 9500, 12.3K, 4.5M, 1.2B, 264T.
+static func short_number(n: float) -> String:
+	if n < 10000.0:
+		return str(int(n))
+	var units := ["K", "M", "B", "T"]
+	var i := 0
+	n /= 1000.0
+	while n >= 999.95 and i < units.size() - 1:
+		n /= 1000.0
+		i += 1
+	return ("%.1f" % n).trim_suffix(".0") + units[i] if n < 100.0 else str(int(n)) + units[i]
+
 static func max_mana(s: PlayerState) -> int:
 	return int(roundf(100.0 + av(s, "mag") * 2.0202))
 
