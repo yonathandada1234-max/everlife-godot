@@ -4,11 +4,11 @@ extends RefCounted
 
 const INK := Color("2e2418")
 
-static func _shadow(c: CanvasItem, r: float) -> void:
+static func _shadow(c: Object, r: float) -> void:
 	c.draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
 	c.draw_circle(Vector2.ZERO, r, Color(INK, 0.22))
 
-static func rabbit(c: CanvasItem, sleep: bool, moving: bool, flash: bool, walk: float, fs: float) -> void:
+static func rabbit(c: Object, sleep: bool, moving: bool, flash: bool, walk: float, fs: float) -> void:
 	_shadow(c, 9.0)
 	var hop := -absf(sin(walk)) * 6.0 if moving else 0.0
 	c.draw_set_transform(Vector2(0, hop), 0, Vector2(fs, 1))
@@ -28,7 +28,7 @@ static func rabbit(c: CanvasItem, sleep: bool, moving: bool, flash: bool, walk: 
 	c.draw_circle(Vector2(12.3, -9 if sleep else -13), 1.4, Color("e88a9a"))
 	c.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
-static func deer(c: CanvasItem, at: Vector2, buck: bool, sleep: bool, moving: bool, flash: bool, walk: float, fs: float) -> void:
+static func deer(c: Object, at: Vector2, buck: bool, sleep: bool, moving: bool, flash: bool, walk: float, fs: float) -> void:
 	c.draw_set_transform(at, 0, Vector2(1, 0.38))
 	c.draw_circle(Vector2.ZERO, 20.0, Color(INK, 0.22))
 	c.draw_set_transform(at, 0, Vector2(fs, 1))

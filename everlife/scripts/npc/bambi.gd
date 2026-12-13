@@ -10,6 +10,14 @@ var prio := 30
 var button_kind := "talk"
 var _asker: Node
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	position = AT
 	add_to_group("interactables")
@@ -157,5 +165,5 @@ func _process(_dt: float) -> void:
 	if ViewUtil.near_view(self, global_position + Vector2(0, -40), 100.0):
 		queue_redraw()
 
-func _draw() -> void:
-	DeerArt.draw(self, sitting(), DialogBox.talk_amount(["Bambi", "Deer"]))
+func _paint() -> void:
+	DeerArt.draw(_batch, sitting(), DialogBox.talk_amount(["Bambi", "Deer"]))

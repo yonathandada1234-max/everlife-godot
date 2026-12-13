@@ -5,7 +5,7 @@ extends RefCounted
 const INK := Color("2e2418")
 const TILT := 0.78
 
-static func _limb(c: CanvasItem, pts: PackedVector2Array, col: Color, ink: float, w: float) -> void:
+static func _limb(c: Object, pts: PackedVector2Array, col: Color, ink: float, w: float) -> void:
 	c.draw_polyline(pts, INK, ink)
 	c.draw_polyline(pts, col, w)
 

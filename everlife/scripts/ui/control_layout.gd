@@ -52,7 +52,7 @@ static func at(id: String, normal: Vector2, screen: Vector2) -> Vector2:
 	return normal
 
 ## Draw calls after this come out size_scale() times bigger around `c`.
-static func scale_around(item: CanvasItem, c: Vector2, k := 0.0) -> void:
+static func scale_around(item: Object, c: Vector2, k := 0.0) -> void:
 	if k <= 0.0:
 		k = size_scale()
 	item.draw_set_transform(c * (1.0 - k), 0.0, Vector2(k, k))

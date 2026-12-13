@@ -35,6 +35,18 @@ var _aph := 0.0
 var _last := Vector2.ZERO
 
 ## Bosses (web isBoss): never pushed around, and worth more class XP.
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+## What this enemy looks like (subclasses draw here, into _batch).
+func _paint() -> void:
+	pass
+
 func is_boss() -> bool:
 	return false
 
@@ -306,15 +318,15 @@ func update_mv() -> void:
 func draw_dead_pile() -> void:
 	var al := clampf(dead, 0.0, 1.0)
 	var col := Color(BONE, al)
-	draw_colored_polygon(PackedVector2Array([Vector2(-12, -3), Vector2(-4, -7), Vector2(6, -4), Vector2(12, -2), Vector2(4, 1), Vector2(-8, 1)]), col)
-	draw_circle(Vector2(-2, -8), 5, col)
+	_batch.draw_colored_polygon(PackedVector2Array([Vector2(-12, -3), Vector2(-4, -7), Vector2(6, -4), Vector2(12, -2), Vector2(4, 1), Vector2(-8, 1)]), col)
+	_batch.draw_circle(Vector2(-2, -8), 5, col)
 
 func draw_shadow(rx: float) -> void:
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
-	draw_circle(Vector2.ZERO, rx, Color(INK, 0.22))
-	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
+	_batch.draw_circle(Vector2.ZERO, rx, Color(INK, 0.22))
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
 func draw_bar(y_top: float) -> void:
-	draw_rect(Rect2(-17, y_top, 34, 9), INK)
-	draw_rect(Rect2(-15, y_top + 2, 30, 5), Color("6b3a3a"))
-	draw_rect(Rect2(-15, y_top + 2, 30.0 * hp / max_hp, 5), Color("cf4b3a"))
+	_batch.draw_rect(Rect2(-17, y_top, 34, 9), INK)
+	_batch.draw_rect(Rect2(-15, y_top + 2, 30, 5), Color("6b3a3a"))
+	_batch.draw_rect(Rect2(-15, y_top + 2, 30.0 * hp / max_hp, 5), Color("cf4b3a"))

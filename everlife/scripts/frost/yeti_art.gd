@@ -5,10 +5,10 @@ extends RefCounted
 const TILT := 0.78
 const INK := Color("2e2418")
 
-static func line(ci: CanvasItem, pts: Array, col: Color, w: float) -> void:
+static func line(ci: Object, pts: Array, col: Color, w: float) -> void:
 	ci.draw_polyline(PackedVector2Array(pts), col, w)
 
-static func disc(ci: CanvasItem, at: Vector2, r: float, col: Color) -> void:
+static func disc(ci: Object, at: Vector2, r: float, col: Color) -> void:
 	ci.draw_circle(at, r, col)
 
 ## A ragged ring of fur.
@@ -21,7 +21,7 @@ static func tuft(cx: float, cy: float, rx: float, ry: float, n: int, spike: floa
 	return p
 
 ## A ground wedge (web arc from the feet), squashed by the tilt.
-static func wedge(ci: CanvasItem, at: Vector2, a: float, half: float, r: float, fill: Color, edge := Color.TRANSPARENT, w := 0.0, r0 := 0.0) -> void:
+static func wedge(ci: Object, at: Vector2, a: float, half: float, r: float, fill: Color, edge := Color.TRANSPARENT, w := 0.0, r0 := 0.0) -> void:
 	var p := PackedVector2Array([at + Vector2.from_angle(a) * r0 * Vector2(1, TILT)])
 	for i in 17:
 		var an := a - half + 2.0 * half * i / 16.0
@@ -32,7 +32,7 @@ static func wedge(ci: CanvasItem, at: Vector2, a: float, half: float, r: float, 
 		p.append(p[0])
 		ci.draw_polyline(p, edge, w)
 
-static func draw(ci: CanvasItem, o: Yeti) -> void:
+static func draw(ci: Object, o: Yeti) -> void:
 	var W0 := Color("f1f4f6")
 	var SH := Color("d5dee6")
 	var FC := Color("8fa6b8")

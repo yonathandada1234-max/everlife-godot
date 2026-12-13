@@ -12,7 +12,7 @@ static func ell_pts(cx: float, cy: float, rx: float, ry: float, n: int = 20) -> 
 		p.append(Vector2(cx + cos(a) * rx, cy + sin(a) * ry))
 	return p
 
-static func poly(ci: CanvasItem, pts: Array, fill: Color) -> void:
+static func poly(ci: Object, pts: Array, fill: Color) -> void:
 	var p := PackedVector2Array()
 	for q in pts:
 		p.append(Vector2(q[0], q[1]))
@@ -25,14 +25,14 @@ static func poly(ci: CanvasItem, pts: Array, fill: Color) -> void:
 		g.append(v + Vector2(1.3, 0.9))
 	ci.draw_polyline(g, Color(INK, 0.4), 1.1)
 
-static func oval(ci: CanvasItem, x: float, y: float, rx: float, ry: float, c: Color) -> void:
+static func oval(ci: Object, x: float, y: float, rx: float, ry: float, c: Color) -> void:
 	var p := ell_pts(x, y, rx, ry)
 	ci.draw_colored_polygon(p, c)
 	var l := p.duplicate()
 	l.append(p[0])
 	ci.draw_polyline(l, INK, 2.4)
 
-static func j_limb(ci: CanvasItem, x1: float, y1: float, x2: float, y2: float, C: Color, f: float, w: float, bend: float) -> Vector2:
+static func j_limb(ci: Object, x1: float, y1: float, x2: float, y2: float, C: Color, f: float, w: float, bend: float) -> Vector2:
 	var dx := x2 - x1
 	var dy := y2 - y1
 	var l := maxf(sqrt(dx * dx + dy * dy), 0.0001)
@@ -50,7 +50,7 @@ static func j_limb(ci: CanvasItem, x1: float, y1: float, x2: float, y2: float, C
 	ci.draw_circle(Vector2(ex, ey), 1.9 * w - 0.4, C)
 	return Vector2(ex, ey)
 
-static func bone_leg(ci: CanvasItem, sx: float, walk: float, s: float, f: float, C: Color, mv: float) -> void:
+static func bone_leg(ci: Object, sx: float, walk: float, s: float, f: float, C: Color, mv: float) -> void:
 	var ph := sin(walk) * s
 	var fx := sx + ph * 4.0 * maxf(mv, 0.15)
 	var lift := maxf(0.0, cos(walk) * s) * 3.0 * mv
@@ -65,7 +65,7 @@ static func head_xform(f: float, t: float, iw: float, mv: float) -> Transform2D:
 	return Transform2D(0.0, Vector2(f * 0.5 * mv, sin(t * 2.6 - 0.9) * 0.7 * iw)) * Transform2D(sin(t * 1.3) * 0.06 * iw, Vector2.ZERO)
 
 ## Head circle + jaw. jaw < 0 means "auto" (web passes null).
-static func skel_head(ci: CanvasItem, C: Color, t: float, jaw: float) -> void:
+static func skel_head(ci: Object, C: Color, t: float, jaw: float) -> void:
 	var p := ell_pts(0, -46, 10, 10, 24)
 	ci.draw_colored_polygon(p, C)
 	var l := p.duplicate()
@@ -76,7 +76,7 @@ static func skel_head(ci: CanvasItem, C: Color, t: float, jaw: float) -> void:
 		jd = absf(sin(t * 24.0)) * 2.2 if sin(t * 1.7) > 0.82 else 0.0
 	poly(ci, [[-6, -40 + jd], [6, -40 + jd], [4, -35 + jd], [-4, -35 + jd]], C)
 
-static func held_sword(ci: CanvasItem, hx: float, hy: float, a: float, L: float, bc: Color, tilt: float = 0.78) -> void:
+static func held_sword(ci: Object, hx: float, hy: float, a: float, L: float, bc: Color, tilt: float = 0.78) -> void:
 	var dx := cos(a)
 	var dy := sin(a) * tilt * 1.2
 	var l := maxf(sqrt(dx * dx + dy * dy), 0.0001)

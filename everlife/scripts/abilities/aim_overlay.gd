@@ -6,6 +6,14 @@ const TILT := 0.78
 
 var caster: AbilityCaster
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	z_index = 60
 	top_level = true
@@ -20,13 +28,13 @@ func _process(_dt: float) -> void:
 	queue_redraw()
 
 func _ring(at: Vector2, r: float, col: Color, w: float, fill := Color.TRANSPARENT) -> void:
-	draw_set_transform(at, 0, Vector2(1, TILT))
+	_batch.draw_set_transform(at, 0, Vector2(1, TILT))
 	if fill.a > 0.0:
-		draw_circle(Vector2.ZERO, r, fill)
-	draw_arc(Vector2.ZERO, r, 0, TAU, 48, col, w)
-	draw_set_transform(Vector2.ZERO)
+		_batch.draw_circle(Vector2.ZERO, r, fill)
+	_batch.draw_arc(Vector2.ZERO, r, 0, TAU, 48, col, w)
+	_batch.draw_set_transform(Vector2.ZERO)
 
-func _draw() -> void:
+func _paint() -> void:
 	var a := caster.aim
 	if not a["on"]:
 		return
@@ -43,7 +51,7 @@ func _draw() -> void:
 	if id == "frostc":
 		var fa: float = a["dir"].angle()
 		var at0 := me + Vector2(0, -14)
-		YetiArt.wedge(self, at0, fa, 1.1, R, Color(175 / 255.0, 228 / 255.0, 248 / 255.0, 0.2 + sin(ts * 6.0) * 0.05), Color(215 / 255.0, 244 / 255.0, 253 / 255.0, 0.9), 2.4)
+		YetiArt.wedge(_batch, at0, fa, 1.1, R, Color(175 / 255.0, 228 / 255.0, 248 / 255.0, 0.2 + sin(ts * 6.0) * 0.05), Color(215 / 255.0, 244 / 255.0, 253 / 255.0, 0.9), 2.4)
 		return
 	_ring(me, R, Color(soft, 0.45), 2.0)
 	if kind == "dir":
@@ -53,11 +61,11 @@ func _draw() -> void:
 		for i in 17:
 			var an := ang - hw + i / 16.0 * hw * 2.0
 			cone.append(Vector2(cos(an), sin(an)) * R)
-		draw_set_transform(me, 0, Vector2(1, TILT))
-		draw_colored_polygon(cone, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.18))
+		_batch.draw_set_transform(me, 0, Vector2(1, TILT))
+		_batch.draw_colored_polygon(cone, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.18))
 		cone.append(Vector2.ZERO)
-		draw_polyline(cone, Color(main, 0.8), 2.5, true)
-		draw_set_transform(Vector2.ZERO)
+		_batch.draw_polyline(cone, Color(main, 0.8), 2.5, true)
+		_batch.draw_set_transform(Vector2.ZERO)
 		return
 	var tg: Node = a["target"] if is_instance_valid(a["target"]) else null
 	var at: Vector2 = tg.global_position if tg else a["pos"]
@@ -71,7 +79,7 @@ func _draw() -> void:
 		var k := i / 24.0
 		pts.append(from.lerp(mid, k).lerp(mid.lerp(to, k), k))
 	for i in range(0, 24, 2):
-		draw_line(pts[i], pts[i + 1], line, 2.4, true)
+		_batch.draw_line(pts[i], pts[i + 1], line, 2.4, true)
 	var rr := 28.0 + sin(ts * 6.0) * 3.0
 	if kind == "pt":
 		var dp := caster.druid
@@ -86,4 +94,4 @@ func _draw() -> void:
 	_ring(at, rr, main if ok else Color("f0c8a0"), 3.0, fill)
 	for k in 4:
 		var d := Vector2.RIGHT.rotated(ts * 1.5 + k * PI / 2.0)
-		draw_line(at + Vector2(d.x, d.y * TILT) * (rr - 7.0), at + Vector2(d.x, d.y * TILT) * (rr + 7.0), main if ok else Color("f0c8a0"), 3.0, true)
+		_batch.draw_line(at + Vector2(d.x, d.y * TILT) * (rr - 7.0), at + Vector2(d.x, d.y * TILT) * (rr + 7.0), main if ok else Color("f0c8a0"), 3.0, true)

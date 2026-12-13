@@ -5,12 +5,12 @@ extends RefCounted
 const INK := Color("2e2418")
 const FUR := Color("caa56f")
 
-static func _bone(c: CanvasItem, pts: Array) -> void:
+static func _bone(c: Object, pts: Array) -> void:
 	var p := PackedVector2Array(pts)
 	c.draw_polyline(p, INK, 5.0)
 	c.draw_polyline(p, FUR, 2.4)
 
-static func draw(c: CanvasItem, sit: bool, talk: float) -> void:
+static func draw(c: Object, sit: bool, talk: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var br := sin(t * (1.1 if sit else 1.8))
 	var ge := sin(t * 2.7) * 0.5 + 0.5 if talk > 0.0 else 0.0

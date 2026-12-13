@@ -1,0 +1,193 @@
+class_name DrawBatch
+extends RefCounted
+## Collects one node's drawing for this frame into a single triangle list, then hands it to the GPU in one go.
+## On the web every draw_circle / draw_polyline / draw_arc / draw_colored_polygon / antialiased draw_line
+## made the engine create a new GPU buffer each frame (about 140 a frame); a batch makes one.
+## It answers the same draw_* calls as a CanvasItem, so drawing code can take either:
+##   var b := DrawBatch.new(self)
+##   SomeArt.draw(b, ...)
+##   b.flush()
+## Text, textures and meshes are passed to the node itself, in order.
+
+var ci: CanvasItem
+var _xf := Transform2D.IDENTITY
+var _pts := PackedVector2Array()
+var _cols := PackedColorArray()
+var _idx := PackedInt32Array()
+var _node_xf := false   # the node itself has a transform set for pass-through drawing
+
+func _init(item: CanvasItem) -> void:
+	ci = item
+
+## Sends what was collected so far (call once at the end of _draw).
+func flush() -> void:
+	if _node_xf:
+		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+		_node_xf = false
+	if _idx.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _idx, _pts, _cols)
+	_pts = PackedVector2Array()
+	_cols = PackedColorArray()
+	_idx = PackedInt32Array()
+
+func draw_set_transform(pos: Vector2, rot := 0.0, scale := Vector2.ONE) -> void:
+	_xf = Transform2D(rot, scale, 0.0, pos)
+
+func draw_set_transform_matrix(m: Transform2D) -> void:
+	_xf = m
+
+func _add(local: PackedVector2Array, col: Color, tris: PackedInt32Array) -> void:
+	var base := _pts.size()
+	_pts.append_array(_xf * local)
+	var n := local.size()
+	var c := PackedColorArray()
+	c.resize(n)
+	c.fill(col)
+	_cols.append_array(c)
+	for i in tris:
+		_idx.append(base + i)
+
+func draw_colored_polygon(p: PackedVector2Array, col: Color, _uvs := PackedVector2Array(), _tex: Texture2D = null) -> void:
+	if p.size() < 3:
+		return
+	var tris := Geometry2D.triangulate_polygon(p)
+	if tris.is_empty():
+		return
+	_add(p, col, tris)
+
+func draw_polygon(p: PackedVector2Array, colors: PackedColorArray, _uvs := PackedVector2Array(), _tex: Texture2D = null) -> void:
+	if colors.size() == 1 or colors.size() != p.size():
+		draw_colored_polygon(p, colors[0] if colors.size() > 0 else Color.WHITE)
+		return
+	var tris := Geometry2D.triangulate_polygon(p)
+	if tris.is_empty():
+		return
+	var base := _pts.size()
+	_pts.append_array(_xf * p)
+	_cols.append_array(colors)
+	for i in tris:
+		_idx.append(base + i)
+
+## A strip around the points, joined the way the engine joins a wide polyline.
+func draw_polyline(p: PackedVector2Array, col: Color, width := -1.0, _aa := false) -> void:
+	var n := p.size()
+	if n < 2:
+		return
+	var h := maxf(width, 1.0) * 0.5
+	var strip := PackedVector2Array()
+	strip.resize(n * 2)
+	var prev := (p[1] - p[0]).normalized().orthogonal()
+	for i in n:
+		var t := prev if i == n - 1 else (p[i + 1] - p[i]).normalized().orthogonal()
+		if i == 0:
+			prev = t
+		var off := (t + prev).normalized() * h
+		prev = t
+		strip[i * 2] = p[i] + off
+		strip[i * 2 + 1] = p[i] - off
+	var tris := PackedInt32Array()
+	tris.resize((n - 1) * 6)
+	for i in n - 1:
+		var a := i * 2
+		var k := i * 6
+		tris[k] = a
+		tris[k + 1] = a + 1
+		tris[k + 2] = a + 2
+		tris[k + 3] = a + 1
+		tris[k + 4] = a + 3
+		tris[k + 5] = a + 2
+	_add(strip, col, tris)
+
+func draw_line(a: Vector2, b: Vector2, col: Color, width := -1.0, _aa := false) -> void:
+	if a == b:
+		return
+	var off := (b - a).normalized().orthogonal() * maxf(width, 1.0) * 0.5
+	_add(PackedVector2Array([a + off, b + off, b - off, a - off]), col, PackedInt32Array([0, 1, 2, 0, 2, 3]))
+
+func draw_dashed_line(a: Vector2, b: Vector2, col: Color, width := -1.0, dash := 2.0, _aligned := true, _aa := false) -> void:
+	var len := a.distance_to(b)
+	if len <= 0.0 or dash <= 0.0:
+		return
+	var d := (b - a) / len
+	var t := 0.0
+	var on := true
+	while t < len:
+		var e := minf(t + dash, len)
+		if on:
+			draw_line(a + d * t, a + d * e, col, width)
+		on = not on
+		t = e
+
+func draw_multiline(p: PackedVector2Array, col: Color, width := -1.0, _aa := false) -> void:
+	for i in range(0, p.size() - 1, 2):
+		draw_line(p[i], p[i + 1], col, width)
+
+func _segments(r: float) -> int:
+	var s := r * maxf(_xf.get_scale().x, _xf.get_scale().y)
+	return clampi(int(s * 0.9) + 8, 10, 48)
+
+func draw_circle(c: Vector2, r: float, col: Color, filled := true, width := -1.0, _aa := false) -> void:
+	if r <= 0.0:
+		return
+	if not filled:
+		draw_arc(c, r, 0.0, TAU, _segments(r), col, width)
+		return
+	var n := _segments(r)
+	var ring := PackedVector2Array()
+	ring.resize(n + 1)
+	ring[0] = c
+	var tris := PackedInt32Array()
+	tris.resize(n * 3)
+	for i in n:
+		ring[i + 1] = c + Vector2.from_angle(TAU * i / n) * r
+		tris[i * 3] = 0
+		tris[i * 3 + 1] = i + 1
+		tris[i * 3 + 2] = 1 if i == n - 1 else i + 2
+	_add(ring, col, tris)
+
+func draw_arc(c: Vector2, r: float, a0: float, a1: float, n: int, col: Color, width := -1.0, _aa := false) -> void:
+	var p := PackedVector2Array()
+	p.resize(n)
+	for i in n:
+		p[i] = c + Vector2.from_angle(lerpf(a0, a1, float(i) / maxf(1.0, n - 1))) * r
+	draw_polyline(p, col, width)
+
+func draw_rect(rect: Rect2, col: Color, filled := true, width := -1.0, _aa := false) -> void:
+	var p := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+	if filled:
+		_add(p, col, PackedInt32Array([0, 1, 2, 0, 2, 3]))
+	else:
+		p.append(p[0])
+		draw_polyline(p, col, width)
+
+# --- passed through to the node, after what is already collected, under the same transform ---
+
+func _pass() -> void:
+	flush()
+	ci.draw_set_transform_matrix(_xf)
+	_node_xf = true
+
+func draw_string(font: Font, pos: Vector2, text: String, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0, size := 16, col := Color.WHITE) -> void:
+	_pass()
+	ci.draw_string(font, pos, text, align, width, size, col)
+
+func draw_string_outline(font: Font, pos: Vector2, text: String, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0, size := 16, outline := 1, col := Color.WHITE) -> void:
+	_pass()
+	ci.draw_string_outline(font, pos, text, align, width, size, outline, col)
+
+func draw_texture(tex: Texture2D, pos: Vector2, mod := Color.WHITE) -> void:
+	_pass()
+	ci.draw_texture(tex, pos, mod)
+
+func draw_texture_rect(tex: Texture2D, rect: Rect2, tile: bool, mod := Color.WHITE) -> void:
+	_pass()
+	ci.draw_texture_rect(tex, rect, tile, mod)
+
+func draw_mesh(mesh: Mesh, tex: Texture2D, xf := Transform2D.IDENTITY, mod := Color.WHITE) -> void:
+	_pass()
+	ci.draw_mesh(mesh, tex, xf, mod)
+
+func draw_style_box(box: StyleBox, rect: Rect2) -> void:
+	_pass()
+	ci.draw_style_box(box, rect)

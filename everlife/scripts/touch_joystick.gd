@@ -12,6 +12,14 @@ var _center := Vector2.ZERO
 var _knob := Vector2.ZERO
 var value := Vector2.ZERO
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	add_to_group("layout_users")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -59,9 +67,9 @@ func _update_knob(p: Vector2) -> void:
 	changed.emit(value)
 	queue_redraw()
 
-func _draw() -> void:
+func _paint() -> void:
 	var c := _center if _finger != -1 else _rest_center()
 	var a := 1.0 if _finger != -1 else 0.6
-	draw_circle(c, _radius(), Color(1, 1, 1, 0.14 * a))
-	draw_arc(c, _radius(), 0, TAU, 48, Color(1, 1, 1, 0.5 * a), 2.0)
-	draw_circle(c + _knob, 28 * ControlLayout.size_scale(), Color(1, 1, 1, 0.5 * a))
+	_batch.draw_circle(c, _radius(), Color(1, 1, 1, 0.14 * a))
+	_batch.draw_arc(c, _radius(), 0, TAU, 48, Color(1, 1, 1, 0.5 * a), 2.0)
+	_batch.draw_circle(c + _knob, 28 * ControlLayout.size_scale(), Color(1, 1, 1, 0.5 * a))

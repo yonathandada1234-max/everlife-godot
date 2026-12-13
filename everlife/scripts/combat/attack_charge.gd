@@ -12,6 +12,14 @@ var moved := false
 var dir := Vector2.RIGHT
 var _player: Node   # the Player
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	_player = get_parent()
 	z_index = 60
@@ -62,11 +70,11 @@ func _dashed(points: PackedVector2Array, col: Color, width: float, dash: float, 
 			var from := maxf(s, 0.0)
 			var to := minf(s + dash, length)
 			if to > from:
-				draw_line(a + u * from, a + u * to, col, width)
+				_batch.draw_line(a + u * from, a + u * to, col, width)
 			s += dash + gap
 		carry = length - (s - dash - gap)
 
-func _draw() -> void:
+func _paint() -> void:
 	if not on or not aiming():
 		return
 	var now := float(Time.get_ticks_msec())
@@ -75,11 +83,11 @@ func _draw() -> void:
 	if c > 0.0:
 		var full := c >= 1.0
 		var gold := Color("ffd56b")
-		draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT * 0.62))
-		draw_arc(Vector2.ZERO, 27.0, 0, TAU, 40, Color(INK, 0.4), 7.0)
-		draw_arc(Vector2.ZERO, 27.0, -PI / 2.0, -PI / 2.0 + c * TAU, 40, gold if full else Color("f3e8c6"), 4.5 + (sin(now / 60.0) * 1.6 if full else 0.0))
-		draw_set_transform(Vector2.ZERO)
-		draw_circle(Vector2(_player.face_side * 10.0, -22), 5.0 + c * 7.0 + (sin(now / 70.0) * 2.0 if full else 0.0), Color(gold if full else Color("fff3d0"), 0.25 + c * 0.45))
+		_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT * 0.62))
+		_batch.draw_arc(Vector2.ZERO, 27.0, 0, TAU, 40, Color(INK, 0.4), 7.0)
+		_batch.draw_arc(Vector2.ZERO, 27.0, -PI / 2.0, -PI / 2.0 + c * TAU, 40, gold if full else Color("f3e8c6"), 4.5 + (sin(now / 60.0) * 1.6 if full else 0.0))
+		_batch.draw_set_transform(Vector2.ZERO)
+		_batch.draw_circle(Vector2(_player.face_side * 10.0, -22), 5.0 + c * 7.0 + (sin(now / 70.0) * 2.0 if full else 0.0), Color(gold if full else Color("fff3d0"), 0.25 + c * 0.45))
 	var a := dir.angle()
 	if weapon in ["bow", "wand", "twand"]:
 		var col := Color(190 / 255.0, 150 / 255.0, 1.0, 0.85) if weapon == "twand" else (Color(240 / 255.0, 138 / 255.0, 53 / 255.0, 0.75) if weapon == "wand" else Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.85))
@@ -89,6 +97,6 @@ func _draw() -> void:
 	for i in 17:
 		var an := a - 1.1 + i / 16.0 * 2.2
 		fan.append(Vector2(cos(an) * 78.0, -20.0 + sin(an) * 78.0 * TILT))
-	draw_colored_polygon(fan, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.28))
+	_batch.draw_colored_polygon(fan, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.28))
 	fan.append(fan[0])
 	_dashed(fan, Color(INK, 0.6), 2.0, 8.0, 6.0)

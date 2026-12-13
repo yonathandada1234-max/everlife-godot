@@ -15,7 +15,7 @@ const CAPE := Color("c4553d")
 static func pose(bag: Inventory, face: float, walk: float, mv: float, atk: float, facing: Vector2) -> Dictionary:
 	return {"face": face, "walk": walk, "mv": mv, "atk": atk, "facing": facing, "gear": bag.gear}
 
-static func _poly(ci: CanvasItem, pts: Array, fill: Color) -> void:
+static func _poly(ci: Object, pts: Array, fill: Color) -> void:
 	var p := PackedVector2Array()
 	for q in pts:
 		p.append(Vector2(q[0], q[1]))
@@ -24,7 +24,7 @@ static func _poly(ci: CanvasItem, pts: Array, fill: Color) -> void:
 	closed.append(p[0])
 	ci.draw_polyline(closed, INK, 1.4, true)
 
-static func draw(ci: CanvasItem, pose: Dictionary) -> void:
+static func draw(ci: Object, pose: Dictionary) -> void:
 	var face_side: float = pose["face"]
 	var walk: float = pose["walk"]
 	var moving_blend: float = pose["mv"]
@@ -138,7 +138,7 @@ static func draw(ci: CanvasItem, pose: Dictionary) -> void:
 		ci.draw_set_transform(Vector2.ZERO)
 
 ## The weapon in the hand (web drawPlayer(), weapon branch).
-static func _weapon(ci: CanvasItem, weapon: String, h: Vector2, a: float, atk: float, facing: Vector2, f: float) -> void:
+static func _weapon(ci: Object, weapon: String, h: Vector2, a: float, atk: float, facing: Vector2, f: float) -> void:
 	if weapon == "bow":
 		var ba := facing.angle() if atk > 0.0 else (-0.35 if f > 0 else PI + 0.35)
 		var dir := Vector2.from_angle(ba)
@@ -172,7 +172,7 @@ static func _weapon(ci: CanvasItem, weapon: String, h: Vector2, a: float, atk: f
 			ci.draw_circle(tip, 1.8, Color("fff7a8"))
 	ci.draw_circle(h, 2.8, SK)
 
-static func _ellipse(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color) -> void:
+static func _ellipse(ci: Object, c: Vector2, rx: float, ry: float, col: Color) -> void:
 	var pts := PackedVector2Array()
 	for i in 25:
 		var a := TAU * i / 24.0

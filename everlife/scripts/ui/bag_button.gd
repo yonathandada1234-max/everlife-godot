@@ -8,6 +8,14 @@ var player: Node
 var screen: CharacterScreen
 var class_screen := ClassScreen.new()
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -49,20 +57,20 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func _process(_dt: float) -> void:
 	queue_redraw()
 
-func _draw() -> void:
+func _paint() -> void:
 	if player == null:
 		return
 	var c := _center()
-	ControlLayout.scale_around(self, c, Mobile.ui_k())
-	draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
-	draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
+	ControlLayout.scale_around(_batch, c, Mobile.ui_k())
+	_batch.draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
+	_batch.draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
 	var o := c + Vector2(0, 2)   # web drawBagBtn()
 	var body := PackedVector2Array([o + Vector2(-9, -5), o + Vector2(9, -5), o + Vector2(10, 9), o + Vector2(-10, 9)])
-	draw_colored_polygon(body, Color("a27a4c"))
+	_batch.draw_colored_polygon(body, Color("a27a4c"))
 	body.append(body[0])
-	draw_polyline(body, INK, 2.4)
-	draw_arc(o + Vector2(0, -5), 5.0, PI, TAU, 12, INK, 2.4)
-	draw_line(o + Vector2(-9, 1), o + Vector2(9, 1), INK, 2.4)
+	_batch.draw_polyline(body, INK, 2.4)
+	_batch.draw_arc(o + Vector2(0, -5), 5.0, PI, TAU, 12, INK, 2.4)
+	_batch.draw_line(o + Vector2(-9, 1), o + Vector2(9, 1), INK, 2.4)
 	if player.state.points > 0 or not player.state.bag.fresh.is_empty():   # web: something new to look at
-		draw_circle(c + Vector2(15, -14), 5.0, Color("d9a441"))
-		draw_arc(c + Vector2(15, -14), 5.0, 0, TAU, 12, INK, 1.6)
+		_batch.draw_circle(c + Vector2(15, -14), 5.0, Color("d9a441"))
+		_batch.draw_arc(c + Vector2(15, -14), 5.0, 0, TAU, 12, INK, 1.6)

@@ -15,6 +15,14 @@ var _fps_log := OS.get_cmdline_user_args().has("--fpslog")
 var _talk: Node = null  # what the interact button currently offers
 const INK := Color("2e2418")
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	add_to_group("hud")
 	add_to_group("layout_users")
@@ -63,7 +71,7 @@ func _talk_center() -> Vector2:
 
 func _draw_talk() -> void:
 	var c := _talk_center()
-	ControlLayout.scale_around(self, c, Mobile.ui_k())
+	ControlLayout.scale_around(_batch, c, Mobile.ui_k())
 	var ok := true
 	if _talk.button_kind == "crystal":   # web drawCrBtn()
 		_draw_crystal(c)
@@ -79,68 +87,68 @@ func _draw_talk() -> void:
 		return
 	if _talk.button_kind == "push":
 		ok = _talk.button_ok_for(player)
-		draw_circle(c, 26, Color(0.839, 0.788, 0.659, 0.96) if ok else Color(0.729, 0.698, 0.627, 0.9))
+		_batch.draw_circle(c, 26, Color(0.839, 0.788, 0.659, 0.96) if ok else Color(0.729, 0.698, 0.627, 0.9))
 	else:
-		draw_circle(c, 26, Color(0.902, 0.745, 0.353, 0.95))
-	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+		_batch.draw_circle(c, 26, Color(0.902, 0.745, 0.353, 0.95))
+	_batch.draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
 	var lab := "Push" if _talk.button_kind == "push" else "Talk"
-	draw_string(ThemeDB.fallback_font, c + Vector2(-26, 5), lab, HORIZONTAL_ALIGNMENT_CENTER, 52, 14, INK if ok else Color(INK, 0.5))
+	_batch.draw_string(ThemeDB.fallback_font, c + Vector2(-26, 5), lab, HORIZONTAL_ALIGNMENT_CENTER, 52, 14, INK if ok else Color(INK, 0.5))
 
 func _draw_crystal(c: Vector2) -> void:
-	draw_circle(c, 26, Color(0.588, 0.769, 0.941, 0.96))
-	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+	_batch.draw_circle(c, 26, Color(0.588, 0.769, 0.941, 0.96))
+	_batch.draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
 	var o := c + Vector2(0, 1)
-	draw_colored_polygon(PackedVector2Array([o + Vector2(-9, 10), o + Vector2(9, 10), o + Vector2(6, 5), o + Vector2(-6, 5)]), Color("b08a4a"))
-	draw_circle(o + Vector2(0, -3), 9, Color("4d63b8"))
-	draw_circle(o + Vector2(-1, -4), 6, Color("9cc8f2"))
-	draw_arc(o + Vector2(0, -3), 9, 0, TAU, 20, INK, 2.0)
-	draw_circle(o + Vector2(-3, -6), 2, Color.WHITE)
+	_batch.draw_colored_polygon(PackedVector2Array([o + Vector2(-9, 10), o + Vector2(9, 10), o + Vector2(6, 5), o + Vector2(-6, 5)]), Color("b08a4a"))
+	_batch.draw_circle(o + Vector2(0, -3), 9, Color("4d63b8"))
+	_batch.draw_circle(o + Vector2(-1, -4), 6, Color("9cc8f2"))
+	_batch.draw_arc(o + Vector2(0, -3), 9, 0, TAU, 20, INK, 2.0)
+	_batch.draw_circle(o + Vector2(-3, -6), 2, Color.WHITE)
 
 func _draw_lock() -> void:
 	var c := _lock_center()
 	var r := 19.0
-	draw_circle(c, r + 3.0, INK)
-	draw_circle(c, r, Color("e8b23a") if LockOn.is_on() else Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
-	draw_arc(c, r * 0.5, 0, TAU, 24, INK, 2.4)
+	_batch.draw_circle(c, r + 3.0, INK)
+	_batch.draw_circle(c, r, Color("e8b23a") if LockOn.is_on() else Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
+	_batch.draw_arc(c, r * 0.5, 0, TAU, 24, INK, 2.4)
 	for k in 4:
 		var u := Vector2.from_angle(k * PI / 2.0)
-		draw_line(c + u * r * 0.28, c + u * r * 0.78, INK, 2.4)
-	draw_circle(c, 2.2, INK)
+		_batch.draw_line(c + u * r * 0.28, c + u * r * 0.78, INK, 2.4)
+	_batch.draw_circle(c, 2.2, INK)
 
 func _draw_enchant(c: Vector2) -> void:
-	draw_circle(c, 26, Color(206 / 255.0, 196 / 255.0, 240 / 255.0, 0.96))
-	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+	_batch.draw_circle(c, 26, Color(206 / 255.0, 196 / 255.0, 240 / 255.0, 0.96))
+	_batch.draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
 	var o := c + Vector2(0, 2)
 	var top := PackedVector2Array([o + Vector2(-14, 4), o + Vector2(-10, -6), o + Vector2(10, -6), o + Vector2(14, 4)])
-	draw_colored_polygon(top, Color("9a7048"))
+	_batch.draw_colored_polygon(top, Color("9a7048"))
 	top.append(top[0])
-	draw_polyline(top, INK, 1.6)
+	_batch.draw_polyline(top, INK, 1.6)
 	var stone := Transform2D(0.3, o + Vector2(0, -10)) * SkelArt.ell_pts(0, 0, 6, 4.4)
-	draw_colored_polygon(stone, Color("8f8a7f"))
+	_batch.draw_colored_polygon(stone, Color("8f8a7f"))
 	stone.append(stone[0])
-	draw_polyline(stone, INK, 2.0)
-	draw_polyline(PackedVector2Array([o + Vector2(-3, -9), o + Vector2(0, -13), o + Vector2(3, -9)]), Color("b69cff"), 2.0)
+	_batch.draw_polyline(stone, INK, 2.0)
+	_batch.draw_polyline(PackedVector2Array([o + Vector2(-3, -9), o + Vector2(0, -13), o + Vector2(3, -9)]), Color("b69cff"), 2.0)
 
 func _draw_chest(c: Vector2) -> void:
-	draw_circle(c, 26, Color(0.769, 0.714, 0.941, 0.96))
-	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+	_batch.draw_circle(c, 26, Color(0.769, 0.714, 0.941, 0.96))
+	_batch.draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
 	var o := c + Vector2(0, 2)
 	for part in [[[-11, 0], [11, 0], [11, -9], [-11, -9], "8f6b45"], [[-12, -9], [12, -9], [10, -15], [-10, -15], "a07a50"]]:
 		var pts := PackedVector2Array()
 		for i in 4:
 			pts.append(o + Vector2(part[i][0], part[i][1]))
-		draw_colored_polygon(pts, Color(part[4]))
+		_batch.draw_colored_polygon(pts, Color(part[4]))
 		pts.append(pts[0])
-		draw_polyline(pts, INK, 1.6)
-	draw_rect(Rect2(o.x - 2, o.y - 11, 4, 5), Color("c9a24a"))
+		_batch.draw_polyline(pts, INK, 1.6)
+	_batch.draw_rect(Rect2(o.x - 2, o.y - 11, 4, 5), Color("c9a24a"))
 	for s in [Vector2(-12, -20), Vector2(13, -19), Vector2(0, -24)]:
-		draw_colored_polygon(PackedVector2Array([o + s + Vector2(0, -4), o + s + Vector2(1.4, 0), o + s + Vector2(0, 4), o + s + Vector2(-1.4, 0)]), Color("6a4fc0"))
+		_batch.draw_colored_polygon(PackedVector2Array([o + s + Vector2(0, -4), o + s + Vector2(1.4, 0), o + s + Vector2(0, 4), o + s + Vector2(-1.4, 0)]), Color("6a4fc0"))
 
 func _draw_moon(c: Vector2) -> void:
-	draw_circle(c, 26, Color("464f82"))
-	draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
-	draw_circle(c + Vector2(-2, 0), 11, Color("fff1bf"))
-	draw_circle(c + Vector2(4, -4), 9, Color("464f82"))
+	_batch.draw_circle(c, 26, Color("464f82"))
+	_batch.draw_arc(c, 26, 0, TAU, 32, INK, 3.5)
+	_batch.draw_circle(c + Vector2(-2, 0), 11, Color("fff1bf"))
+	_batch.draw_circle(c + Vector2(4, -4), 9, Color("464f82"))
 
 func _dash_center() -> Vector2:
 	var s := get_viewport_rect().size
@@ -228,17 +236,17 @@ func _box(col: Color, radius: int) -> StyleBoxFlat:
 	return _boxes[key]
 
 func _bar(x: float, y: float, w: float, h: float, f: float, col: Color, gh: float) -> void:
-	draw_style_box(_box(INK, int((h + 6) / 2)), Rect2(x - 3, y - 3, w + 6, h + 6))
-	draw_style_box(_box(Color("4a3650"), int(h / 2)), Rect2(x, y, w, h))
+	_batch.draw_style_box(_box(INK, int((h + 6) / 2)), Rect2(x - 3, y - 3, w + 6, h + 6))
+	_batch.draw_style_box(_box(Color("4a3650"), int(h / 2)), Rect2(x, y, w, h))
 	if gh > f:
-		draw_style_box(_box(Color("f3e8c6"), int(h / 2)), Rect2(x, y, w * gh, h))
+		_batch.draw_style_box(_box(Color("f3e8c6"), int(h / 2)), Rect2(x, y, w * gh, h))
 	if f > 0.0:
-		draw_style_box(_box(col, int(h / 2)), Rect2(x, y, maxf(w * f, h), h))
+		_batch.draw_style_box(_box(col, int(h / 2)), Rect2(x, y, maxf(w * f, h), h))
 
-func _draw() -> void:
+func _paint() -> void:
 	# FPS counter (top-right corner)
 	var fs := get_viewport_rect().size
-	draw_string(ThemeDB.fallback_font, Vector2(fs.x * 0.5 - 50 if Mobile.on() else fs.x - 290, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
+	_batch.draw_string(ThemeDB.fallback_font, Vector2(fs.x * 0.5 - 50 if Mobile.on() else fs.x - 290, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
 	if player == null:
 		return
 	var st: PlayerState = player.state
@@ -249,33 +257,33 @@ func _draw() -> void:
 	_bar(30, 18, 170, 16, f, Color(0.9, 0.235 * pulse, 0.196) if low else Color("cf4b3a"), ghost)
 	if GameFlow.editor:   # web: "EDITOR MODE" under the health bar
 		var tf := ThemeDB.fallback_font
-		draw_string_outline(tf, Vector2(30, 77), "EDITOR MODE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, INK)
-		draw_string(tf, Vector2(30, 77), "EDITOR MODE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("8fd3df"))
+		_batch.draw_string_outline(tf, Vector2(30, 77), "EDITOR MODE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, INK)
+		_batch.draw_string(tf, Vector2(30, 77), "EDITOR MODE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("8fd3df"))
 	# attack button
 	var c := _btn_center()
 	var pressed := _finger != -1
-	ControlLayout.scale_around(self, c)
-	draw_circle(c, 38, Color(1, 1, 1, 0.28 if pressed else 0.14))
-	draw_arc(c, 38, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
-	draw_string(ThemeDB.fallback_font, c + Vector2(-30, 5), "Attack", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1, 1, 1, 0.8))
-	ControlLayout.scale_around(self, _lock_center())
+	ControlLayout.scale_around(_batch, c)
+	_batch.draw_circle(c, 38, Color(1, 1, 1, 0.28 if pressed else 0.14))
+	_batch.draw_arc(c, 38, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
+	_batch.draw_string(ThemeDB.fallback_font, c + Vector2(-30, 5), "Attack", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1, 1, 1, 0.8))
+	ControlLayout.scale_around(_batch, _lock_center())
 	_draw_lock()
 	var dc := _dash_center()
 	var dp := _dash_finger != -1
-	ControlLayout.scale_around(self, dc)
-	draw_circle(dc, 30, Color(0.49, 0.41, 0.63, 0.55 if dp else 0.35))
-	draw_arc(dc, 30, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
-	draw_string(ThemeDB.fallback_font, dc + Vector2(-30, 5), "Dash", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1, 1, 1, 0.8))
-	draw_set_transform(Vector2.ZERO)
+	ControlLayout.scale_around(_batch, dc)
+	_batch.draw_circle(dc, 30, Color(0.49, 0.41, 0.63, 0.55 if dp else 0.35))
+	_batch.draw_arc(dc, 30, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
+	_batch.draw_string(ThemeDB.fallback_font, dc + Vector2(-30, 5), "Dash", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1, 1, 1, 0.8))
+	_batch.draw_set_transform(Vector2.ZERO)
 	if _talk != null:
 		_draw_talk()
-		draw_set_transform(Vector2.ZERO)
+		_batch.draw_set_transform(Vector2.ZERO)
 	if _toast_t > 0.0:
 		var vs := get_viewport_rect().size
-		draw_string(ThemeDB.fallback_font, Vector2(0, 70), _toast, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 18, Color(1, 0.97, 0.86, clampf(_toast_t, 0.0, 1.0)))
+		_batch.draw_string(ThemeDB.fallback_font, Vector2(0, 70), _toast, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 18, Color(1, 0.97, 0.86, clampf(_toast_t, 0.0, 1.0)))
 	if _fade > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(0.07, 0.05, 0.04, minf(1.0, _fade)))
+		_batch.draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(0.07, 0.05, 0.04, minf(1.0, _fade)))
 	if st.hp <= 0:
 		var s := get_viewport_rect().size
-		draw_rect(Rect2(Vector2.ZERO, s), Color(0.18, 0.14, 0.09, 0.45))
-		draw_string(ThemeDB.fallback_font, Vector2(0, s.y / 2 + 12), "You fell...", HORIZONTAL_ALIGNMENT_CENTER, s.x, 34, Color("f3e8c6"))
+		_batch.draw_rect(Rect2(Vector2.ZERO, s), Color(0.18, 0.14, 0.09, 0.45))
+		_batch.draw_string(ThemeDB.fallback_font, Vector2(0, s.y / 2 + 12), "You fell...", HORIZONTAL_ALIGNMENT_CENTER, s.x, 34, Color("f3e8c6"))

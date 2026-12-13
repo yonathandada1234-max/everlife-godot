@@ -11,6 +11,14 @@ var _close_button: Button
 var _info: Control
 var _picked := ""
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -133,23 +141,23 @@ func _process(_dt: float) -> void:
 	queue_redraw()
 
 ## Web drawWMBtn().
-func _draw() -> void:
+func _paint() -> void:
 	if _screen.visible or not _has_button():
 		return
 	var c := _center()
-	ControlLayout.scale_around(self, c, Mobile.ui_k())
-	draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
-	draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
+	ControlLayout.scale_around(_batch, c, Mobile.ui_k())
+	_batch.draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
+	_batch.draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
 	var p := PackedVector2Array()
 	for q in [[-11, -8], [-4, -10], [4, -7], [11, -9], [11, 8], [4, 10], [-4, 7], [-11, 9]]:
 		p.append(c + Vector2(q[0], q[1]))
-	draw_colored_polygon(p, Color("ead7a6"))
+	_batch.draw_colored_polygon(p, Color("ead7a6"))
 	p.append(p[0])
-	draw_polyline(p, INK, 1.8)
-	draw_line(c + Vector2(-4, -10), c + Vector2(-4, 7), INK, 1.6)
-	draw_line(c + Vector2(4, -7), c + Vector2(4, 10), INK, 1.6)
-	draw_line(c + Vector2(5, -3), c + Vector2(9, 1), Color("cf4b3a"), 2.2)
-	draw_line(c + Vector2(9, -3), c + Vector2(5, 1), Color("cf4b3a"), 2.2)
+	_batch.draw_polyline(p, INK, 1.8)
+	_batch.draw_line(c + Vector2(-4, -10), c + Vector2(-4, 7), INK, 1.6)
+	_batch.draw_line(c + Vector2(4, -7), c + Vector2(4, 10), INK, 1.6)
+	_batch.draw_line(c + Vector2(5, -3), c + Vector2(9, 1), Color("cf4b3a"), 2.2)
+	_batch.draw_line(c + Vector2(9, -3), c + Vector2(5, 1), Color("cf4b3a"), 2.2)
 	if not _story().map_seen:
-		draw_circle(c + Vector2(14, -14), 6.0, Color("cf4b3a"))
-		draw_arc(c + Vector2(14, -14), 6.0, 0, TAU, 16, INK, 2.0)
+		_batch.draw_circle(c + Vector2(14, -14), 6.0, Color("cf4b3a"))
+		_batch.draw_arc(c + Vector2(14, -14), 6.0, 0, TAU, 16, INK, 2.0)

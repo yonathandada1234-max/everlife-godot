@@ -21,6 +21,14 @@ static func spawn(parent: Node, at: Vector2, item: String, dropper: Node = null)
 	parent.add_child(d)
 	return d
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	add_to_group("drops")
 
@@ -48,31 +56,31 @@ func _process(_dt: float) -> void:
 	if ViewUtil.near_view(self, global_position, 60.0):
 		queue_redraw()
 
-func _draw() -> void:
+func _paint() -> void:
 	if id == "branch":
-		draw_set_transform(Vector2(0, 1), 0, Vector2(1, 4.0 / 15.0))
-		draw_circle(Vector2.ZERO, 15.0, Color(INK, 0.2))
-		draw_set_transform(Vector2.ZERO, _rot)
+		_batch.draw_set_transform(Vector2(0, 1), 0, Vector2(1, 4.0 / 15.0))
+		_batch.draw_circle(Vector2.ZERO, 15.0, Color(INK, 0.2))
+		_batch.draw_set_transform(Vector2.ZERO, _rot)
 		for s in [[-15, 0, 15, -1, 3.4], [3, -1, 9, -8, 2.2], [-6, 0, -11, -5, 1.8]]:
-			draw_line(Vector2(s[0], s[1]), Vector2(s[2], s[3]), INK, s[4] + 2.6, true)
-			draw_line(Vector2(s[0], s[1]), Vector2(s[2], s[3]), Color("8a6a44"), s[4], true)
-		draw_circle(Vector2(11, -10), 3.0, Color("7fa856"))
+			_batch.draw_line(Vector2(s[0], s[1]), Vector2(s[2], s[3]), INK, s[4] + 2.6, true)
+			_batch.draw_line(Vector2(s[0], s[1]), Vector2(s[2], s[3]), Color("8a6a44"), s[4], true)
+		_batch.draw_circle(Vector2(11, -10), 3.0, Color("7fa856"))
 		return
 	var luz := id == "luz"
 	var sz := 22.0 if luz or id == "coal" else 26.0
 	var now := Time.get_ticks_msec()
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
-	draw_circle(Vector2.ZERO, 7.0 if luz else 9.0, Color(INK, 0.22))
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
+	_batch.draw_circle(Vector2.ZERO, 7.0 if luz else 9.0, Color(INK, 0.22))
 	var fall := 0.0
 	if fall_h > 0.0:
 		var k := minf(1.0, fall_t / 0.42)
 		fall = (1.0 - k * k) * fall_h
-	draw_set_transform(Vector2(0, -fall))
+	_batch.draw_set_transform(Vector2(0, -fall))
 	if luz:
 		var t := fmod(now / 1000.0 + position.x * 0.017, 2.6)
 		if t < 0.3:
 			var rr := 3.0 + 6.0 * (t / 0.3)
 			var col := Color(1.0, 0.97, 0.86, 1.0 - t / 0.3)
-			draw_line(Vector2(-rr, -30), Vector2(rr, -30), col, 2.0)
-			draw_line(Vector2(0, -30 - rr), Vector2(0, -30 + rr), col, 2.0)
-	draw_texture_rect(CrystalUI.icon(id), Rect2(-sz / 2, -sz - 4 + sin(now / 300.0 + position.x) * 2.0, sz, sz), false)
+			_batch.draw_line(Vector2(-rr, -30), Vector2(rr, -30), col, 2.0)
+			_batch.draw_line(Vector2(0, -30 - rr), Vector2(0, -30 + rr), col, 2.0)
+	_batch.draw_texture_rect(CrystalUI.icon(id), Rect2(-sz / 2, -sz - 4 + sin(now / 300.0 + position.x) * 2.0, sz, sz), false)

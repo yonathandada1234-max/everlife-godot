@@ -18,6 +18,14 @@ var near := false
 var _second := true   # web PDA.v2: the second line was already spoken
 var world: Node
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _local_origin() -> Vector2:
 	return Vector2(112, -70 - (-19))  # PDA relative to this node (node y = CV.y-19)
 
@@ -51,17 +59,17 @@ func _oval(c: Vector2, rx: float, ry: float, col: Color, rot: float = 0.0, outli
 	for i in 20:
 		var a := TAU * i / 20.0
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry).rotated(rot))
-	draw_colored_polygon(pts, col)
+	_batch.draw_colored_polygon(pts, col)
 	if outline > 0.0:
 		var l := pts.duplicate()
 		l.append(pts[0])
-		draw_polyline(l, INK, outline)
+		_batch.draw_polyline(l, INK, outline)
 
 func _flap() -> float:
 	var t := Time.get_ticks_msec() / 1000.0
 	return maxf(0.0, sin(t * 17.0) * 0.6 + sin(t * 7.3) * 0.5)
 
-func _draw() -> void:
+func _paint() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var br := sin(t * 1.6) * 0.8
 	var p := _player()
@@ -69,37 +77,37 @@ func _draw() -> void:
 	if p != null:
 		lk = clampf((p.global_position.x - (cv.x + 112.0)) / 120.0, -1.0, 1.0)
 	var o := _local_origin()
-	draw_set_transform(o, 0, Vector2.ONE)
+	_batch.draw_set_transform(o, 0, Vector2.ONE)
 	# legs dangling over the edge
 	for l in [[-6.0, sin(t * 1.3) * 2.0], [6.0, sin(t * 1.3 + 2.0) * 2.0]]:
 		var a := Vector2(l[0], -4)
 		var b := Vector2(l[0] + l[1], 12)
-		draw_line(a, b, INK, 7.0)
-		draw_line(a, b, RB2, 4.4)
+		_batch.draw_line(a, b, INK, 7.0)
+		_batch.draw_line(a, b, RB2, 4.4)
 		_oval(Vector2(l[0] + l[1], 14), 4.4, 2.6, DARK, 0.0, 0.0)
-	draw_set_transform(o + Vector2(0, br * 0.3), 0, Vector2.ONE)
-	SkelArt.poly(self, [[-13, 0], [-11, -26], [-6, -31], [6, -31], [11, -26], [13, 0]], RB)
-	SkelArt.poly(self, [[-14, -3], [14, -3], [14, 2], [-14, 2]], RB2)
-	draw_polyline(PackedVector2Array([Vector2(-6, -31), Vector2(2, -14), Vector2(6, -31)]), RB2, 1.6)
-	draw_circle(Vector2(2, -14), 1.8, Color("c9a24a"))
+	_batch.draw_set_transform(o + Vector2(0, br * 0.3), 0, Vector2.ONE)
+	SkelArt.poly(_batch, [[-13, 0], [-11, -26], [-6, -31], [6, -31], [11, -26], [13, 0]], RB)
+	SkelArt.poly(_batch, [[-14, -3], [14, -3], [14, 2], [-14, 2]], RB2)
+	_batch.draw_polyline(PackedVector2Array([Vector2(-6, -31), Vector2(2, -14), Vector2(6, -31)]), RB2, 1.6)
+	_batch.draw_circle(Vector2(2, -14), 1.8, Color("c9a24a"))
 	for s2 in [-1.0, 1.0]:
 		var pts := PackedVector2Array([Vector2(s2 * 10, -26), Vector2(s2 * 12, -12), Vector2(s2 * 6, -4)])
-		draw_polyline(pts, INK, 6.6)
-		draw_polyline(pts, RB, 4.0)
-		SkelArt.oval(self, s2 * 5.5, -3.5, 3.2, 3.0, DARK)
+		_batch.draw_polyline(pts, INK, 6.6)
+		_batch.draw_polyline(pts, RB, 4.0)
+		SkelArt.oval(_batch, s2 * 5.5, -3.5, 3.2, 3.0, DARK)
 	var tk := 0.0
 	if say > 0.0:
 		tk = _flap()
-	draw_set_transform(o + Vector2(0, br * 0.3) + Vector2(lk * 1.5, br * 0.4 + (sin(t * 5.0) * 0.8 if tk > 0.0 else 0.0)), 0, Vector2.ONE)
-	SkelArt.oval(self, -11, -50, 5.5, 5.5, DARK)
-	SkelArt.oval(self, 11, -50, 5.5, 5.5, DARK)
+	_batch.draw_set_transform(o + Vector2(0, br * 0.3) + Vector2(lk * 1.5, br * 0.4 + (sin(t * 5.0) * 0.8 if tk > 0.0 else 0.0)), 0, Vector2.ONE)
+	SkelArt.oval(_batch, -11, -50, 5.5, 5.5, DARK)
+	SkelArt.oval(_batch, 11, -50, 5.5, 5.5, DARK)
 	_oval(Vector2(0, -41), 13.5, 12.0, FUR)
 	for e in [-1.0, 1.0]:
 		_oval(Vector2(e * 5.2 + lk * 1.2, -42), 4.2, 5.6, DARK, e * -0.5, 0.0)
 		if fmod(t, 5.0) < 0.12:
-			draw_line(Vector2(e * 5.2 + lk * 1.2 - 1.6, -42.5), Vector2(e * 5.2 + lk * 1.2 + 1.6, -42.5), FUR, 1.3)
+			_batch.draw_line(Vector2(e * 5.2 + lk * 1.2 - 1.6, -42.5), Vector2(e * 5.2 + lk * 1.2 + 1.6, -42.5), FUR, 1.3)
 		else:
-			draw_circle(Vector2(e * 5.2 + lk * 2.0, -42.5), 1.5, Color.WHITE)
+			_batch.draw_circle(Vector2(e * 5.2 + lk * 2.0, -42.5), 1.5, Color.WHITE)
 	_oval(Vector2(lk * 1.5, -36.5), 2.6, 1.8, DARK, 0.0, 0.0)
 	if tk > 0.0:
 		_oval(Vector2(lk * 1.5, -33.3), 2.0, 0.4 + tk * 1.8, Color("5a2a22"), 0.0, 0.0)
@@ -108,8 +116,8 @@ func _draw() -> void:
 		for i in 9:
 			var u := i / 8.0
 			q.append(Vector2(lk * 1.5 - 2.5, -33.5) * (1 - u) * (1 - u) + Vector2(lk * 1.5, -32.3) * 2 * u * (1 - u) + Vector2(lk * 1.5 + 2.5, -33.5) * u * u)
-		draw_polyline(q, INK, 1.2)
-	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		_batch.draw_polyline(q, INK, 1.2)
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if say > 0.0:
 		_bubble(o)
 
@@ -139,10 +147,10 @@ func _bubble(o: Vector2) -> void:
 	sb.border_color = Color(INK, a)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(8)
-	draw_style_box(sb, Rect2(bx, by, w, 26))
+	_batch.draw_style_box(sb, Rect2(bx, by, w, 26))
 	if tail:
 		var ex := bx if right else bx + w
 		var sd := -1.0 if right else 1.0
-		draw_colored_polygon(PackedVector2Array([Vector2(ex - sd, by + 8), Vector2(ex + sd * 8, by + 16), Vector2(ex - sd, by + 17)]), col)
-		draw_polyline(PackedVector2Array([Vector2(ex - sd, by + 8), Vector2(ex + sd * 8, by + 16), Vector2(ex - sd, by + 17)]), Color(INK, a), 2.0)
-	draw_string(font, Vector2(bx, by + 18.5), tx, HORIZONTAL_ALIGNMENT_CENTER, w, 15, Color(INK, a))
+		_batch.draw_colored_polygon(PackedVector2Array([Vector2(ex - sd, by + 8), Vector2(ex + sd * 8, by + 16), Vector2(ex - sd, by + 17)]), col)
+		_batch.draw_polyline(PackedVector2Array([Vector2(ex - sd, by + 8), Vector2(ex + sd * 8, by + 16), Vector2(ex - sd, by + 17)]), Color(INK, a), 2.0)
+	_batch.draw_string(font, Vector2(bx, by + 18.5), tx, HORIZONTAL_ALIGNMENT_CENTER, w, 15, Color(INK, a))

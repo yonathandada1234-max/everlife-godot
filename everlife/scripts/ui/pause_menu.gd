@@ -7,6 +7,14 @@ const INK := Color("2e2418")
 var player: Node
 var _cover: Control = null
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -127,10 +135,10 @@ func _leave() -> void:
 	DialogBox.is_open = false
 	GameFlow.go(get_tree(), GameFlow.HOME)
 
-func _draw() -> void:
+func _paint() -> void:
 	var c := _center()
-	ControlLayout.scale_around(self, c, Mobile.ui_k())
-	draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
-	draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
-	draw_rect(Rect2(c.x - 7, c.y - 8, 5, 16), INK)
-	draw_rect(Rect2(c.x + 2, c.y - 8, 5, 16), INK)
+	ControlLayout.scale_around(_batch, c, Mobile.ui_k())
+	_batch.draw_circle(c, 20.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.9))
+	_batch.draw_arc(c, 20.0, 0, TAU, 32, INK, 3.5)
+	_batch.draw_rect(Rect2(c.x - 7, c.y - 8, 5, 16), INK)
+	_batch.draw_rect(Rect2(c.x + 2, c.y - 8, 5, 16), INK)

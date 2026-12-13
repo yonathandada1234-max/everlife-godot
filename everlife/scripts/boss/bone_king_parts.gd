@@ -24,7 +24,8 @@ func _process(_dt: float) -> void:
 	if not is_instance_valid(boss):
 		return
 	_hammer.position = Vector2(boss.hammer.x, maxf(boss.hammer.y, boss.global_position.y + 1.0))
-	_hammer.queue_redraw()
-	_warn.queue_redraw()
+	if ViewUtil.near_view(self, boss.global_position, 800.0):   # far away: nobody sees them
+		_hammer.queue_redraw()
+		_warn.queue_redraw()
 	if throne and ViewUtil.near_view(self, BoneKing.HOME, 200.0):
 		_throne.queue_redraw()

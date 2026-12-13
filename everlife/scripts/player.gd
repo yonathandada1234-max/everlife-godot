@@ -38,6 +38,14 @@ var abilities := AbilityCaster.new()
 var slip := 0.0
 var slip_vel := Vector2.ZERO
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	add_to_group("players")
 	spawn_pos = global_position
@@ -271,7 +279,7 @@ func _step_sound() -> void:
 		for world in get_tree().get_nodes_in_group("worlds"):
 			Snd.play("step_" + world.step_surface(global_position))
 
-func _draw() -> void:
+func _paint() -> void:
 	var pose := PlayerArt.pose(state.bag, face_side, walk, moving_blend, atk, facing)
 	pose["chv"] = chv
-	PlayerArt.draw(self, pose)
+	PlayerArt.draw(_batch, pose)

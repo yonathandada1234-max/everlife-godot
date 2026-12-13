@@ -118,7 +118,7 @@ func _on_landed(_q: Node2D) -> void:
 	pass
 
 # ---- Look: port of drawF() ----
-func _draw() -> void:
+func _paint() -> void:
 	if hp <= 0:
 		draw_dead_pile()
 		return
@@ -135,33 +135,33 @@ func _draw() -> void:
 		for i in 13:
 			var an := a0 - 1.2 + 2.4 * i / 12.0
 			pts.append(Vector2(cos(an) * 66.0, sin(an) * 66.0 * TILT))
-		draw_colored_polygon(pts, Color(0.8, 0.27, 0.2, 0.15 + (0.4 - t) * 1.05))
+		_batch.draw_colored_polygon(pts, Color(0.8, 0.27, 0.2, 0.15 + (0.4 - t) * 1.05))
 		var edge := PackedVector2Array(pts)
 		edge.append(pts[0])
-		draw_polyline(edge, Color(0.8, 0.27, 0.2, 0.7), 2.5)
+		_batch.draw_polyline(edge, Color(0.8, 0.27, 0.2, 0.7), 2.5)
 	draw_shadow(15.0)
 	for sgn in [-1.0, 1.0]:
-		SkelArt.bone_leg(self, sgn * 3.0, walk, sgn, f, C, mvb)
+		SkelArt.bone_leg(_batch, sgn * 3.0, walk, sgn, f, C, mvb)
 	var lean := (-f * 0.1) if wd else ((f * 0.15 * sin(PI * (1.0 - t / SWING_TIME))) if swg else f * 0.06 * mvb)
 	var body := Transform2D(0.0, Vector2(0, bob + (1.5 if wd else 0.0))) * Transform2D(lean, Vector2.ZERO)
-	draw_set_transform_matrix(body)
+	_batch.draw_set_transform_matrix(body)
 	var bkx := -f * 5.0 - sin(walk) * 4.0 * mvb + (f * 4.0 if wd else (-f * 4.0 if swg else 0.0))
 	var bky := -22.0 if wd else -17.0
-	SkelArt.j_limb(self, -f * 3.0, -31.0, bkx, bky, C, f, 1.0, 2.0 + sin(walk) * 0.8 * mvb)
-	SkelArt.poly(self, [[-7, -34], [7, -34], [5, -16], [-5, -16]], C)
+	SkelArt.j_limb(_batch, -f * 3.0, -31.0, bkx, bky, C, f, 1.0, 2.0 + sin(walk) * 0.8 * mvb)
+	SkelArt.poly(_batch, [[-7, -34], [7, -34], [5, -16], [-5, -16]], C)
 	for y in [-30.0, -26.0, -22.0]:
-		draw_line(Vector2(-6, y), Vector2(6, y), INK, 1.5)
-	draw_set_transform_matrix(body * SkelArt.head_xform(f, tt, iw, mvb))
-	SkelArt.skel_head(self, C, tt, 2.5 if wd else -1.0)
-	SkelArt.poly(self, [[-11, -47], [-9, -58], [0, -61], [9, -58], [11, -47], [0, -50]], Color("7a7f84"))
+		_batch.draw_line(Vector2(-6, y), Vector2(6, y), INK, 1.5)
+	_batch.draw_set_transform_matrix(body * SkelArt.head_xform(f, tt, iw, mvb))
+	SkelArt.skel_head(_batch, C, tt, 2.5 if wd else -1.0)
+	SkelArt.poly(_batch, [[-11, -47], [-9, -58], [0, -61], [9, -58], [11, -47], [0, -50]], Color("7a7f84"))
 	var eye := Color("d2503a") if wd else INK
 	if DayNight.night > 0.5:   # the eyes of the dead glow at night
-		draw_circle(Vector2(-4, -45), 5.4, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
-		draw_circle(Vector2(4, -45), 5.4, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
+		_batch.draw_circle(Vector2(-4, -45), 5.4, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
+		_batch.draw_circle(Vector2(4, -45), 5.4, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
 		eye = eye if wd else Color("ffb347")
-	draw_circle(Vector2(-4, -45), 2.6, eye)
-	draw_circle(Vector2(4, -45), 2.6, eye)
-	draw_set_transform_matrix(body)
+	_batch.draw_circle(Vector2(-4, -45), 2.6, eye)
+	_batch.draw_circle(Vector2(4, -45), 2.6, eye)
+	_batch.draw_set_transform_matrix(body)
 	var a := (0.5 + sin(tt * 2.4) * 0.05 * iw) if f > 0 else (PI - 0.5 - sin(tt * 2.4) * 0.05 * iw)
 	if wd:
 		a = -1.4 if f > 0 else -1.74
@@ -171,9 +171,9 @@ func _draw() -> void:
 	var shy := -31.0
 	var hx := shx + cos(a) * 11.0
 	var hy := shy + sin(a) * 11.0 * TILT
-	SkelArt.j_limb(self, shx, shy, hx, hy, C, f, 1.0, 2.5 + (1.6 if swg else 0.0) + sin(tt * 2.4) * 0.4 * iw)
-	SkelArt.held_sword(self, hx, hy, a, 30.0, Color("cfd2d0"))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	SkelArt.j_limb(_batch, shx, shy, hx, hy, C, f, 1.0, 2.5 + (1.6 if swg else 0.0) + sin(tt * 2.4) * 0.4 * iw)
+	SkelArt.held_sword(_batch, hx, hy, a, 30.0, Color("cfd2d0"))
+	_batch.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if swg:  # slash arc
 		var al := minf(1.0, t * 8.0)
 		var b := atan2(ay, ax)
@@ -182,6 +182,6 @@ func _draw() -> void:
 		for i in 17:
 			var an := b - 1.2 + 2.4 * p * i / 16.0
 			arc.append(Vector2(cos(an) * 52.0, -20.0 + sin(an) * 52.0 * TILT))
-		draw_polyline(arc, Color(INK, al), 10.0)
-		draw_polyline(arc, Color(Color("f6ecc8"), al), 5.0)
+		_batch.draw_polyline(arc, Color(INK, al), 10.0)
+		_batch.draw_polyline(arc, Color(Color("f6ecc8"), al), 5.0)
 	draw_bar(-72.0)

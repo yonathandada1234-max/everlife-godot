@@ -30,6 +30,14 @@ var quiet_hit := false
 var last_hit_by: Node = null
 var status := EnemyStatus.new()
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	add_to_group("animals")
 	max_hp = 30 if deer else 10
@@ -172,18 +180,18 @@ func _process(_dt: float) -> void:
 	if not Mobile.rest() and ViewUtil.near_view(self, global_position, 80.0):
 		queue_redraw()
 
-func _draw() -> void:
+func _paint() -> void:
 	if deer:
-		AnimalArt.deer(self, Vector2.ZERO, buck, sleep, moving, fl > 0.0, walk, fs)
+		AnimalArt.deer(_batch, Vector2.ZERO, buck, sleep, moving, fl > 0.0, walk, fs)
 	else:
-		AnimalArt.rabbit(self, sleep, moving, fl > 0.0, walk, fs)
+		AnimalArt.rabbit(_batch, sleep, moving, fl > 0.0, walk, fs)
 	if sleep:
 		var z := fmod(Time.get_ticks_msec() / 1400.0 + _phase, 1.0)
 		var at := Vector2(-14 + 6 + z * 8.0, -28 - z * 14.0)
-		draw_string_outline(MenuStyle.FONT_TEXT, at, "z", HORIZONTAL_ALIGNMENT_CENTER, 28, 15, 3, Color(INK, 1.0 - z))
-		draw_string(MenuStyle.FONT_TEXT, at, "z", HORIZONTAL_ALIGNMENT_CENTER, 28, 15, Color(Color("f3e8c6"), 1.0 - z))
+		_batch.draw_string_outline(MenuStyle.FONT_TEXT, at, "z", HORIZONTAL_ALIGNMENT_CENTER, 28, 15, 3, Color(INK, 1.0 - z))
+		_batch.draw_string(MenuStyle.FONT_TEXT, at, "z", HORIZONTAL_ALIGNMENT_CENTER, 28, 15, Color(Color("f3e8c6"), 1.0 - z))
 	if hp < max_hp:
 		var y := -60.0 if deer else -34.0
-		draw_rect(Rect2(-15, y - 2, 30, 8), INK)
-		draw_rect(Rect2(-13, y, 26, 4), Color("6b3a3a"))
-		draw_rect(Rect2(-13, y, 26.0 * maxi(0, hp) / max_hp, 4), Color("cf4b3a"))
+		_batch.draw_rect(Rect2(-15, y - 2, 30, 8), INK)
+		_batch.draw_rect(Rect2(-13, y, 26, 4), Color("6b3a3a"))
+		_batch.draw_rect(Rect2(-13, y, 26.0 * maxi(0, hp) / max_hp, 4), Color("cf4b3a"))

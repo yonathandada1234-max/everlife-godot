@@ -107,7 +107,7 @@ func _physics_process(dt: float) -> void:
 			cd = 1.15 + randf() * 0.5
 
 # ---- Look: port of drawEnemy() + drawTele() ----
-func _draw() -> void:
+func _paint() -> void:
 	if hp <= 0:
 		draw_dead_pile()
 		return
@@ -120,47 +120,47 @@ func _draw() -> void:
 	if aim:  # web drawTele: dashed red aim line
 		var col := Color(0.8, 0.27, 0.2, 0.3 + (0.8 - t) * 0.6)
 		var end := Vector2(ax * 320.0, ay * 320.0 * TILT)
-		draw_dashed_line(Vector2.ZERO, end, col, 5.0, 12.0)
+		_batch.draw_dashed_line(Vector2.ZERO, end, col, 5.0, 12.0)
 	draw_shadow(14.0)
 	for sgn in [-1.0, 1.0]:
-		SkelArt.bone_leg(self, sgn * 3.0, walk, sgn, f, C, mvb)
+		SkelArt.bone_leg(_batch, sgn * 3.0, walk, sgn, f, C, mvb)
 	var body := Transform2D(0.0, Vector2(0, bob)) * Transform2D(f * (0.06 * mvb - (0.05 if aim else 0.0)), Vector2.ZERO)
-	draw_set_transform_matrix(body)
+	_batch.draw_set_transform_matrix(body)
 	var pull := (7.0 + sin(tt * 40.0) * 0.4) if aim else 0.0
 	var bx := f * 6.0
 	var by := -28.0 + sin(tt * 2.6 - 0.4) * 0.8 * iw
 	var sx := bx + f * (5.0 - pull)
 	if aim:
-		SkelArt.j_limb(self, -f * 3.0, -31.0, sx, by, C, f, 1.0, 4.0)
-		SkelArt.oval(self, sx, by, 2.2, 2.2, C)
+		SkelArt.j_limb(_batch, -f * 3.0, -31.0, sx, by, C, f, 1.0, 4.0)
+		SkelArt.oval(_batch, sx, by, 2.2, 2.2, C)
 	else:
-		SkelArt.j_limb(self, -f * 3.0, -31.0, -f * 5.0 - sin(walk) * 4.0 * mvb, -17.0 + sin(tt * 2.6) * 0.5 * iw, C, f, 1.0, 2.0 + sin(walk) * 0.8 * mvb)
-	SkelArt.poly(self, [[-7, -34], [7, -34], [5, -16], [-5, -16]], C)
+		SkelArt.j_limb(_batch, -f * 3.0, -31.0, -f * 5.0 - sin(walk) * 4.0 * mvb, -17.0 + sin(tt * 2.6) * 0.5 * iw, C, f, 1.0, 2.0 + sin(walk) * 0.8 * mvb)
+	SkelArt.poly(_batch, [[-7, -34], [7, -34], [5, -16], [-5, -16]], C)
 	for y in [-30.0, -26.0, -22.0]:
-		draw_line(Vector2(-6, y), Vector2(6, y), INK, 1.5)
-	draw_set_transform_matrix(body * SkelArt.head_xform(f, tt, iw, mvb))
-	SkelArt.skel_head(self, C, tt, 0.0 if aim else -1.0)
+		_batch.draw_line(Vector2(-6, y), Vector2(6, y), INK, 1.5)
+	_batch.draw_set_transform_matrix(body * SkelArt.head_xform(f, tt, iw, mvb))
+	SkelArt.skel_head(_batch, C, tt, 0.0 if aim else -1.0)
 	var eye := Color("d2503a") if aim else INK
 	if DayNight.night > 0.5:
-		draw_circle(Vector2(-4, -47), 5.6, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
-		draw_circle(Vector2(4, -47), 5.6, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
+		_batch.draw_circle(Vector2(-4, -47), 5.6, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
+		_batch.draw_circle(Vector2(4, -47), 5.6, Color(1.0, 140 / 255.0, 60 / 255.0, 0.35))
 		eye = eye if aim else Color("ffb347")
-	draw_circle(Vector2(-4, -47), 2.8, eye)
-	draw_circle(Vector2(4, -47), 2.8, eye)
+	_batch.draw_circle(Vector2(-4, -47), 2.8, eye)
+	_batch.draw_circle(Vector2(4, -47), 2.8, eye)
 	# bow (in body space, mirrored by facing)
-	draw_set_transform_matrix(body * Transform2D(Vector2(f, 0), Vector2(0, 1), Vector2(bx, by)))
+	_batch.draw_set_transform_matrix(body * Transform2D(Vector2(f, 0), Vector2(0, 1), Vector2(bx, by)))
 	var arc := PackedVector2Array()
 	for i in 13:
 		var an := -1.2 + 2.4 * i / 12.0
 		arc.append(Vector2(cos(an) * 14.0, sin(an) * 14.0))
-	draw_polyline(arc, INK, 3.5)
-	draw_polyline(PackedVector2Array([Vector2(5, -13), Vector2(5 - pull, 0), Vector2(5, 13)]), INK, 1.0)
+	_batch.draw_polyline(arc, INK, 3.5)
+	_batch.draw_polyline(PackedVector2Array([Vector2(5, -13), Vector2(5 - pull, 0), Vector2(5, 13)]), INK, 1.0)
 	if aim:
-		draw_line(Vector2(5 - pull, 0), Vector2(19, 0), INK, 3.0)
-		draw_line(Vector2(5 - pull, 0), Vector2(19, 0), Color("8a6a44"), 1.4)
-		SkelArt.poly(self, [[19, -2.6], [24, 0], [19, 2.6]], Color("cfd2d0"))
-	draw_set_transform_matrix(body)
-	SkelArt.j_limb(self, f * 4.0, -31.0, bx + f * 14.0, by, C, f, 1.0, 3.0)
-	SkelArt.oval(self, bx + f * 14.0, by, 2.3, 2.3, C)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		_batch.draw_line(Vector2(5 - pull, 0), Vector2(19, 0), INK, 3.0)
+		_batch.draw_line(Vector2(5 - pull, 0), Vector2(19, 0), Color("8a6a44"), 1.4)
+		SkelArt.poly(_batch, [[19, -2.6], [24, 0], [19, 2.6]], Color("cfd2d0"))
+	_batch.draw_set_transform_matrix(body)
+	SkelArt.j_limb(_batch, f * 4.0, -31.0, bx + f * 14.0, by, C, f, 1.0, 3.0)
+	SkelArt.oval(_batch, bx + f * 14.0, by, 2.3, 2.3, C)
+	_batch.draw_set_transform_matrix(Transform2D.IDENTITY)
 	draw_bar(-70.0)

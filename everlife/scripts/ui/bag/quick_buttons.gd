@@ -5,6 +5,14 @@ extends Control
 const INK := Color("2e2418")
 var player: Node
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	add_to_group("layout_users")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -32,7 +40,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func _process(_dt: float) -> void:
 	queue_redraw()
 
-func _draw() -> void:
+func _paint() -> void:
 	if player == null:
 		return
 	var bag: Inventory = player.state.bag
@@ -41,10 +49,10 @@ func _draw() -> void:
 		if id == null or bag.count(id) <= 0:
 			continue
 		var c := _center(i)
-		ControlLayout.scale_around(self, c)
-		draw_circle(c, 22.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.92))
-		draw_arc(c, 22.0, 0, TAU, 32, INK, 3.5)
-		draw_texture_rect(CrystalUI.icon(id), Rect2(c.x - 15, c.y - 16, 30, 30), false)
-		draw_string_outline(ThemeDB.fallback_font, c + Vector2(0, 21), str(bag.count(id)), HORIZONTAL_ALIGNMENT_RIGHT, 22, 16, 6, INK)
-		draw_string(ThemeDB.fallback_font, c + Vector2(0, 21), str(bag.count(id)), HORIZONTAL_ALIGNMENT_RIGHT, 22, 16, Color("fff7dc"))
-		draw_set_transform(Vector2.ZERO)
+		ControlLayout.scale_around(_batch, c)
+		_batch.draw_circle(c, 22.0, Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.92))
+		_batch.draw_arc(c, 22.0, 0, TAU, 32, INK, 3.5)
+		_batch.draw_texture_rect(CrystalUI.icon(id), Rect2(c.x - 15, c.y - 16, 30, 30), false)
+		_batch.draw_string_outline(ThemeDB.fallback_font, c + Vector2(0, 21), str(bag.count(id)), HORIZONTAL_ALIGNMENT_RIGHT, 22, 16, 6, INK)
+		_batch.draw_string(ThemeDB.fallback_font, c + Vector2(0, 21), str(bag.count(id)), HORIZONTAL_ALIGNMENT_RIGHT, 22, 16, Color("fff7dc"))
+		_batch.draw_set_transform(Vector2.ZERO)

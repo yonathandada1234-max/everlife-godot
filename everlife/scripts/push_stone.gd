@@ -32,6 +32,14 @@ var world: Node       # forest_world.gd
 var prio := 10
 var button_kind := "push"
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
+
+func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
 func _ready() -> void:
 	add_to_group("interactables")
 	collision_layer = 1
@@ -158,41 +166,41 @@ func _rock_hits() -> void:
 		o.last_hit_by = pusher
 		o.hit_by_rock(hit_dmg, Vector2(ux, uy), big)
 
-func _draw() -> void:
+func _paint() -> void:
 	var sc := 1.36 if big else 0.44
 	var off := Vector2(sin(Time.get_ticks_msec() / 25.0) * 2.5 if shake > 0.0 else 0.0, 0)
-	draw_set_transform(off, 0, Vector2(1, 0.38))
-	draw_circle(Vector2.ZERO, 50.0 if big else 18.0, Color(INK, 0.22))
-	draw_set_transform(off + Vector2(0, -34.0 * sc), ang, Vector2(sc, sc))
+	_batch.draw_set_transform(off, 0, Vector2(1, 0.38))
+	_batch.draw_circle(Vector2.ZERO, 50.0 if big else 18.0, Color(INK, 0.22))
+	_batch.draw_set_transform(off + Vector2(0, -34.0 * sc), ang, Vector2(sc, sc))
 	var pts := PackedVector2Array()
 	for i in 11:
 		var a := i / 11.0 * 6.283
 		var rr := 38.0 + sin(i * 2.1 + (0.0 if big else seed_x)) * 4.0
 		pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.92))
-	draw_colored_polygon(pts, Color("8f8a7c") if big else Color("9a9584"))
+	_batch.draw_colored_polygon(pts, Color("8f8a7c") if big else Color("9a9584"))
 	var cl := pts.duplicate()
 	cl.append(pts[0])
-	draw_polyline(cl, INK, 2.4)
+	_batch.draw_polyline(cl, INK, 2.4)
 	var gh := PackedVector2Array()
 	for v in cl:
 		gh.append(v + Vector2(1.3, 0.9))
-	draw_polyline(gh, Color(INK, 0.4), 1.1)
+	_batch.draw_polyline(gh, Color(INK, 0.4), 1.1)
 	var hl := PackedVector2Array()
 	for i in 16:
 		var a := TAU * i / 16.0
 		hl.append(Vector2(-10, -14) + Vector2(cos(a) * 16.0, sin(a) * 10.0).rotated(-0.4))
-	draw_colored_polygon(hl, Color("a09b8d") if big else Color("aaa596"))
+	_batch.draw_colored_polygon(hl, Color("a09b8d") if big else Color("aaa596"))
 	var lw := 1.8 if big else 1.8 / 0.7
 	var cc := Color(INK, 0.45)
-	draw_polyline(PackedVector2Array([Vector2(-6, 14), Vector2(6, 4), Vector2(2, -6)]), cc, lw)
+	_batch.draw_polyline(PackedVector2Array([Vector2(-6, 14), Vector2(6, 4), Vector2(2, -6)]), cc, lw)
 	if big:
-		draw_line(Vector2(14, -16), Vector2(24, -10), cc, lw)
+		_batch.draw_line(Vector2(14, -16), Vector2(24, -10), cc, lw)
 		var moss := PackedVector2Array()
 		for i in 16:
 			var a := TAU * i / 16.0
 			moss.append(Vector2(8 + cos(a) * 12.0, -32 + sin(a) * 5.0))
-		draw_colored_polygon(moss, Color("6f8c45"))
+		_batch.draw_colored_polygon(moss, Color("6f8c45"))
 	if Frostmore.inside(global_position):   # web rnSnow: a cap of snow that stays on top while it rolls
-		draw_set_transform(off + Vector2(0, -34.0 * sc), 0.0, Vector2(sc, sc))
-		draw_colored_polygon(Transform2D(-0.15, Vector2(-6, -24)) * SkelArt.ell_pts(0, 0, 27, 12, 16), Color("f3f7fb"))
-		draw_colored_polygon(Transform2D(-0.1, Vector2(4, -20)) * SkelArt.ell_pts(0, 0, 16, 6, 14), Color("dfe8f1"))
+		_batch.draw_set_transform(off + Vector2(0, -34.0 * sc), 0.0, Vector2(sc, sc))
+		_batch.draw_colored_polygon(Transform2D(-0.15, Vector2(-6, -24)) * SkelArt.ell_pts(0, 0, 27, 12, 16), Color("f3f7fb"))
+		_batch.draw_colored_polygon(Transform2D(-0.1, Vector2(4, -20)) * SkelArt.ell_pts(0, 0, 16, 6, 14), Color("dfe8f1"))
