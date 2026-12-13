@@ -27,7 +27,7 @@ func state() -> PlayerState:
 func open() -> void:
 	Snd.play("ward")
 	visible = true
-	view = "main"
+	view = "reveal" if RevealView.wanted(state()) else "main"
 	message = ""
 	get_tree().paused = true
 	render()
@@ -65,7 +65,7 @@ func render() -> void:
 	panel.add_theme_stylebox_override("panel", CrystalUI.box(Color("2a2145"), CrystalUI.INK, 3, 22, 6, 4))
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var wide := view != "main"
+	var wide := view != "main" and view != "reveal"
 	var mx := U * (5.0 if wide else 12.0)
 	var my := U * (2.5 if wide else 3.0)
 	panel.offset_left = mx
@@ -93,6 +93,8 @@ func render() -> void:
 	root.add_child(_scroll)
 	var title := "The Crystal"
 	match view:
+		"reveal":
+			RevealView.build(self, body)
 		"main":
 			PathsView.build(self, body)
 		"cls":
@@ -101,7 +103,7 @@ func render() -> void:
 		"ab":
 			title = ClassRules.ability(ability_id)["n"]
 			AbilityView.build(self, body)
-	if view != "main":
+	if view == "cls" or view == "ab":
 		head.add_child(CrystalUI.round_button("‹", U * 6, back, U * 10))
 	var t := CrystalUI.label(title, U * 8.5, Color("f6e7b8"), true)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
