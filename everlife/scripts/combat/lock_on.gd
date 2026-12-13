@@ -56,11 +56,20 @@ static func face(p: Node) -> void:
 
 var _o: Node2D
 
-func _process(_dt: float) -> void:
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON   # glides with its target
+
+func _physics_process(_dt: float) -> void:
+	var was := _o
 	_o = target(player) if is_on() and player.state.hp > 0 else null
 	visible = _o != null
 	if _o:
 		global_position = _o.global_position + Vector2(0, -0.5)
+		if _o != was:
+			reset_physics_interpolation()
+
+func _process(_dt: float) -> void:
+	if _o:
 		queue_redraw()
 
 func _draw() -> void:

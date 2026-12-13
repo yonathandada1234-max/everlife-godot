@@ -33,6 +33,7 @@ func _ready() -> void:
 	var fx := ScreenFx.new()
 	fx.player = player
 	add_child(fx)
+	add_child(FrameStats.new())   # frame time line at the top
 	add_child(BossBar.new())
 	add_child(title)
 	title.show_title("forest", 0.4)
@@ -221,7 +222,8 @@ func _process(dt: float) -> void:
 		if _fps_t >= 1.0:
 			_fps_t = 0.0
 			print("FPS ", Engine.get_frames_per_second(), " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " proc_ms ", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1), " phys_ms ", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1))
-	_talk = Interact.pick(get_tree(), player) if player else null
+	if Engine.get_process_frames() % 3 == 0 or (_talk != null and not is_instance_valid(_talk)):   # a search over everything you can talk to; a few times a second is enough
+		_talk = Interact.pick(get_tree(), player) if player else null
 	queue_redraw()
 
 var _boxes := {}   # made once: color + corner -> StyleBoxFlat
@@ -244,9 +246,6 @@ func _bar(x: float, y: float, w: float, h: float, f: float, col: Color, gh: floa
 		_batch.draw_style_box(_box(col, int(h / 2)), Rect2(x, y, maxf(w * f, h), h))
 
 func _paint() -> void:
-	# FPS counter (top-right corner)
-	var fs := get_viewport_rect().size
-	_batch.draw_string(ThemeDB.fallback_font, Vector2(fs.x * 0.5 - 50 if Mobile.on() else fs.x - 290, 20), "FPS %d" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Color(1, 1, 1, 0.85))
 	if player == null:
 		return
 	var st: PlayerState = player.state

@@ -48,6 +48,7 @@ func _draw() -> void:
 
 func _ready() -> void:
 	add_to_group("players")
+	Smooth.on(self)   # the camera, a child, glides with it
 	spawn_pos = global_position
 	abilities.name = "Abilities"
 	add_child(abilities)
@@ -193,6 +194,7 @@ func _respawn() -> void:
 	state.hp = state.max_hp
 	global_position = spawn_pos
 	$Camera2D.position = Vector2.ZERO
+	reset_physics_interpolation()
 	get_tree().call_group("worlds", "camera_outside", self)
 	inv = 1.0
 	dead_t = 0.0
@@ -267,6 +269,7 @@ func _physics_process(dt: float) -> void:
 	walk += dt * (12.0 if al > 0.12 else 0.0)
 	_step_sound()
 	moving_blend += ((1.0 if (moved > 0.15 or atk > 0.0 or dash > 0.0) else 0.0) - moving_blend) * 0.15
+	Smooth.step(self)
 	queue_redraw()
 
 ## A footstep every half turn of the walk (web: k = floor(walk / PI)).

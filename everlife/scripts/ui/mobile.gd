@@ -21,8 +21,6 @@ static func _detect() -> void:
 		yes = yes or bool(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches"))
 		side = float(JavaScriptBridge.eval("Math.min(innerWidth, innerHeight)"))
 	_on = 1 if yes else 0
-	if yes:   # half the movement and AI steps: a slow phone would otherwise run two of them every frame
-		Engine.physics_ticks_per_second = 30
 	# the smaller the phone, the bigger the buttons must be drawn to stay under a thumb
 	_k = 1.0 if not yes else (clampf(640.0 / side, 1.5, 1.8) if side < PHONE_SIDE else 1.25)
 

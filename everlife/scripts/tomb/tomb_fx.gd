@@ -25,7 +25,8 @@ func _ready() -> void:
 	_dark.visible = false
 	add_child(_dark)
 
-func _process(_dt: float) -> void:
+func _physics_process(_dt: float) -> void:
+	_dark.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON   # the dark follows the player smoothly
 	var p := get_tree().get_first_node_in_group("players") as Node2D
 	var on := p != null and Tomb.inside(p.global_position)
 	_dark.visible = on
@@ -35,6 +36,8 @@ func _process(_dt: float) -> void:
 		var r := maxf(view.x, view.y) * 0.75
 		_dark.position = p.global_position + Vector2(0, -30)
 		_dark.scale = Vector2.ONE * (r * 2.0 / 128.0)
+
+func _process(_dt: float) -> void:
 	queue_redraw()
 
 func _light(at: Vector2, r: float, col: Color) -> void:

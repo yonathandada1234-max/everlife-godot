@@ -10,10 +10,14 @@ func _ready() -> void:
 	top_level = true
 	z_index = -4
 
-func _process(_dt: float) -> void:
+func _physics_process(_dt: float) -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON   # glides with the player
 	visible = passives.distorting
 	if visible:
 		global_position = passives.feid.player.global_position
+
+func _process(_dt: float) -> void:
+	if visible:
 		queue_redraw()
 
 func _draw() -> void:

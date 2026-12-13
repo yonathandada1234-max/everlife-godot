@@ -39,6 +39,7 @@ func _draw() -> void:
 	_batch = self
 
 func _ready() -> void:
+	Smooth.on(self)
 	add_to_group("animals")
 	max_hp = 30 if deer else 10
 	hp = max_hp
@@ -177,6 +178,7 @@ func _physics_process(dt: float) -> void:
 			t = 4.0
 
 func _process(_dt: float) -> void:
+	Smooth.step(self)
 	if not Mobile.rest() and ViewUtil.near_view(self, global_position, 80.0):
 		queue_redraw()
 

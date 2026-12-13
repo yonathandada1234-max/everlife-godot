@@ -82,6 +82,7 @@ func constrain_player(p: Node2D) -> void:
 
 func _ready() -> void:
 	add_to_group("worlds")
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # only what moves in physics steps turns it on (Smooth)
 	add_child(DrawCuller.new())   # before anything else is added, so it sees every collision shape
 	water = WaterRules.new(self)
 	d = JSON.parse_string(FileAccess.get_file_as_string("res://data/forest_world.json"))
@@ -308,18 +309,29 @@ var _trees: Array = []
 ## A tree of another region that should sway like the rest.
 func add_tree(t: ForestObject) -> void:
 	_trees.append(t)
+	_tree_cols.clear()   # sorted into columns again on the next frame
 
 ## The world map's "Travel" button (web travel()).
 func travel(p: Node, to: String) -> void:
 	get_tree().call_group("frostmores", "travel", p, to)
 
+const TREE_COL := 400.0   # trees grouped in columns this wide, so only the columns on screen are looked at
+var _tree_cols := {}
+
 func _process(dt: float) -> void:
 	# tree sway: only trees near the screen (the rest are not visible anyway)
 	var vr := ViewUtil.visible_rect(self).grow(120.0)
 	var ts := Time.get_ticks_msec()
-	for t in _trees:
-		if vr.has_point(t.position):
-			t.sway(ws, ts, dt)
+	if _tree_cols.is_empty():
+		for t in _trees:
+			var k := int(floorf(t.position.x / TREE_COL))
+			if not _tree_cols.has(k):
+				_tree_cols[k] = []
+			_tree_cols[k].append(t)
+	for k in range(int(floorf(vr.position.x / TREE_COL)), int(floorf(vr.end.x / TREE_COL)) + 1):
+		for t in _tree_cols.get(k, []):
+			if vr.has_point(t.position):
+				t.sway(ws, ts, dt)
 
 func _build_bridge() -> void:
 	var b := BridgeDraw.new()
@@ -385,6 +397,7 @@ func _zoom() -> float:
 
 ## The camera that fits where this player now stands.
 func camera_for(p: Node) -> void:
+	p.reset_physics_interpolation()
 	if Reaper.inside(p.global_position):
 		get_tree().call_group("reapers", "camera", p)
 	elif Cave.inside(p.global_position):

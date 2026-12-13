@@ -107,12 +107,14 @@ func _drop_loot() -> void:
 
 ## Redraw once per rendered frame (not per physics tick), and only when on screen.
 func _process(_dt: float) -> void:
+	Smooth.step(self)
 	_check_kill()
 	if ViewUtil.near_view(self, global_position, 260.0):
 		queue_redraw()
 
 func _ready() -> void:
 	add_to_group("enemies")
+	Smooth.on(self)
 	home = global_position
 	_last = global_position
 	_aph = randf() * 9.0
