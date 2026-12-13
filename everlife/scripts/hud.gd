@@ -65,7 +65,7 @@ func _lock_center() -> Vector2:
 ## web talkBtnPos(): the button floats over the thing you can talk to / push (clamped to the screen).
 func _talk_center() -> Vector2:
 	var s := get_viewport_rect().size
-	var sp: Vector2 = get_viewport().get_canvas_transform() * _talk.button_anchor()
+	var sp: Vector2 = _talk.get_viewport().get_canvas_transform() * _talk.button_anchor()   # the world has its own view (WorldView), the same size in game units
 	var m := 40.0 * Mobile.ui_k()
 	return Vector2(clampf(sp.x, m, s.x - m), clampf(sp.y, m, s.y - m))
 

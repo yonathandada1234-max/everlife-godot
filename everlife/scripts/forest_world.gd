@@ -82,6 +82,7 @@ func constrain_player(p: Node2D) -> void:
 
 func _ready() -> void:
 	add_to_group("worlds")
+	add_child(DrawCuller.new())   # before anything else is added, so it sees every collision shape
 	water = WaterRules.new(self)
 	d = JSON.parse_string(FileAccess.get_file_as_string("res://data/forest_world.json"))
 	RXC = d["riverRXC"]

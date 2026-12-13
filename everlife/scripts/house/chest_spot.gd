@@ -19,9 +19,7 @@ func button_anchor() -> Vector2:
 	return position + Vector2(0, -86)
 
 func interact(p: Node) -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 5   # over the HUD buttons
-	add_child(layer)
+	var layer := ScreenLayer.make(self, 5)   # over the HUD buttons
 	var screen := ChestScreen.new()
 	layer.add_child(screen)
 	screen.open(p)

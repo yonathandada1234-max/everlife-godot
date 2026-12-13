@@ -39,9 +39,7 @@ func _enemy_ready() -> void:
 	st = "wait" if stand else "fall"
 	z = 0.0 if stand else 640.0
 	cd = 1.2
-	var layer := CanvasLayer.new()
-	layer.layer = 2
-	add_child(layer)
+	var layer := ScreenLayer.make(self, 2)
 	var words := Control.new()
 	words.name = "words"
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE

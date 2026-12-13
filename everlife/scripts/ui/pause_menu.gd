@@ -87,6 +87,7 @@ func _settings(v: VBoxContainer) -> void:
 	var u := MenuStyle.u(self)
 	v.add_child(_title("Settings"))
 	v.add_child(SoundSettings.new(u))
+	v.add_child(QualitySettings.new(u))
 	var layout := MenuStyle.button("Controls layout", MenuStyle.PAPER)
 	layout.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	MenuStyle.size_button(layout, u, 7.0, 40.0, 4.0, 0.8)

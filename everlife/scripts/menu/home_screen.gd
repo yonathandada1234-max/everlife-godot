@@ -159,6 +159,7 @@ func _on_settings(col: VBoxContainer) -> void:
 	title.add_theme_color_override("font_color", MenuStyle.INK)
 	v.add_child(title)
 	v.add_child(SoundSettings.new(u))
+	v.add_child(QualitySettings.new(u))
 	var back := MenuStyle.button("Back", MenuStyle.GOLD)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	MenuStyle.size_button(back, u, 7.0, 40.0, 4.0, 0.8)

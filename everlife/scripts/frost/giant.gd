@@ -68,9 +68,7 @@ func _ready() -> void:
 		L.collider = cs
 		legs.append(L)
 		world.actors.add_child(L)
-	var layer := CanvasLayer.new()
-	layer.layer = 2
-	add_child(layer)
+	var layer := ScreenLayer.make(self, 2)
 	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_words.draw.connect(_draw_words)

@@ -19,9 +19,7 @@ var _screen := Control.new()
 func _ready() -> void:
 	add_to_group("passages")
 	z_index = -1            # the circles lie on the ground, around the feet
-	var layer := CanvasLayer.new()
-	layer.layer = 20
-	add_child(layer)
+	var layer := ScreenLayer.make(self, 20)
 	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_screen.draw.connect(_draw_screen)

@@ -15,9 +15,12 @@ var _pts := PackedVector2Array()
 var _cols := PackedColorArray()
 var _idx := PackedInt32Array()
 var _node_xf := false   # the node itself has a transform set for pass-through drawing
+var _px := 1.0          # one screen pixel, in the node's units (for the soft edge of antialiased lines)
 
 func _init(item: CanvasItem) -> void:
 	ci = item
+	var k := item.get_global_transform_with_canvas().get_scale().x * item.get_viewport().get_final_transform().get_scale().x
+	_px = 1.0 / maxf(k, 0.001)
 
 ## Sends what was collected so far (call once at the end of _draw).
 func flush() -> void:
@@ -69,38 +72,62 @@ func draw_polygon(p: PackedVector2Array, colors: PackedColorArray, _uvs := Packe
 	for i in tris:
 		_idx.append(base + i)
 
-## A strip around the points, joined the way the engine joins a wide polyline.
-func draw_polyline(p: PackedVector2Array, col: Color, width := -1.0, _aa := false) -> void:
+## A strip around the points, joined the way the engine joins a wide polyline. Antialiased lines get a
+## one-pixel soft edge, as the engine gives them.
+func draw_polyline(p: PackedVector2Array, col: Color, width := -1.0, aa := false) -> void:
 	var n := p.size()
 	if n < 2:
 		return
 	var h := maxf(width, 1.0) * 0.5
+	var f := 0.0
+	if aa:
+		var sc := _xf.get_scale()
+		f = _px / maxf((absf(sc.x) + absf(sc.y)) * 0.5, 0.001)
+		h = maxf(h - f * 0.5, f * 0.25)
+	var per := 4 if aa else 2
 	var strip := PackedVector2Array()
-	strip.resize(n * 2)
+	strip.resize(n * per)
 	var prev := (p[1] - p[0]).normalized().orthogonal()
 	for i in n:
 		var t := prev if i == n - 1 else (p[i + 1] - p[i]).normalized().orthogonal()
 		if i == 0:
 			prev = t
-		var off := (t + prev).normalized() * h
+		var dir := (t + prev).normalized()
 		prev = t
-		strip[i * 2] = p[i] + off
-		strip[i * 2 + 1] = p[i] - off
+		strip[i * per] = p[i] + dir * h
+		strip[i * per + 1] = p[i] - dir * h
+		if aa:
+			strip[i * per + 2] = p[i] + dir * (h + f)
+			strip[i * per + 3] = p[i] - dir * (h + f)
 	var tris := PackedInt32Array()
-	tris.resize((n - 1) * 6)
 	for i in n - 1:
-		var a := i * 2
-		var k := i * 6
-		tris[k] = a
-		tris[k + 1] = a + 1
-		tris[k + 2] = a + 2
-		tris[k + 3] = a + 1
-		tris[k + 4] = a + 3
-		tris[k + 5] = a + 2
-	_add(strip, col, tris)
+		var a := i * per
+		var b := a + per
+		tris.append_array([a, a + 1, b, a + 1, b + 1, b])
+		if aa:
+			tris.append_array([a + 2, a, b + 2, a, b, b + 2, a + 1, a + 3, b + 1, a + 3, b + 3, b + 1])
+	if not aa:
+		_add(strip, col, tris)
+		return
+	var cols := PackedColorArray()
+	cols.resize(n * 4)
+	var clear := Color(col, 0.0)
+	for i in n:
+		cols[i * 4] = col
+		cols[i * 4 + 1] = col
+		cols[i * 4 + 2] = clear
+		cols[i * 4 + 3] = clear
+	var base := _pts.size()
+	_pts.append_array(_xf * strip)
+	_cols.append_array(cols)
+	for i in tris:
+		_idx.append(base + i)
 
-func draw_line(a: Vector2, b: Vector2, col: Color, width := -1.0, _aa := false) -> void:
+func draw_line(a: Vector2, b: Vector2, col: Color, width := -1.0, aa := false) -> void:
 	if a == b:
+		return
+	if aa:
+		draw_polyline(PackedVector2Array([a, b]), col, width, true)
 		return
 	var off := (b - a).normalized().orthogonal() * maxf(width, 1.0) * 0.5
 	_add(PackedVector2Array([a + off, b + off, b - off, a - off]), col, PackedInt32Array([0, 1, 2, 0, 2, 3]))
@@ -146,12 +173,12 @@ func draw_circle(c: Vector2, r: float, col: Color, filled := true, width := -1.0
 		tris[i * 3 + 2] = 1 if i == n - 1 else i + 2
 	_add(ring, col, tris)
 
-func draw_arc(c: Vector2, r: float, a0: float, a1: float, n: int, col: Color, width := -1.0, _aa := false) -> void:
+func draw_arc(c: Vector2, r: float, a0: float, a1: float, n: int, col: Color, width := -1.0, aa := false) -> void:
 	var p := PackedVector2Array()
 	p.resize(n)
 	for i in n:
 		p[i] = c + Vector2.from_angle(lerpf(a0, a1, float(i) / maxf(1.0, n - 1))) * r
-	draw_polyline(p, col, width)
+	draw_polyline(p, col, width, aa)
 
 func draw_rect(rect: Rect2, col: Color, filled := true, width := -1.0, _aa := false) -> void:
 	var p := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
