@@ -33,7 +33,7 @@ func _center() -> Vector2:
 	return Vector2(get_viewport_rect().size.x - 88.0, 34.0)
 
 func _input(e: InputEvent) -> void:
-	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
+	var press: bool = (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
 	if press and can_open() and e.position.distance_to(_center()) < 32.0:
 		Snd.play("click")
 		screen.open()

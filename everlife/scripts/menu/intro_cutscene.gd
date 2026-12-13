@@ -61,7 +61,7 @@ func _process(dt: float) -> void:
 func _input(e: InputEvent) -> void:
 	if _done:
 		return
-	if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed):
+	if (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.pressed) or (e is InputEventScreenTouch and e.pressed):
 		get_viewport().set_input_as_handled()
 		_end()
 

@@ -122,7 +122,7 @@ func _input(e: InputEvent) -> void:
 			close()
 			get_viewport().set_input_as_handled()
 		return
-	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
+	var press: bool = (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
 	if press and _can_open() and e.position.distance_to(_center()) < 26.0:
 		Snd.play("click")
 		open()

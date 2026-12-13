@@ -16,7 +16,7 @@ func _center(i: int) -> Vector2:
 	return ControlLayout.at("q%d" % i, Vector2(s.x - (258.0 if i else 204.0), s.y - 34.0), s)
 
 func _input(e: InputEvent) -> void:
-	var press: bool = (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
+	var press: bool = (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)
 	if not press or player == null:
 		return
 	for i in 2:

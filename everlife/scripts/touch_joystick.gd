@@ -31,7 +31,7 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventScreenDrag:
 		if e.index == _finger:
 			_update_knob(e.position)
-	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+	elif e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.button_index == MOUSE_BUTTON_LEFT:
 		_press(MOUSE_ID, e.pressed, e.position)
 	elif e is InputEventMouseMotion and _finger == MOUSE_ID:
 		_update_knob(e.position)

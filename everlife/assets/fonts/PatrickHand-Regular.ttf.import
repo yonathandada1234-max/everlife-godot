@@ -2,7 +2,7 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bu8of45wbjwf6"
+uid="uid://cjgyxmydgxc8f"
 path="res://.godot/imported/PatrickHand-Regular.ttf-576f5715074e983a25a9c4b60a90b5ea.fontdata"
 
 [deps]
@@ -27,7 +27,7 @@ subpixel_positioning=4
 keep_rounding_remainders=true
 oversampling=0.0
 Fallbacks=null
-fallbacks=[]
+fallbacks=[Resource("uid://df7ftbw81p5lg", "res://assets/fonts/DejaVuSans.ttf"), Resource("uid://cehv2omiogo3l", "res://assets/fonts/NotoEmoji-crown.woff2")]
 Compress=null
 compress=true
 preload=[]

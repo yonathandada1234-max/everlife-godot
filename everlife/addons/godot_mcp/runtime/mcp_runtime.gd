@@ -42,6 +42,9 @@ var _started_at_msec := 0
 
 
 func _ready() -> void:
+	if OS.has_feature("web") or not OS.is_debug_build():   # a development helper only
+		set_process(false)
+		return
 	_project_path = ProjectSettings.globalize_path("res://")
 	_started_at_msec = Time.get_ticks_msec()
 	process_mode = Node.PROCESS_MODE_ALWAYS

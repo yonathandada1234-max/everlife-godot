@@ -21,7 +21,7 @@ func _center(slot: int) -> Vector2:
 
 func _input(e: InputEvent) -> void:
 	var caster: AbilityCaster = player.abilities
-	if e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
+	if e is InputEventScreenTouch or (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.button_index == MOUSE_BUTTON_LEFT):
 		var id: int = e.index if e is InputEventScreenTouch else 99
 		if e.pressed:
 			if _id != -2:

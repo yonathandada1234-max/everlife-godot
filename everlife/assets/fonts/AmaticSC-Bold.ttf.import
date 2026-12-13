@@ -2,7 +2,7 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cxgfa2wf5tpqk"
+uid="uid://bgeq1xl2xo4nt"
 path="res://.godot/imported/AmaticSC-Bold.ttf-6f21224bda12b1cc5e5810ca38569da1.fontdata"
 
 [deps]
@@ -27,7 +27,7 @@ subpixel_positioning=4
 keep_rounding_remainders=true
 oversampling=0.0
 Fallbacks=null
-fallbacks=[]
+fallbacks=[Resource("uid://df7ftbw81p5lg", "res://assets/fonts/DejaVuSans.ttf"), Resource("uid://cehv2omiogo3l", "res://assets/fonts/NotoEmoji-crown.woff2")]
 Compress=null
 compress=true
 preload=[]

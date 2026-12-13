@@ -155,7 +155,7 @@ func _input(e: InputEvent) -> void:
 		pos = e.position
 		down = e.pressed
 		id = e.index
-	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+	elif e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.button_index == MOUSE_BUTTON_LEFT:
 		pos = e.position
 		down = e.pressed
 		id = 99
