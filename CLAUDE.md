@@ -38,6 +38,18 @@ Build for it from the first line, even though only one player exists at first:
 ## Mobile and performance
 - Touch controls from the start. Keep textures small (the web version once froze in the Frostmore snow world because of a huge background canvas). Test the performance of heavy scenes.
 
+## Performance rules (permanent, every change follows them)
+- Budget: at least 50 FPS on the user's phone in the web build. A change that drops below it is not done.
+- Draw only what is on screen: skip `_draw`/`queue_redraw` and per-frame work for anything outside the view (`ViewUtil.near_view`).
+- Cache static drawing: anything that does not change every frame is painted once into a mesh/texture/sprite (see `MeshBrush`, `ForestBody`, `GroundChunk`), never re-drawn shape by shape each frame. Moving things repaint only when their look changes.
+- Load and unload worlds: only the area the players are in (plus what is needed to enter the next one) is active; far areas stop processing and drawing.
+- Cap active enemies and particles: limit how many enemies run AI at once, and how many particles/splats/leaves exist (fewer in mobile mode, `Mobile.fewer`).
+- Reuse objects (pooling) for projectiles, particles, damage numbers and other things that are created often, instead of creating and freeing them.
+- No per-frame allocations: no new arrays, dictionaries, StyleBoxes, `get_nodes_in_group` copies or string building inside `_process`/`_physics_process`/`_draw` when it can be cached.
+- On the web, everything runs on one CPU thread and GDScript is slow there: per-frame script work, not the GPU, is what costs FPS. Prefer fewer, bigger draw calls (meshes, MultiMesh) and less script per frame.
+- Mobile mode (`scripts/ui/mobile.gd`) is auto-detected on touch devices; test it on a PC with `-- --mobile`.
+- After every new world or feature: measure FPS (web build as a phone, and the on-screen counter) and report the number to the user, before/after.
+
 ## Modular code rules (permanent)
 - Never put the game in one giant script. Keep it modular: separate scenes and scripts for player, enemies, weapons, classes, abilities, maps/worlds and quests. Build only the systems that exist in the original game.
 - Shared numbers and definitions (enemy stats, class stats, ability data, quests) go in data files/resources (JSON or `.tres`), not hardcoded in logic.
