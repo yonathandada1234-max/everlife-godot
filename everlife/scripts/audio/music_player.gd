@@ -8,6 +8,10 @@ const BOSS := ["bone", "wiz", "yeti"]   # these fade faster
 var _on := {}   # id -> {player, gain}
 var _loaded := {}   # id -> stream, kept once read (a fight should not wait for its track to load)
 var _warm := 0.0
+var _fetch := MusicFetch.new()
+
+func _ready() -> void:
+	add_child(_fetch)
 
 ## The track wanted right now ("" = silence), for this device's player (web mTick).
 ## A fighting boss (group "boss_music", music_track(player)) wins over the area; the area is asked from the
@@ -48,25 +52,29 @@ func _warm_up(dt: float) -> void:
 	if _warm < 4.0:
 		return
 	_warm = 0.0
-	for id in BOSS:
+	for id in BOSS + ["forest", "frost", "reaper", "rk"]:
 		if not _loaded.has(id):
 			_track(id)
 			return
 
 func _track(id: String) -> AudioStream:
 	if not _loaded.has(id):
-		var path: String = "res://assets/audio/" + GameData.of("audio")["music"].get(id, "")
-		var s: AudioStream = load(path) if ResourceLoader.exists(path) else null
+		var file: String = GameData.of("audio")["music"].get(id, "")
+		if file == "":
+			_loaded[id] = null
+			return null
+		var s := _fetch.stream(file)
+		if s == null and OS.has_feature("web") and not _fetch.failed(file):
+			return null   # still downloading: asked again next frame
 		if s:
 			s.set("loop", true)
 		_loaded[id] = s
 	return _loaded[id]
 
 func _start(id: String) -> void:
-	var path: String = "res://assets/audio/" + GameData.of("audio")["music"].get(id, "")
-	if not ResourceLoader.exists(path):
-		return
 	var stream := _track(id)
+	if stream == null:   # missing, or not downloaded yet
+		return
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.bus = "Music"

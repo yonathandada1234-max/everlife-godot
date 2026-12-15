@@ -49,7 +49,7 @@ func _text() -> String:
 		if m > LONG_MS:
 			long += 1
 	var s := "FPS %d   frame %.1f ms (min %.1f, max %.1f)   >25 ms: %d in 2 s" % [Engine.get_frames_per_second(), sum / _ms.size(), lo, hi, long]
-	if _hz > 0:
+	if _hz >= 30 and _hz <= 250:   # a real screen (a headless test browser reports nonsense)
 		s += "   screen %d Hz" % _hz
 	return s
 

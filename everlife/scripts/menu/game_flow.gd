@@ -20,4 +20,7 @@ static func has_save() -> bool:
 	return SaveStore.has(false)
 
 static func go(tree: SceneTree, path: String) -> void:
+	if path == WORLD:   # the big one: a loading screen with progress instead of a frozen picture
+		LoadingScreen.start(tree, path)
+		return
 	tree.change_scene_to_file(path)

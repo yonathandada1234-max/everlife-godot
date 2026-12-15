@@ -151,7 +151,7 @@ func _ready() -> void:
 	add_child(tomb)
 	var frost := Frostmore.new()
 	frost.world = self
-	add_child(frost)
+	_later(frost, "Building Frostmore...")
 	var cave := Cave.new()
 	cave.world = self
 	add_child(cave)
@@ -171,7 +171,7 @@ func _ready() -> void:
 	add_child(house)
 	var reaper := Reaper.new()
 	reaper.world = self
-	add_child(reaper)
+	_later(reaper, "Building Reaper's Gate...")
 	life = ForestLife.new()
 	life.world = self
 	add_child(life)
@@ -180,6 +180,36 @@ func _ready() -> void:
 	add_child(saves)
 	_setup_cameras()
 	get_viewport().size_changed.connect(_setup_cameras)
+	_build_later()
+
+## The far regions are built on the following frames, while the game waits paused behind the loading
+## screen (one long frozen frame becomes several short ones). The save is loaded once they all exist.
+signal built
+var is_built := false
+var loaded := false            # set by SaveManager once the save is in: the game can start
+var build_progress := 0.0      # 0..1, for the loading screen
+var build_status := "Building Lostgreen..."
+var _pending: Array = []       # [node, child index it would have had, status text]
+
+func _later(n: Node, status: String) -> void:
+	_pending.append([n, get_child_count(), status])
+
+func _build_later() -> void:
+	get_tree().paused = true
+	for i in _pending.size():
+		var q: Array = _pending[i]
+		build_status = q[2]
+		build_progress = float(i) / (_pending.size() + 1)
+		await get_tree().process_frame
+		await get_tree().process_frame   # one drawn frame between the long steps
+		add_child(q[0])
+		move_child(q[0], q[1] + i)       # the place it had when everything was built at once
+	_pending.clear()
+	build_status = "Loading your game..."
+	build_progress = 0.9
+	await get_tree().process_frame
+	is_built = true
+	built.emit()
 
 func _build_ground() -> void:
 	var ops: Array = d["ground"]

@@ -22,8 +22,11 @@ func _ready() -> void:
 	_begin.call_deferred()
 
 func _begin() -> void:
+	if not world.is_built:   # the far regions come first (see ForestWorld._build_later)
+		await world.built
 	var mode := GameFlow.start_mode
 	if mode == "":
+		_ready_to_play()
 		return
 	var editor := GameFlow.editor
 	if mode == "continue":
@@ -37,6 +40,12 @@ func _begin() -> void:
 	active = true
 	GameFlow.start_mode = "continue"   # a reload of the world from here on continues
 	save()
+	_ready_to_play()
+
+func _ready_to_play() -> void:
+	world.build_progress = 1.0
+	world.loaded = true
+	get_tree().paused = false
 
 func _load(d: Dictionary) -> void:
 	var players := get_tree().get_nodes_in_group("players")
