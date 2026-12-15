@@ -1,29 +1,7 @@
 class_name YetiWarlord
-extends EnemyBase
+extends YetiWarlordAttacks
 ## The Yeti Warlord (web YB, updBoss): comes for the player who drove the giant off. Claw flurry, hammer
 ## throw and a great leap; below half health he is faster. Beaten once, he never returns.
-
-const HOME_LINE := "Because of you, I missed my chance to find that key!"
-
-var world: ForestWorld
-var on := false
-var say_t := 0.0
-var z := 0.0
-var vz := 0.0
-var k := 0
-var h := false       # this swing has landed
-var h_out := false   # the hammer has struck going out / coming back
-var h_back := false
-var last := ""
-var length := 0.0    # how far the hammer has flown
-var land := Vector2.ZERO
-var from := Vector2.ZERO
-var stand := false   # the giant is already gone: he waits instead of dropping
-var _fell := false   # the death has been dealt with
-
-static func stats() -> Dictionary:
-	return EnemyData.of("yeti_warlord")
-
 func _enemy_ready() -> void:
 	collision_layer = 4
 	collision_mask = 1
@@ -111,9 +89,6 @@ func _drop_loot() -> void:
 	Snd.play("boom", at, true)
 	_snow(16, 110.0)
 	SaveManager.request(get_tree())
-
-func _snow(n: int, speed: float) -> void:
-	SpellFx.burst(get_parent(), global_position, Stranger.SNOW, n, speed, 20.0)
 
 func _shout() -> void:
 	st = "shout"
@@ -253,102 +228,6 @@ func _physics_process(dt: float) -> void:
 				cd = 0.7
 		_:
 			st = "walk"
-
-func _move(u: Vector2, speed: float, dt: float) -> void:
-	slide(Vector2(u.x, u.y * TILT) * speed * dt)
-
-## Which blow next.
-func _choose(p: Node2D, d: float, u: Vector2, face: float) -> void:
-	ax = u.x
-	ay = u.y
-	fs = face
-	var q := randf()
-	var a := ("cw" if q < 0.55 else ("lw" if q < 0.8 else "tw")) if d < 180.0 else ("tw" if q < 0.45 else ("lw" if q < 0.85 else "cw"))
-	if a == last and randf() < 0.6:
-		a = "lw" if a == "cw" else ("tw" if a == "lw" else "cw")
-	last = a
-	st = a
-	t = 0.5 if a == "cw" else 0.62
-	if a == "lw":
-		land = p.global_position
-
-## The claw and weapon flurry: four or five blows, the last one heavy.
-func _flurry(dt: float, d: float, u: Vector2, face: float, rage: bool, spd: float) -> void:
-	var D := 0.2 if rage else 0.25
-	var q := 1.0 - t / D
-	var lastk := 4 if rage else 3
-	var final := k == lastk
-	t -= dt
-	if q < 0.6 and d > 70.0:
-		_move(Vector2(ax, ay), 330.0 * spd, dt)
-	if not h and q >= 0.5:
-		h = true
-		var R := 130.0 if final else 112.0
-		var ang := 1.5 if final else 1.15
-		for p in _players():
-			var v := _to(p.global_position, global_position)
-			if v.length() < R and absf(angle_difference(v.angle(), atan2(ay, ax))) < ang:
-				p.take_damage(v.normalized(), 64.0 if final else 34.0, 2.4 if final else (1.9 if k % 2 else 1.3))
-		Allies.hurt_area(get_tree(), global_position, func(at):
-			var v := _to(at, global_position)
-			return v.length() < R and absf(angle_difference(v.angle(), atan2(ay, ax))) < ang, (2.4 if final else (1.9 if k % 2 else 1.3)) * 0.9)
-		var at := global_position + Vector2(ax * 70.0, ay * 50.0)
-		if final:
-			ScreenFx.shake(7.0)
-			Snd.play("hsmash", at, true)
-		else:
-			Snd.play("hsmash" if k % 2 else "ysw", at if k % 2 else global_position)
-	if t <= 0.0:
-		k += 1
-		if k > lastk:
-			st = "walk"
-			cd = 1.0 if rage else 1.35
-		else:
-			t = D
-			h = false
-			ax = u.x
-			ay = u.y
-			fs = face
-
-## Out at 640, back at 560, striking once each way.
-func _hammer_flight(dt: float, rage: bool) -> void:
-	length += (640.0 if st == "tout" else -560.0) * dt
-	var head := global_position + Vector2(ax * length, ay * length * TILT)
-	var struck := false
-	for p in _players():
-		var v := _to(p.global_position, head)
-		if v.length() < 38.0 and not (h_out if st == "tout" else h_back):
-			struck = true
-			p.take_damage(v.normalized(), 44.0, 3.0)
-	for a in Allies.living(get_tree()):
-		var v := _to(a.global_position, head)
-		if v.length() < 38.0 and not (h_out if st == "tout" else h_back):
-			struck = true
-			Allies.hurt(a, v.normalized(), 2.7)
-	if struck:
-		if st == "tout":
-			h_out = true
-		else:
-			h_back = true
-	if st == "tout" and length >= 480.0:
-		st = "tback"
-	if st == "tback" and length <= 0.0:
-		st = "walk"
-		cd = 0.8 if rage else 1.1
-		length = 0.0
-
-func _players() -> Array:
-	return get_tree().get_nodes_in_group("players").filter(func(p): return p.is_alive())
-
-func _to(a: Vector2, b: Vector2) -> Vector2:
-	return Vector2(a.x - b.x, (a.y - b.y) / TILT)
-
-func _around(r: float, knock: float, mult: float) -> void:
-	for p in _players():
-		var v := _to(p.global_position, global_position)
-		if v.length() < r:
-			p.take_damage(v.normalized(), knock, mult)
-	Allies.hurt_area(get_tree(), global_position, func(at): return _to(at, global_position).length() < r, mult * 0.9)
 
 func _paint() -> void:
 	WarlordArt.draw(_batch, self)
