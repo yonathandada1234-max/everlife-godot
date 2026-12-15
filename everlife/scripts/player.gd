@@ -42,6 +42,7 @@ var _batch: Object = self   # where this node's drawing goes: a DrawBatch while 
 
 func _draw() -> void:
 	_batch = DrawBatch.new(self)
+	_batch.round_caps = true
 	_paint()
 	_batch.flush()
 	_batch = self

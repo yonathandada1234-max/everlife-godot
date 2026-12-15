@@ -53,7 +53,7 @@ func _build() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(right)
 	right.add_child(BagUI.label(self, "In your bag", 5.0))
-	_build_grid(right, floorf((right_w - 5 * u * 1.2 - 16) / 6.0))
+	_build_grid(right, floorf(minf((right_w - 5 * u * 1.2 - 16) / 6.0, u * 11.5)))   # three rows and the details fit the screen height
 	_build_detail(right)
 
 # ---- left side ----
@@ -77,15 +77,16 @@ func _build_character(left: VBoxContainer) -> void:
 	doll.size_flags_stretch_ratio = 0.8
 	wrap.add_child(doll)
 	var eq := VBoxContainer.new()
-	eq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eq.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	eq.custom_minimum_size.x = u * 26
 	eq.alignment = BoxContainer.ALIGNMENT_CENTER
 	wrap.add_child(eq)
 	var head: String = bag.gear["head"] if bag.gear["head"] != null else ""
-	eq.add_child(_slot("Head", head, ItemData.title(head) if head != "" else "Empty",
-		"Armor %d" % ItemData.gear(head)["def"] if head != "" else "—", 8.5, selected == head and head != ""))
+	if head != "":   # no empty Head slot; one shows only while something is worn there, so it can be taken off
+		eq.add_child(_slot("Head", head, ItemData.title(head), "Armor %d" % ItemData.gear(head)["def"], 6.5, selected == head))
 	var w := bag.weapon_id()
 	var worn := w if w != "" else "fists"
-	eq.add_child(_slot("Weapon", worn, ItemData.title(worn), "Attack %d" % int(roundf(_weapon_attack(w))), 12.0, selected == worn))
+	eq.add_child(_slot("Weapon", worn, ItemData.title(worn), "Attack %d" % int(roundf(_weapon_attack(w))), 6.5, selected == worn))
 	var sum := HBoxContainer.new()
 	sum.alignment = BoxContainer.ALIGNMENT_CENTER
 	sum.add_theme_constant_override("separation", int(u * 4))

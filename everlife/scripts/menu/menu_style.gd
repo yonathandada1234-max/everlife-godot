@@ -10,7 +10,8 @@ const FONT_TITLE := preload("res://assets/fonts/AmaticSC-Bold.ttf")   # web 'Ama
 const FONT_TEXT := preload("res://assets/fonts/PatrickHand-Regular.ttf") # web 'Patrick Hand'
 
 static func u(node: Control) -> float:
-	return node.get_viewport_rect().size.y / 100.0
+	var s := node.get_viewport_rect().size
+	return minf(s.y / 100.0, s.x / 180.0)   # 1% of the height (web vh), but never so big that a squarer screen cuts the panels off
 
 ## Web .mb button box: 3px ink border, radius 16/4/16/4, hard shadow 3px 4px.
 static func box(bg: Color, pad_x: float, pad_y: float, alpha := 1.0) -> StyleBoxFlat:

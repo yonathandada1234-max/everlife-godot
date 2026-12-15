@@ -18,6 +18,7 @@ var _pts := PackedVector2Array()
 var _cols := PackedColorArray()
 var _idx := PackedInt32Array()
 var _node_xf := false   # the node itself has a transform set for pass-through drawing
+var round_caps := false   # line ends drawn round, as the web game sets lineCap="round" for its characters
 var _px := 1.0          # one screen pixel, in the node's units (for the soft edge of antialiased lines)
 
 func _init(item: CanvasItem) -> void:
@@ -95,6 +96,9 @@ func draw_polyline(p: PackedVector2Array, col: Color, width := -1.0, aa := false
 		var sc := _xf.get_scale()
 		f = _px / maxf((absf(sc.x) + absf(sc.y)) * 0.5, 0.001)
 		h = maxf(h - f * 0.5, f * 0.25)
+	if round_caps and width > 1.5 and p[0] != p[n - 1]:
+		_cap(p[0], width * 0.5, col)
+		_cap(p[n - 1], width * 0.5, col)
 	var per := 4 if aa else 2
 	var strip := PackedVector2Array()
 	strip.resize(n * per)
@@ -140,6 +144,9 @@ func draw_line(a: Vector2, b: Vector2, col: Color, width := -1.0, aa := false) -
 	if aa:
 		draw_polyline(PackedVector2Array([a, b]), col, width, true)
 		return
+	if round_caps and width > 1.5:
+		_cap(a, width * 0.5, col)
+		_cap(b, width * 0.5, col)
 	var off := (b - a).normalized().orthogonal() * maxf(width, 1.0) * 0.5
 	_add(PackedVector2Array([a + off, b + off, b - off, a - off]), col, PackedInt32Array([0, 1, 2, 0, 2, 3]))
 
@@ -160,6 +167,13 @@ func draw_dashed_line(a: Vector2, b: Vector2, col: Color, width := -1.0, dash :=
 func draw_multiline(p: PackedVector2Array, col: Color, width := -1.0, _aa := false) -> void:
 	for i in range(0, p.size() - 1, 2):
 		draw_line(p[i], p[i + 1], col, width)
+
+## A round line end: a small disc under the stroke.
+func _cap(c: Vector2, r: float, col: Color) -> void:
+	var keep := round_caps
+	round_caps = false
+	draw_circle(c, r, col)
+	round_caps = keep
 
 func _segments(r: float) -> int:
 	var s := r * maxf(_xf.get_scale().x, _xf.get_scale().y)

@@ -10,7 +10,10 @@ static func make(owner: Node, layer: int) -> CanvasLayer:
 	l.layer = layer
 	var view := owner.get_viewport()
 	if view is SubViewport and view.get_parent() != null:
-		view.get_parent().add_child.call_deferred(l)
+		if view.get_parent().is_node_ready():   # at once, so the screen can be opened right away
+			view.get_parent().add_child(l)
+		else:   # while the world itself is still being built
+			view.get_parent().add_child.call_deferred(l)
 		owner.tree_exiting.connect(l.queue_free)
 	else:
 		owner.add_child(l)
