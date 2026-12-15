@@ -55,3 +55,19 @@ Build for it from the first line, even though only one player exists at first:
 - Shared numbers and definitions (enemy stats, class stats, ability data, quests) go in data files/resources (JSON or `.tres`), not hardcoded in logic.
 - One responsibility per script. Keep scripts short and readable.
 - If an existing script has grown too big or mixes several jobs, tell the user and propose a split. Do not rewrite working parts without asking.
+
+## PROJECT_MAP (where things live; read only what the task needs)
+Godot project: `everlife/`. Scripts find each other by `class_name`, so a script can move without edits; only scenes and `project.godot` hold paths.
+- `data/*.json` — every number: enemies, classes, abilities, items, shop, recipes, worlds, audio. Change numbers here, not in code.
+- `scenes/` — small scenes (player, skeleton, archer, bandit, arrow, home screen, intro). `main.tscn` — the game scene.
+- `scripts/core/` — shared drawing/performance: `DrawBatch` (all `_draw` goes through it), `MeshBrush`, `GroundChunk`, `ViewUtil`, `Smooth`, `WorldView`.
+- `scripts/player/` — the hero: `player.gd` (actions), `player_art.gd` (drawing), `player_input.gd`, `player_state.gd` (data), `interact.gd`.
+- `scripts/enemies/` — `enemy_base.gd` (shared HP/AI/hit) + one file per enemy and its `*_art.gd`; `frost/` yeti, `reaper/` ghosts.
+- `scripts/bosses/` — Bone King, Dark Wizard, Giant, Yeti Warlord, Reaper (Athronos). Big bosses are a chain: `*_base.gd` (state, helpers) → `*_attacks.gd` (moves) → the boss file (fight loop, hits, death).
+- `scripts/npcs/` — talking and passive characters (Tom, Bambi, Mermaid, Granny, Mitzi, Stranger, Panda, Horned tribe, Lost soul). `scripts/wildlife/` — animals.
+- `scripts/worlds/<area>/` — one folder per area: `forest` (world = `forest_world_base` → `forest_world_builder` (staged build) → `forest_world` (rules); river, lake, bridge, stones, wind), `camp`, `house` (incl. chest/enchant screens), `tomb`, `cave`, `frost`, `reaper`, `map` (edges of lands).
+- `scripts/items/` — inventory, item data, drops, Feid stones, plants; `shop/`. `scripts/abilities/` — ability caster + `druid/`, `feid/`, `charms/`. `scripts/combat/` — attacks, projectiles, burning, afflictions. `scripts/fx/` — hit effects, damage numbers, screen shake.
+- `scripts/ui/` — `hud.gd`, `dialog_box.gd`, `touch_joystick.gd`, `mobile.gd`, bag (`bag/`), class screens (`crystal/`), menus + loading screen (`menu/`), world map screen (`map/`).
+- `scripts/systems/` — `save/` (SaveManager, SaveStore), `audio/` (Snd sound effects, music player, web music fetch), `story/` (clock, day/night, quest flags), `progression/` (levels, attributes, classes).
+- `reference_web/` — the original game (source of truth). Android: see memory `android-build`; web publish: memory `web-build`.
+- To find a feature: grep its `class_name`; each file starts with a `##` line saying what it is and which web function it ports.
