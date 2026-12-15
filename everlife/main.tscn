@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/forest_world.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/worlds/forest/forest_world.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/player/player_input.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/touch_joystick.gd" id="4"]
