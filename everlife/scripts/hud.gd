@@ -49,10 +49,10 @@ func _ready() -> void:
 	var ab := AbilityButtons.new()
 	ab.player = player
 	add_child(ab)
-	var top := CanvasLayer.new()   # the map and the shop cover every HUD button (bag, pause, crystal too)
+	add_child(wmap)   # its button is a HUD button; its screen has its own layer above everything
+	var top := CanvasLayer.new()   # the shop covers the HUD buttons too
 	top.layer = 5
 	add_child(top)
-	top.add_child(wmap)
 	top.add_child(shop)
 
 func _btn_center() -> Vector2:

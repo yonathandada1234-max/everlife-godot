@@ -25,8 +25,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_screen.visible = false
 	_screen.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	var layer := CanvasLayer.new()   # above the HUD buttons
-	layer.layer = 5
+	var layer := CanvasLayer.new()   # above the HUD buttons and the bag / crystal screens
+	layer.layer = 6
 	add_child(layer)
 	layer.add_child(_screen)
 	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

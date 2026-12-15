@@ -16,7 +16,11 @@ func _draw() -> void:
 	var holder := Node2D.new()
 	holder.position = Vector2(w / 2.0, h * 0.84)
 	holder.scale = Vector2(sc, sc)
-	holder.draw.connect(func(): PlayerArt.draw(holder, PlayerArt.pose(player.state.bag, 1.0, 0.0, 0.0, 0.0, Vector2.RIGHT)))
+	holder.draw.connect(func():   # the game's own drawing, in one batch: crisp edges at this size and round line ends like in the world
+		var b := DrawBatch.new(holder)
+		b.round_caps = true
+		PlayerArt.draw(b, PlayerArt.pose(player.state.bag, 1.0, 0.0, 0.0, 0.0, Vector2.RIGHT))
+		b.flush())
 	for c in get_children():
 		c.queue_free()
 	add_child(holder)

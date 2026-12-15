@@ -52,7 +52,7 @@ func _icon(a: Dictionary, px: float) -> Control:
 	s.set_corner_radius_all(int(px))
 	circle.add_theme_stylebox_override("panel", s)
 	var img := Image.new()
-	img.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#2e2418">%s</svg>' % a["icon"], 3.0)
+	img.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#2e2418">%s</svg>' % a["icon"], BagUI.svg_scale(self, px, 24.0))
 	var t := TextureRect.new()
 	t.texture = ImageTexture.create_from_image(img)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

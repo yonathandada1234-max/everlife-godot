@@ -56,7 +56,7 @@ func _shelf() -> void:
 func _art(name: String, px: Vector2) -> TextureRect:
 	var svg: String = ItemData.db()["book_art"][name].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')
 	var img := Image.new()
-	img.load_svg_from_string(svg, 3.0)
+	img.load_svg_from_string(svg, BagUI.svg_scale(self, px.y, BagUI.svg_height(svg)))
 	var t := TextureRect.new()
 	t.texture = ImageTexture.create_from_image(img)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

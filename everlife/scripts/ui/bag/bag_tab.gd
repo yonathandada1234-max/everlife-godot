@@ -78,15 +78,12 @@ func _build_character(left: VBoxContainer) -> void:
 	wrap.add_child(doll)
 	var eq := VBoxContainer.new()
 	eq.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	eq.custom_minimum_size.x = u * 26
+	eq.custom_minimum_size.x = u * 21
 	eq.alignment = BoxContainer.ALIGNMENT_CENTER
 	wrap.add_child(eq)
-	var head: String = bag.gear["head"] if bag.gear["head"] != null else ""
-	if head != "":   # no empty Head slot; one shows only while something is worn there, so it can be taken off
-		eq.add_child(_slot("Head", head, ItemData.title(head), "Armor %d" % ItemData.gear(head)["def"], 6.5, selected == head))
 	var w := bag.weapon_id()
 	var worn := w if w != "" else "fists"
-	eq.add_child(_slot("Weapon", worn, ItemData.title(worn), "Attack %d" % int(roundf(_weapon_attack(w))), 6.5, selected == worn))
+	eq.add_child(_slot("Weapon", worn, ItemData.title(worn), "Attack %d" % int(roundf(_weapon_attack(w))), 5.0, selected == worn))
 	var sum := HBoxContainer.new()
 	sum.alignment = BoxContainer.ALIGNMENT_CENTER
 	sum.add_theme_constant_override("separation", int(u * 4))
@@ -109,7 +106,7 @@ func _slot(kind: String, id: String, title: String, sub: String, icon_u: float, 
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_theme_constant_override("separation", 0)
 	b.add_child(v)
-	var parts: Array = [BagUI.label(self, kind, 2.8, Color(MenuStyle.INK, 0.7))]
+	var parts: Array = [BagUI.label(self, kind, 2.5, Color(MenuStyle.INK, 0.7))]
 	if id != "":
 		var t := TextureRect.new()
 		t.texture = CrystalUI.icon(id)
@@ -119,14 +116,14 @@ func _slot(kind: String, id: String, title: String, sub: String, icon_u: float, 
 		parts.append(t)
 		if FeidStones.in_weapon(screen.player.state, id) != "":
 			_stone_mark(t, FeidStones.in_weapon(screen.player.state, id))
-	parts.append(BagUI.label(self, title, 3.6))
-	parts.append(BagUI.label(self, sub, 3.0, Color(MenuStyle.INK, 0.8)))
+	parts.append(BagUI.label(self, title, 3.3))
+	parts.append(BagUI.label(self, sub, 2.7, Color(MenuStyle.INK, 0.8)))
 	for p in parts:
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if p is Label:
 			p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(p)
-	b.custom_minimum_size = Vector2(0, u * (icon_u + 15))
+	b.custom_minimum_size = Vector2(0, u * (icon_u + 14))
 	if id != "":
 		b.pressed.connect(tap.bind(id))
 	return b
@@ -144,7 +141,7 @@ func _build_grid(right: VBoxContainer, px: float) -> void:
 	for k in ["h_separation", "v_separation"]:
 		grid.add_theme_constant_override(k, int(BagUI.u(self) * 1.2))
 	right.add_child(grid)
-	var ids: Array = bag.own.filter(func(id): return not bag.is_worn(id))
+	var ids: Array = bag.own.filter(func(id): return not bag.is_worn(id) or id == bag.gear["head"])   # no Head slot: a worn crown stays in the bag grid (double tap takes it off)
 	var db := ItemData.db()
 	for id in ["luz", "coal", "branch"] + db["materials"].keys() + db["food"].keys():
 		if bag.count(id) > 0:
@@ -159,7 +156,7 @@ func _build_grid(right: VBoxContainer, px: float) -> void:
 		if FeidStones.in_weapon(screen.player.state, id) != "":
 			_stone_mark(b, FeidStones.in_weapon(screen.player.state, id))
 		if bag.count(id) > 0:
-			BagUI.badge(self, b, str(bag.count(id)), Vector2(px * 0.55, px * 0.55))
+			BagUI.count_badge(self, b, bag.count(id), px)
 		if id in bag.quick:
 			BagUI.badge(self, b, "Q", Vector2(4, 0))
 		if bag.fresh.has(id):

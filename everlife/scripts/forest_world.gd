@@ -205,6 +205,8 @@ func _build_later() -> void:
 		add_child(q[0])
 		move_child(q[0], q[1] + i)       # the place it had when everything was built at once
 	_pending.clear()
+	for p in get_tree().get_nodes_in_group("players"):   # damage-number glyphs ready before the first hit
+		FloatText.warm(p.get_parent(), p.global_position)
 	build_status = "Loading your game..."
 	build_progress = 0.9
 	await get_tree().process_frame

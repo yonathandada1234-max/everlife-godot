@@ -82,6 +82,8 @@ func _files() -> Array:
 		if not p.begins_with("res://addons/"):
 			out.append(p)
 	_deps(target, out, {})
+	for file in Snd.all_files():   # sound effects too
+		out.append("snd:" + file)
 	return out
 
 func _deps(path: String, out: Array, seen: Dictionary) -> void:
@@ -99,7 +101,9 @@ func _process(dt: float) -> void:
 			var t0 := Time.get_ticks_usec()
 			while not _todo.is_empty() and Time.get_ticks_usec() - t0 < BUDGET_USEC:
 				var p: String = _todo.pop_front()
-				if ResourceLoader.exists(p):
+				if p.begins_with("snd:"):
+					Snd.cache(p.substr(4))
+				elif ResourceLoader.exists(p):
 					load(p)
 			_show(0.7 * (1.0 - float(_todo.size()) / _total), "Loading the world...")
 			if _todo.is_empty():

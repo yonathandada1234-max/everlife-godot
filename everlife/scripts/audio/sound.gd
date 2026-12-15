@@ -90,6 +90,19 @@ func ambient(name: String, volume: float, pan: float) -> void:
 
 var _cache := {}   # file -> stream: a sound read from disk once, not again on every hit
 
+## Every effect file, so the loading screen can read them all before play (no reading on the first hit).
+func all_files() -> Array:
+	var out: Array = []
+	for d in GameData.of("audio")["sounds"].values():
+		for file in d["files"]:
+			if not file in out:
+				out.append(file)
+	return out
+
+func cache(file: String) -> void:
+	if not _cache.has(file):
+		_cache[file] = load("res://assets/audio/" + file)
+
 func _stream(d: Dictionary) -> AudioStream:
 	var files: Array = d["files"]
 	var file: String = files[randi() % files.size()]

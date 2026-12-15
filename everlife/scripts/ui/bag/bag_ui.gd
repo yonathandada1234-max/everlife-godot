@@ -86,6 +86,35 @@ static func badge(node: Node, b: Control, text: String, at: Vector2) -> void:
 	l.offset_left = at.x
 	l.offset_top = at.y
 
+## How many of an item, in the bottom-right corner, always inside the slot (1004 -> "1k", 12500 -> "12k").
+static func count_badge(node: Node, b: Control, n: int, px: float) -> void:
+	var text := str(n) if n < 1000 else ("%.1fk" % (n / 1000.0)).replace(".0k", "k") if n < 10000 else "%dk" % (n / 1000)
+	var l := label(node, text, 3.6)
+	l.add_theme_font_size_override("font_size", maxi(11, int(minf(u(node) * 3.6, px * (0.34 if text.length() <= 2 else 0.27)))))
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_outline_color", MenuStyle.PAPER)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	b.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.offset_right = -px * 0.06
+	l.offset_bottom = px * 0.02
+
+## How much to enlarge an SVG so it is drawn at the screen's real pixels (sharp on a phone): it is shown
+## "shown" logical pixels tall, and "base" units tall itself.
+static func svg_scale(node: Node, shown: float, base: float) -> float:
+	var k := node.get_viewport().get_final_transform().get_scale().y if node.is_inside_tree() else 1.0
+	return clampf(shown * maxf(k, 1.0) / maxf(base, 1.0), 3.0, 16.0)
+
+static func svg_height(svg: String) -> float:
+	var i := svg.find("viewBox=")
+	if i < 0:
+		return 24.0
+	var parts := svg.substr(i + 9, 60).get_slice('"', 0).split(" ", false)
+	return float(parts[3]) if parts.size() >= 4 else 24.0
+
 static func dot(b: Control, at: Vector2) -> void:
 	var d := Panel.new()
 	var s := box(Color("cf4b3a"), 2, 0)

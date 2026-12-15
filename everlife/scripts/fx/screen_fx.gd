@@ -39,7 +39,7 @@ func _ready() -> void:
 	_red.width = 128
 	_red.height = 128
 	shk = 0.0
-	hurt = 0.0
+	hurt = 0.004   # the red edge is drawn once, faintly, while loading: its first real use has nothing to prepare
 	_hold = 0.0
 	_last = Time.get_ticks_msec()
 
