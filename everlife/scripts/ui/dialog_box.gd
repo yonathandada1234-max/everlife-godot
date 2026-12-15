@@ -114,6 +114,13 @@ func show_dialog(who: String, text: String, options: Array) -> void:
 			b.grab_focus.call_deferred()
 	_panel.visible = true
 
+## The speaker was attacked mid-sentence: the talk ends at once (its answers and next lines never come).
+static func interrupt(tree: SceneTree, who: String) -> void:
+	if is_open and speaker == who:
+		var d := tree.get_first_node_in_group("dialog") as DialogBox
+		if d:
+			d.close()
+
 func close() -> void:
 	Snd.voice.stop()
 	is_open = false

@@ -68,6 +68,7 @@ func bandit_damage(a: float, k: float, amt: float, sk: bool) -> void:
 		hostile = true
 		talked = true
 		_by_sk = false
+		DialogBox.interrupt(get_tree(), "Bandit")   # hit while talking: no more words, he fights
 	kx = cos(a) * k
 	ky = sin(a) * k * TILT
 	if hp <= 0:
