@@ -73,6 +73,7 @@ func open() -> void:
 
 func _build(v: VBoxContainer) -> void:
 	var u := MenuStyle.u(self)
+	v.add_theme_constant_override("separation", int(u * 3.0))
 	v.add_child(_title("Paused"))
 	for entry in [["Resume", MenuStyle.GOLD, close], ["Settings", MenuStyle.PAPER, _settings.bind(v)], ["Back to home", MenuStyle.PAPER, _home]]:
 		var b := MenuStyle.button(entry[0], entry[1])
@@ -85,6 +86,7 @@ func _settings(v: VBoxContainer) -> void:
 	for c in v.get_children():
 		c.queue_free()
 	var u := MenuStyle.u(self)
+	v.add_theme_constant_override("separation", int(u * 1.6))   # tighter, so the card never touches the screen's edges
 	v.add_child(_title("Settings"))
 	v.add_child(SoundSettings.new(u))
 	v.add_child(QualitySettings.new(u))

@@ -25,6 +25,10 @@ var _name: Label
 var _text: Label
 var _opts: HFlowContainer   # web #dop: flex-wrap
 
+## Phones: the box is bigger so the words can be read (never wider than the screen).
+static func k() -> float:
+	return minf(Mobile.ui_k(), 1.4) if Mobile.on() else 1.0
+
 func _ready() -> void:
 	add_to_group("dialog")
 	layout_direction = Control.LAYOUT_DIRECTION_LTR  # in-game text is English: never mirror (Hebrew system locale)
@@ -47,7 +51,7 @@ func _ready() -> void:
 	sb.shadow_offset = Vector2(3, 3)
 	sb.shadow_size = 1
 	_panel.add_theme_stylebox_override("panel", sb)
-	_panel.custom_minimum_size = Vector2(370, 0)
+	_panel.custom_minimum_size = Vector2(370 * k(), 0)
 	_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -57,19 +61,19 @@ func _ready() -> void:
 	_panel.add_child(v)
 	_name = Label.new()
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_name.add_theme_font_size_override("font_size", 12)
+	_name.add_theme_font_size_override("font_size", int(12 * k()))
 	_name.add_theme_color_override("font_color", Color(0.18, 0.14, 0.09, 0.7))
 	v.add_child(_name)
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size = Vector2(346, 0)
-	_text.add_theme_font_size_override("font_size", 15)
+	_text.custom_minimum_size = Vector2(346 * k(), 0)
+	_text.add_theme_font_size_override("font_size", int(15 * k()))
 	_text.add_theme_color_override("font_color", Color("2e2418"))
 	v.add_child(_text)
 	_opts = HFlowContainer.new()
 	_opts.add_theme_constant_override("h_separation", 6)
 	_opts.add_theme_constant_override("v_separation", 6)
-	_opts.custom_minimum_size.x = 346
+	_opts.custom_minimum_size.x = 346 * k()
 	v.add_child(_opts)
 	add_child(_panel)
 	_panel.visible = false
@@ -90,8 +94,8 @@ func show_dialog(who: String, text: String, options: Array) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if b.text.length() > 42:   # a long answer wraps on its own row
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			b.custom_minimum_size.x = 346
-		b.add_theme_font_size_override("font_size", 14)
+			b.custom_minimum_size.x = 346 * k()
+		b.add_theme_font_size_override("font_size", int(14 * k()))
 		b.add_theme_color_override("font_color", Color("2e2418"))
 		var nb := StyleBoxFlat.new()
 		nb.bg_color = Color("d9a441")
@@ -103,8 +107,8 @@ func show_dialog(who: String, text: String, options: Array) -> void:
 		nb.corner_radius_bottom_left = 3
 		nb.content_margin_left = 8
 		nb.content_margin_right = 8
-		nb.content_margin_top = 4
-		nb.content_margin_bottom = 4
+		nb.content_margin_top = 4 * k()
+		nb.content_margin_bottom = 4 * k()
 		for s in ["normal", "hover", "pressed", "focus"]:
 			b.add_theme_stylebox_override(s, nb)
 		var cb: Callable = o[1]

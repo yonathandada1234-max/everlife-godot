@@ -19,7 +19,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func u() -> float:
-	return get_viewport_rect().size.y / 100.0
+	var v := get_viewport_rect().size
+	return minf(v.y / 100.0, v.x / 180.0)   # a squarer screen must not make the text too big for its boxes
 
 func state() -> PlayerState:
 	return player.state

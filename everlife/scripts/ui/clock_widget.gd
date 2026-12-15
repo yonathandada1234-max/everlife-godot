@@ -15,6 +15,7 @@ func _ready() -> void:
 	var u := BagUI.u(screen)
 	add_theme_constant_override("separation", int(u * 1.5))
 	_face.custom_minimum_size = Vector2(u * 7.6, u * 7.6)
+	_face.size_flags_vertical = Control.SIZE_SHRINK_CENTER   # stretched to the header's height the face spilled over the text
 	_face.draw.connect(_draw_face)
 	add_child(_face)
 	_text = BagUI.label(screen, "", 3.6)
