@@ -93,6 +93,7 @@ func _entry(parent: Control, tex: Texture2D, title: String, sub: String, selecte
 		l.clip_text = true
 		words.add_child(l)
 	b.pressed.connect(action)
+	b.mouse_filter = Control.MOUSE_FILTER_PASS   # a drag over a row still scrolls the list
 	parent.add_child(b)
 
 func _list(parent: Control, title: String, ratio: float) -> VBoxContainer:
@@ -151,7 +152,7 @@ func _render() -> void:
 			_tab = tab[0]
 			_message = ""
 			_render(), BagUI.FILL if _tab == tab[0] else Color("8a7a5a")))
-	head.add_child(BagUI.button(self, "✕", 4.4, close))
+	head.add_child(BagUI.close_button(self, close))
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", int(u * 3))

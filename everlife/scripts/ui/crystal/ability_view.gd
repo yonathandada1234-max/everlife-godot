@@ -2,18 +2,22 @@ class_name AbilityView
 extends RefCounted
 ## One ability: ability switcher, description card with Learn / Equip, and its upgrade tree (web 'ab').
 
-static func build(s: ClassScreen, body: VBoxContainer) -> void:
+## `host` is a plain box (not a scroll page): the description and the upgrade tree scroll on their own,
+## and the Learn / Equip button stays pinned under the description, so it is always in reach.
+static func build(s: ClassScreen, host: Control) -> void:
 	var U := s.u()
-	_nav(s, body)
+	var col := CrystalUI.column(int(U))
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.add_child(col)
+	_nav(s, col)
 	var split := CrystalUI.row(int(U * 3))
-	body.add_child(split)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(split)
 	var card := _info(s)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_stretch_ratio = 1.0
-	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	split.add_child(card)
-	var tree := UpgradeTree.build(s)
-	tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var tree := TouchPass.page(UpgradeTree.build(s))
 	tree.size_flags_stretch_ratio = 1.9
 	split.add_child(tree)
 
@@ -49,9 +53,12 @@ static func _info(s: ClassScreen) -> PanelContainer:
 	var learned := ClassRules.learned(cs, id)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", CrystalUI.box(Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.95), CrystalUI.INK, 2, 16, 4))
+	var outer := CrystalUI.column(int(U * 0.6))
+	panel.add_child(outer)
 	var v := CrystalUI.column(int(U))
-	panel.add_child(v)
-	v.add_child(CrystalUI.image(id, U * 16))
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	outer.add_child(TouchPass.page(v))
+	v.add_child(CrystalUI.image(id, U * 14))
 	v.add_child(CrystalUI.label(A["n"], U * 5.4, CrystalUI.INK, true, true))
 	var chips := HFlowContainer.new()
 	v.add_child(chips)
@@ -65,18 +72,20 @@ static func _info(s: ClassScreen) -> PanelContainer:
 	if learned:
 		v.add_child(CrystalUI.label("Now: " + AbilityText.now(s.state(), id), U * 3.1, Color("3f6f2a"), false, true))
 	v.add_child(CrystalUI.label("Upgrade points: %d" % d["pts"], U * 3.5, Color("3f6f2a") if d["pts"] > 0 else Color(CrystalUI.INK, 0.75)))
+	var pinned := CrystalUI.column(int(U * 0.6))   # never scrolls away
+	outer.add_child(pinned)
 	if not learned:
-		v.add_child(CrystalUI.button("Learn · 1 point", U * 4.2, func() -> void:
+		pinned.add_child(CrystalUI.button("Learn · 1 point", U * 4.2, func() -> void:
 			if ClassRules.learn(s.player, id):
 				Snd.play("lvl")
 				s.render(), true, d["pts"] <= 0))
 		if d["pts"] <= 0:
-			v.add_child(CrystalUI.label("Earn points by leveling the %s: defeat enemies and use %s abilities." % [c["n"], c["n"]], U * 3.2, Color(CrystalUI.INK, 0.7), false, true))
+			pinned.add_child(CrystalUI.label("Earn points by leveling the %s: defeat enemies and use %s abilities." % [c["n"], c["n"]], U * 2.8, Color(CrystalUI.INK, 0.7), false, true))
 		return panel
-	_equip_part(s, v)
+	_equip_part(s, pinned)
 	return panel
 
-static func _equip_part(s: ClassScreen, v: VBoxContainer) -> void:
+static func _equip_part(s: ClassScreen, v: Container) -> void:
 	var U := s.u()
 	var id := s.ability_id
 	var cs: ClassState = s.state().classes

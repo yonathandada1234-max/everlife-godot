@@ -69,9 +69,9 @@ func open() -> void:
 	_sheet.position = (v - Vector2(1000, 560) * k) / 2.0
 	if _close_button:
 		_close_button.queue_free()
-	_close_button = BagUI.button(self, "✕", 4.4, close)
+	_close_button = BagUI.close_button(self, close)
 	_screen.add_child(_close_button)
-	_close_button.position = _sheet.position + Vector2(1000 * k - BagUI.u(self) * 9.0, 8)
+	_close_button.position = _sheet.position + Vector2(1000 * k - BagUI.u(self) * 10.0, 8)
 	_show_info("")
 
 func close() -> void:

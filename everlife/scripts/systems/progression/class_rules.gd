@@ -6,6 +6,9 @@ extends RefCounted
 static func ability(id: String) -> Dictionary:
 	return GameData.of("abilities")["abilities"][id]
 
+static func is_ability(id: String) -> bool:
+	return GameData.of("abilities")["abilities"].has(id)
+
 static func class_def(id: String) -> Dictionary:
 	for c in GameData.of("classes")["classes"]:
 		if c.get("id", "") == id:

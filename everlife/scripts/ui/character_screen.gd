@@ -1,6 +1,6 @@
 class_name CharacterScreen
 extends Control
-## The bag panel (web #inv): frame, the Bag / Attributes / Books tabs and the close button.
+## The bag panel (web #inv): frame, the Bag / Attributes / Books / Class tabs and the close button.
 ## Each tab is built by its own script. The game is paused while it is open, like the web game.
 
 var player: Node
@@ -8,6 +8,7 @@ var tab := "Bag"
 var item := ""        # what is selected in the bag (web SEL)
 var book := ""        # the book being read, "" = the shelf
 var book_page := 0
+var class_pick := ""   # the ability opened in the Class tab
 var last_tap := {"id": "", "t": 0}   # for the double tap (the tab is rebuilt after every tap)
 var _bag: BagTab = null
 
@@ -67,7 +68,10 @@ func render() -> void:
 	panel.add_child(root)
 	var head := HBoxContainer.new()
 	root.add_child(head)
-	for name in ["Bag", "Attributes", "Books"]:
+	var tabs := ["Bag", "Attributes", "Books"]
+	if not player.state.classes.unlocked.is_empty():   # web: the Class tab appears once you have a path
+		tabs.append("Class")
+	for name in tabs:
 		var b := BagUI.button(self, name, 4.4, _show_tab.bind(name), MenuStyle.GOLD if name == tab else MenuStyle.PAPER)
 		if name == "Attributes" and player.state.points > 0:
 			BagUI.dot(b, Vector2(-4, -4))
@@ -82,7 +86,7 @@ func render() -> void:
 	var clock := ClockWidget.new()
 	clock.screen = self
 	head.add_child(clock)
-	head.add_child(BagUI.button(self, "✕", 4.4, close))
+	head.add_child(BagUI.close_button(self, close))
 	match tab:
 		"Bag":
 			_bag = BagTab.new()
@@ -94,6 +98,11 @@ func render() -> void:
 			var a := AttributesTab.new()
 			a.screen = self
 			root.add_child(a)
+		"Class":
+			var ct := ClassTab.new()
+			ct.screen = self
+			ct.picked = class_pick
+			root.add_child(ct)
 		"Books":
 			var books := BooksTab.new()
 			books.screen = self

@@ -45,16 +45,21 @@ func _build() -> void:
 	left.size_flags_stretch_ratio = 1.15
 	add_child(left)
 	_build_character(left)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	var right := VBoxContainer.new()
+	var right := VBoxContainer.new()   # the grid scrolls on its own; the details of the selected item stay in view under it
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(right)
+	add_child(right)
 	right.add_child(BagUI.label(self, "In your bag", 5.0))
-	_build_grid(right, floorf(minf((right_w - 5 * u * 1.2 - 16) / 6.0, u * 11.5)))   # three rows and the details fit the screen height
-	_build_detail(right)
+	var gbox := VBoxContainer.new()
+	_build_grid(gbox, floorf(minf((right_w - 5 * u * 1.2 - 16) / 6.0, u * 11.5)))
+	var gpage := TouchPass.page(gbox)
+	gpage.size_flags_stretch_ratio = 1.0
+	right.add_child(gpage)
+	var dbox := VBoxContainer.new()
+	_build_detail(dbox)
+	var dpage := TouchPass.page(dbox)
+	dpage.size_flags_stretch_ratio = 0.8
+	dpage.custom_minimum_size.y = u * 24
+	right.add_child(dpage)
 
 # ---- left side ----
 func _build_character(left: VBoxContainer) -> void:
@@ -66,7 +71,7 @@ func _build_character(left: VBoxContainer) -> void:
 	for kind in [["Active", "active"], ["Passive", "passive"]]:
 		abil.add_child(BagUI.label(self, kind[0], 3.6, Color(MenuStyle.INK, 0.75)))
 		for key in [kind[1], kind[1] + "2"]:
-			var id: String = bag.gear[key] if bag.gear[key] != null else ""
+			var id: String = bag.gear[key] if bag.gear[key] != null else screen.player.state.classes.slots[key]   # a charm item, or a class ability
 			abil.add_child(BagUI.tile(u * 8, id, false, tap.bind(id) if id != "" else Callable(), id == ""))
 	var wrap := HBoxContainer.new()
 	wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -190,12 +195,37 @@ func _build_stone_detail(right: VBoxContainer, id: String) -> void:
 	v.add_child(BagUI.paragraph(self, FeidStones.def(id)["d"], 3.6))
 	v.add_child(BagUI.paragraph(self, "Set it into a weapon or upgrade it at the Enchantment Table in your cabin.", 3.4, Color(MenuStyle.INK, 0.7)))
 
+## A class ability sitting in an Active / Passive slot (web: abilities are items too).
+func _build_ability_detail(right: VBoxContainer, id: String) -> void:
+	var A := ClassRules.ability(id)
+	var cs: ClassState = screen.player.state.classes
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", BagUI.box(BagUI.FILL, 2, 10))
+	right.add_child(frame)
+	var v := VBoxContainer.new()
+	frame.add_child(v)
+	v.add_child(BagUI.paragraph(self, A["n"], 5.0))
+	var chips := HFlowContainer.new()
+	v.add_child(chips)
+	chips.add_child(BagUI.chip(self, "%s · %s" % [ClassRules.class_def(A["cls"])["n"], "Active" if A["ty"] == "active" else "Passive"], "m"))
+	for c in A["chips"]:
+		chips.add_child(BagUI.chip(self, c, "d"))
+	var worn := cs.slots.values().has(id)
+	var buttons := HBoxContainer.new()
+	buttons.add_child(BagUI.button(self, "Remove" if worn else "Equip", 5.0, _toggle.bind(id), BagUI.FILL if worn else MenuStyle.GOLD))
+	v.add_child(buttons)
+	v.add_child(BagUI.paragraph(self, A["d"], 3.6))
+	v.add_child(BagUI.paragraph(self, "Now: " + AbilityText.now(screen.player.state, id), 3.4, Color("3f6f2a")))
+
 func _build_detail(right: VBoxContainer) -> void:
 	var id := selected
 	if id.begins_with("fs:"):
 		var stone: Dictionary = screen.player.state.stones.get(id.substr(3), {})
 		if not stone.is_empty() and stone["w"] == "":
 			_build_stone_detail(right, id.substr(3))
+		return
+	if ClassRules.is_ability(id):
+		_build_ability_detail(right, id)
 		return
 	if id == "" or (id != "fists" and not bag.has(id)):
 		if message != "":
@@ -272,9 +302,9 @@ func _build_detail(right: VBoxContainer) -> void:
 		chip.call("You have %d" % bag.count(id))
 		text = m["d"]
 		buttons.add_child(BagUI.button(self, "Drop", 5.0, drop, BagUI.FILL))
+	v.add_child(buttons)   # right under the title, so Equip / Drop are always in reach
 	v.add_child(BagUI.paragraph(self, text, 3.6))
 	var gem := FeidStones.in_weapon(screen.player.state, id)
 	if gem != "":   # web fsWeaponHTML()
 		var st: Dictionary = screen.player.state.stones[gem]
 		v.add_child(BagUI.paragraph(self, "%s · Rank %s\n%s: %s" % [FeidStones.def(gem)["n"], FeidStones.RANKS[int(st["r"]) - 1], FeidStones.def(gem)["effN"], FeidStones.effect_text(gem, st["r"])], 3.6, Color("8a5a14")))
-	v.add_child(buttons)

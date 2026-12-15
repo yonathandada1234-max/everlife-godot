@@ -86,7 +86,7 @@ func _render() -> void:
 	head.add_child(title)
 	head.add_child(_icon("luz", u * 6))
 	head.add_child(BagUI.label(self, str(_player.state.bag.count("luz")), 4.6))
-	head.add_child(BagUI.button(self, "✕", 4.4, close))
+	head.add_child(BagUI.close_button(self, close))
 	var msg := BagUI.label(self, _message if _message != "" else String(ShopData.db()["default_message"]), 3.4)
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(msg)
@@ -100,6 +100,7 @@ func _render() -> void:
 	scroll.add_child(list)
 	for row in ShopData.rows(_player, _story):
 		list.add_child(_row(row, u))
+	TouchPass.apply(list)
 
 func _row(row: Dictionary, u: float) -> Control:
 	var box := PanelContainer.new()

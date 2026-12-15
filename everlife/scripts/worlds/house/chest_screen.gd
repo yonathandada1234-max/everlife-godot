@@ -142,7 +142,7 @@ func _render() -> void:
 	var title := BagUI.label(self, "Crafting Chest", 5.5)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	head.add_child(BagUI.button(self, "✕", 4.4, close))
+	head.add_child(BagUI.close_button(self, close))
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", int(u * 5))

@@ -49,6 +49,13 @@ static func button(node: Node, text: String, size_u: float, action := Callable()
 		b.pressed.connect(action)
 	return b
 
+## The ✕ that closes a screen: big enough for a thumb (at least 9% of the screen height).
+static func close_button(node: Node, action: Callable) -> Button:
+	var b := button(node, "✕", 6.2, action)
+	b.custom_minimum_size = Vector2(u(node) * 9.0, u(node) * 9.0)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return b
+
 ## A square slot or tile: an icon, optionally a count, a "Q" badge and a red "new" dot.
 static func tile(px: float, id: String, selected: bool, action: Callable, empty := false) -> Button:
 	var b := Button.new()

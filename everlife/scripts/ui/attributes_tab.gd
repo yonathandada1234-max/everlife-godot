@@ -17,6 +17,7 @@ func _ready() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(_list)
 	_fill()
+	TouchPass.apply(_list)
 
 func _label(text: String, size_u: float, color := MenuStyle.INK) -> Label:
 	return BagUI.label(self, text, size_u, color)

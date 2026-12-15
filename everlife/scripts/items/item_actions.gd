@@ -41,6 +41,9 @@ static func receive(p: Node, id: String) -> void:
 ## Equip / Remove. Food is eaten instead.
 static func toggle(p: Node, id: String) -> String:
 	var bag: Inventory = p.state.bag
+	if ClassRules.is_ability(id):   # a class ability in a slot: Equip / Remove
+		ClassRules.equip(p, id)
+		return ""
 	if ItemData.is_food(id):
 		return eat(p, id)
 	if id not in bag.own:
