@@ -20,6 +20,9 @@ static func _detect() -> void:
 	if OS.has_feature("web"):
 		yes = yes or bool(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches"))
 		side = float(JavaScriptBridge.eval("Math.min(innerWidth, innerHeight)"))
+	elif OS.has_feature("mobile"):   # the app: the short side in the same units a phone browser uses (160 per inch)
+		var px := DisplayServer.screen_get_size()
+		side = mini(px.x, px.y) * 160.0 / maxf(DisplayServer.screen_get_dpi(), 160.0)
 	_on = 1 if yes else 0
 	# the smaller the phone, the bigger the buttons must be drawn to stay under a thumb
 	_k = 1.0 if not yes else (clampf(640.0 / side, 1.5, 1.8) if side < PHONE_SIDE else 1.25)
