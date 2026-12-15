@@ -22,11 +22,6 @@ func _ready() -> void:
 	player = get_node_or_null(player_path)
 	screen = CharacterScreen.new()
 	screen.player = player
-	if GameFlow.editor:
-		var crystal := CrystalButton.new()
-		crystal.bag = self
-		crystal.classes = class_screen
-		add_child.call_deferred(crystal)
 	class_screen.player = player
 	var top := CanvasLayer.new()   # panels cover every HUD button
 	top.layer = 5

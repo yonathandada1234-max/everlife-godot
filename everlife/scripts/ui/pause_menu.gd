@@ -36,7 +36,7 @@ func _input(e: InputEvent) -> void:
 		open()
 		get_viewport().set_input_as_handled()
 
-## Esc: the bag and the Crystal take it first; otherwise it pauses and resumes.
+## Esc: the bag and the class screen take it first; otherwise it pauses and resumes.
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not (e.pressed and not e.echo and e.keycode == KEY_ESCAPE):
 		return

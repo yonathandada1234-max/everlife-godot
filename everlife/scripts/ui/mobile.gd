@@ -63,5 +63,4 @@ static func spot(id: String, s: Vector2) -> Variant:
 		"pause": return Vector2(right, top)
 		"bag": return Vector2(right - step, top)
 		"map": return Vector2(right - step * 2, top)
-		"crystal": return Vector2(right - step * 3, top)
 	return null

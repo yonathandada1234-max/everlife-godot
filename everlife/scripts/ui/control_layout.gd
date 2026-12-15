@@ -23,6 +23,7 @@ static func ensure() -> void:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(_path()))
 	if d is Dictionary:
 		p = d.get("p", {})
+		p.erase("crystal")   # the old Crystal button no longer exists
 		sc = clampf(float(d.get("sc", 1.0)), 0.7, 1.5)
 		jf = bool(d.get("jf", false))
 
