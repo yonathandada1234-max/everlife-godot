@@ -112,21 +112,29 @@ func _strike(o: Node) -> void:
 	if fire:
 		Burning.ignite(o, p)
 
+var _batch: Object = self
+
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
-	draw_circle(Vector2.ZERO, 7.0 if fire else 5.0, Color(INK, 0.22))
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.38))
+	_batch.draw_circle(Vector2.ZERO, 7.0 if fire else 5.0, Color(INK, 0.22))
 	if not fire:
-		draw_set_transform(Vector2(0, -20), vel.angle(), Vector2.ONE)
-		draw_line(Vector2(-15, 0), Vector2(9, 0), INK, 4.0)
-		draw_line(Vector2(-15, 0), Vector2(9, 0), Color("d9c9a0"), 2.0)
-		SkelArt.poly(self, [[9, -4], [17, 0], [9, 4]], Color("cfd2d0"))
-		draw_line(Vector2(-15, 0), Vector2(-19, -4), Color("c4553d"), 2.4)
-		draw_line(Vector2(-15, 0), Vector2(-19, 4), Color("c4553d"), 2.4)
+		_batch.draw_set_transform(Vector2(0, -20), vel.angle(), Vector2.ONE)
+		_batch.draw_line(Vector2(-15, 0), Vector2(9, 0), INK, 4.0)
+		_batch.draw_line(Vector2(-15, 0), Vector2(9, 0), Color("d9c9a0"), 2.0)
+		SkelArt.poly(_batch, [[9, -4], [17, 0], [9, 4]], Color("cfd2d0"))
+		_batch.draw_line(Vector2(-15, 0), Vector2(-19, -4), Color("c4553d"), 2.4)
+		_batch.draw_line(Vector2(-15, 0), Vector2(-19, 4), Color("c4553d"), 2.4)
 		return
-	draw_set_transform(Vector2(0, -20))
+	_batch.draw_set_transform(Vector2(0, -20))
 	for k in [3, 2, 1]:
-		draw_circle(-vel * k * 0.014, 8.0 - k * 1.4, Color(Color("e0752f"), minf(1.0, 0.6 / k)))
+		_batch.draw_circle(-vel * k * 0.014, 8.0 - k * 1.4, Color(Color("e0752f"), minf(1.0, 0.6 / k)))
 	var r := (9.0 + sin(Time.get_ticks_msec() / 50.0) * 1.2) * pow(charge_mult, 0.65)
-	draw_circle(Vector2.ZERO, r, Color("e0752f"))
-	draw_arc(Vector2.ZERO, r, 0, TAU, 24, INK, 2.0)
-	draw_circle(Vector2.ZERO, r * 0.55, Color("f6d35c"))
+	_batch.draw_circle(Vector2.ZERO, r, Color("e0752f"))
+	_batch.draw_arc(Vector2.ZERO, r, 0, TAU, 24, INK, 2.0)
+	_batch.draw_circle(Vector2.ZERO, r * 0.55, Color("f6d35c"))

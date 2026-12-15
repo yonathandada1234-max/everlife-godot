@@ -4,11 +4,11 @@ extends RefCounted
 
 const INK := Color("2e2418")
 
-static func _stroke(ci: CanvasItem, pts: PackedVector2Array, col: Color, outer: float, inner: float) -> void:
+static func _stroke(ci: Object, pts: PackedVector2Array, col: Color, outer: float, inner: float) -> void:
 	ci.draw_polyline(pts, INK, outer)
 	ci.draw_polyline(pts, col, inner)
 
-static func draw(ci: CanvasItem, c: Mitzi) -> void:
+static func draw(ci: Object, c: Mitzi) -> void:
 	if c.mode == "dead" and not c.handled:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
@@ -74,7 +74,7 @@ static func draw(ci: CanvasItem, c: Mitzi) -> void:
 		ci.draw_rect(Rect2(-18, -64, 36.0 * c.hp / c.max_hp, 5), Color("cf4b3a"))
 
 ## What is left of something she ate.
-static func bones(ci: CanvasItem) -> void:
+static func bones(ci: Object) -> void:
 	var B := Color("ece4cf")
 	for q in [[-26, 0, 22, -2], [-16, -6, -12, 6], [-6, -7, -2, 7], [4, -7, 8, 6], [14, -6, 16, 5]]:
 		_stroke(ci, PackedVector2Array([Vector2(q[0], q[1]), Vector2(q[2], q[3])]), B, 5.5, 3.0)

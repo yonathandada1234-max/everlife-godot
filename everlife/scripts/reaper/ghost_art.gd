@@ -17,7 +17,7 @@ static func _P(a: Array) -> PackedVector2Array:
 	return p
 
 ## `g` is the ghost: kind, hp, max_hp, dead, st, t, fs, fl, buffed, anim_t().
-static func draw(ci: CanvasItem, g: Node) -> void:
+static func draw(ci: Object, g: Node) -> void:
 	var C: Dictionary = COLS[g.kind]
 	var t: float = g.anim_t()
 	var sup: bool = g.kind == "sup"
@@ -127,12 +127,12 @@ static func draw(ci: CanvasItem, g: Node) -> void:
 		ci.draw_rect(Rect2(-16, y + 2, 32, 4), Color("3d2a52"))
 		ci.draw_rect(Rect2(-16, y + 2, 32.0 * g.hp / g.max_hp, 4), Color("b07cff"))
 
-static func _arm(ci: CanvasItem, side: float, hand: Vector2, ink: Color, body: Color) -> void:
+static func _arm(ci: Object, side: float, hand: Vector2, ink: Color, body: Color) -> void:
 	var mid := Vector2(side * 24.0 + (hand.x - side * 20.0) * 0.3, -28.0 + (hand.y + 2.0) * 0.3)
 	var p := ReaperArt.quad(Vector2(side * 12.0, -48), mid, hand)
 	ci.draw_polyline(p, ink, 5.0)
 	ci.draw_polyline(p, body, 2.8)
 
-static func _claws(ci: CanvasItem, hand: Vector2, dir: float, col: Color) -> void:
+static func _claws(ci: Object, hand: Vector2, dir: float, col: Color) -> void:
 	for k in [-1.0, 0.0, 1.0]:
 		ci.draw_line(hand, hand + Vector2(dir * 2.0 + k * 3.0, 8), col, 1.8)

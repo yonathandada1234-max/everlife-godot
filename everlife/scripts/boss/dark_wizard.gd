@@ -293,5 +293,5 @@ func _blink(phase2: bool) -> void:
 	cave.purple(global_position, 20, 30.0)
 	blink_cd = 4.0 if phase2 else 6.0
 
-func _draw() -> void:
+func _paint() -> void:
 	DarkWizardArt.body(self)

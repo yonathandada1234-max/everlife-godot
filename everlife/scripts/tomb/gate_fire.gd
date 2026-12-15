@@ -5,6 +5,7 @@ extends Node2D
 
 const TILT := 0.78
 const INK := Color("2e2418")
+const LAYERS := [[Color(96 / 255.0, 30 / 255.0, 200 / 255.0, 0.9), 1.0], [Color("9b4dff"), 0.8], [Color("cf8bff"), 0.58], [Color("fde8ff"), 0.3]]
 
 var gate: Node2D   # the AncientGate
 var _tongues: Array = []   # flames lifting off: [x, y, life, life0, size, vx, vy]
@@ -44,7 +45,8 @@ func _process(dt: float) -> void:
 		q[1] += q[6] * dt
 		if q[2] <= 0.0:
 			_tongues.remove_at(i)
-	queue_redraw()
+	if not Mobile.rest():   # about 50 flames: on a phone every other frame is enough
+		queue_redraw()
 
 func _curve(a: Vector2, b: Vector2, c: Vector2, d: Vector2, out: PackedVector2Array) -> void:
 	for i in 7:
@@ -61,36 +63,43 @@ func _shape(x: float, y: float, h: float, w: float, lean: float, ph: float, narr
 func _flame(x: float, y: float, h: float, w: float, lean: float, ph: float, a: float) -> void:
 	if h < 2.0 or w < 0.6:
 		return
-	var layers := [[Color(96 / 255.0, 30 / 255.0, 200 / 255.0, 0.9), 1.0], [Color("9b4dff"), 0.8], [Color("cf8bff"), 0.58], [Color("fde8ff"), 0.3]]
-	for l in layers:
+	for l in LAYERS:
 		var sc: float = l[1]
 		var hh := h * sc + (h * 0.08 if sc < 0.5 else 0.0)
 		var col: Color = l[0]
 		col.a *= a * (0.85 if sc > 0.9 else 1.0)
-		draw_colored_polygon(_shape(x, y, hh, w * sc, lean, ph, sc), col)
-	draw_polyline(_shape(x, y, h, w, lean, ph, 1.0), Color(46 / 255.0, 20 / 255.0, 70 / 255.0, 0.7 * a * 0.6), 1.3)
+		_batch.draw_colored_polygon(_shape(x, y, hh, w * sc, lean, ph, sc), col)
+	_batch.draw_polyline(_shape(x, y, h, w, lean, ph, 1.0), Color(46 / 255.0, 20 / 255.0, 70 / 255.0, 0.7 * a * 0.6), 1.3)
 
 func _noise(t: float, k: float) -> float:
 	return sin(t * 1.7 + k * 12.9) * 0.5 + sin(t * 3.1 + k * 4.3) * 0.3 + sin(t * 7.3 + k * 2.1) * 0.2
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var story: StoryState = gate.story
-	draw_set_transform(Vector2(0, -60))   # this node sorts 60 px below the gate
+	_batch.draw_set_transform(Vector2(0, -60))   # this node sorts 60 px below the gate
 	if not story.gate_fire:
-		draw_colored_polygon(SkelArt.ell_pts(0, 25, 165, 69), Color(40 / 255.0, 34 / 255.0, 30 / 255.0, 0.18))
+		_batch.draw_colored_polygon(SkelArt.ell_pts(0, 25, 165, 69), Color(40 / 255.0, 34 / 255.0, 30 / 255.0, 0.18))
 		var a: float = minf(1.0, gate.steam / 3.0) * 0.35
 		for k in 7:
 			var an := k / 6.0 * PI
 			var at := Vector2(cos(an) * 112.0, sin(an) * 112.0 * TILT - 20.0 - fmod(t * 30.0 + k * 13, 40.0))
-			draw_colored_polygon(SkelArt.ell_pts(at.x, at.y, 12, 8), Color(220 / 255.0, 240 / 255.0, 250 / 255.0, a))
+			_batch.draw_colored_polygon(SkelArt.ell_pts(at.x, at.y, 12, 8), Color(220 / 255.0, 240 / 255.0, 250 / 255.0, a))
 		return
 	var pulse := 0.85 + sin(t * 3.3) * 0.08 + sin(t * 7.9) * 0.05
 	var wind := sin(t * 0.9) * 0.25 + sin(t * 2.3) * 0.12
 	var top := Color(170 / 255.0, 90 / 255.0, 1.0, 0.0)
 	var low := Color(170 / 255.0, 90 / 255.0, 1.0, 0.16 * pulse)
-	draw_polygon(PackedVector2Array([Vector2(-118, -128), Vector2(118, -128), Vector2(118, 0), Vector2(-118, 0)]), PackedColorArray([top, top, low, low]))
-	draw_colored_polygon(SkelArt.ell_pts(0, 31, 160, 70), Color(50 / 255.0, 16 / 255.0, 64 / 255.0, 0.24))
+	_batch.draw_polygon(PackedVector2Array([Vector2(-118, -128), Vector2(118, -128), Vector2(118, 0), Vector2(-118, 0)]), PackedColorArray([top, top, low, low]))
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, 31, 160, 70), Color(50 / 255.0, 16 / 255.0, 64 / 255.0, 0.24))
 	var ring := []
 	for k in 30:
 		var a := -0.28 + k / 29.0 * (PI + 0.56)
@@ -116,4 +125,4 @@ func _draw() -> void:
 		var ph := fmod(t * (0.7 + (i % 5) * 0.12) + i * 0.37, 1.0)
 		var a := fmod(i * 1.91, PI)
 		var at := Vector2(cos(a) * (100.0 + (i % 4) * 5.0) + wind * 30.0 * ph, sin(a) * 106.0 * TILT - 24.0 - ph * 90.0)
-		draw_circle(at, 1.3 + (i % 3) * 0.6, Color([Color("e3c2ff"), Color("fff0ff"), Color("a865ff")][i % 3], 1.0 - ph))
+		_batch.draw_circle(at, 1.3 + (i % 3) * 0.6, Color([Color("e3c2ff"), Color("fff0ff"), Color("a865ff")][i % 3], 1.0 - ph))

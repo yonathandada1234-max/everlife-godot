@@ -164,7 +164,15 @@ func _draw_beam() -> void:
 	for q in [[12.0, Color(120 / 255.0, 200 / 255.0, 235 / 255.0, 0.45)], [6.0, Color("cdeffa")], [2.4, Color.WHITE]]:
 		_sky.draw_polyline(pts, Color(q[1], q[1].a * al), q[0])
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	if not _on or a <= 0.0:
 		return
 	var tt := Time.get_ticks_msec() / 1000.0
@@ -173,35 +181,35 @@ func _draw() -> void:
 	var skin := Color("d6eef4")
 	var cast := st == "cast"
 	modulate.a = a
-	draw_colored_polygon(SkelArt.ell_pts(0, 0, 16, 6), Color(INK, 0.22))
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, 0, 16, 6), Color(INK, 0.22))
 	var body := Transform2D(0.0, Vector2(f, 1), 0.0, Vector2(0, sin(tt * 1.5) * 0.8))
-	draw_set_transform_matrix(body)
+	_batch.draw_set_transform_matrix(body)
 	# the staff and the slab of ice on his back
-	draw_line(Vector2(14, -6), Vector2(-16, -80), INK, 8.0)
-	draw_line(Vector2(14, -6), Vector2(-16, -80), Color("6b5238"), 5.0)
-	draw_set_transform_matrix(body * Transform2D(-0.42, Vector2(-19, -86)))
-	SkelArt.poly(self, [[-22, -13], [22, -13], [24, 13], [-24, 13]], Color("7f93a8"))
-	draw_rect(Rect2(-20, -11, 9, 22), Color("b5d3e3"))
-	draw_line(Vector2(-7, -13), Vector2(-7, 13), INK, 1.8)
-	draw_line(Vector2(9, -13), Vector2(9, 13), INK, 1.8)
-	draw_set_transform_matrix(body)
-	SkelArt.poly(self, [[-15, 0], [-12, -34], [-8, -52], [8, -52], [12, -34], [15, 0], [6, 2], [0, -2], [-6, 2]], cloak)
-	SkelArt.poly(self, [[-4, -50], [4, -50], [3, -6], [-3, -6]], Color("2c3850"))
+	_batch.draw_line(Vector2(14, -6), Vector2(-16, -80), INK, 8.0)
+	_batch.draw_line(Vector2(14, -6), Vector2(-16, -80), Color("6b5238"), 5.0)
+	_batch.draw_set_transform_matrix(body * Transform2D(-0.42, Vector2(-19, -86)))
+	SkelArt.poly(_batch, [[-22, -13], [22, -13], [24, 13], [-24, 13]], Color("7f93a8"))
+	_batch.draw_rect(Rect2(-20, -11, 9, 22), Color("b5d3e3"))
+	_batch.draw_line(Vector2(-7, -13), Vector2(-7, 13), INK, 1.8)
+	_batch.draw_line(Vector2(9, -13), Vector2(9, 13), INK, 1.8)
+	_batch.draw_set_transform_matrix(body)
+	SkelArt.poly(_batch, [[-15, 0], [-12, -34], [-8, -52], [8, -52], [12, -34], [15, 0], [6, 2], [0, -2], [-6, 2]], cloak)
+	SkelArt.poly(_batch, [[-4, -50], [4, -50], [3, -6], [-3, -6]], Color("2c3850"))
 	for s in [-1.0, 1.0]:
 		var hand := Vector2(20 + s * 2, -42 + s * 5) if cast else Vector2(s * 11, -22)
-		draw_line(Vector2(s * 9, -46), hand, INK, 7.0)
-		draw_line(Vector2(s * 9, -46), hand, cloak, 4.4)
-		SkelArt.oval(self, hand.x, hand.y, 3.6, 3.6, skin)
+		_batch.draw_line(Vector2(s * 9, -46), hand, INK, 7.0)
+		_batch.draw_line(Vector2(s * 9, -46), hand, cloak, 4.4)
+		SkelArt.oval(_batch, hand.x, hand.y, 3.6, 3.6, skin)
 	var talk := DialogBox.talk_amount(["Hooded Stranger"])
-	draw_set_transform_matrix(body * Transform2D(0.0, Vector2(0, sin(tt * 4.5) * 0.8 if talk > 0.0 else sin(tt * 1.5 - 0.7) * 0.5)))
-	SkelArt.poly(self, [[-12, -50], [-14, -66], [-8, -78], [0, -83], [8, -78], [14, -66], [12, -50]], cloak)
-	SkelArt.oval(self, 1, -63, 7, 8, skin)
+	_batch.draw_set_transform_matrix(body * Transform2D(0.0, Vector2(0, sin(tt * 4.5) * 0.8 if talk > 0.0 else sin(tt * 1.5 - 0.7) * 0.5)))
+	SkelArt.poly(_batch, [[-12, -50], [-14, -66], [-8, -78], [0, -83], [8, -78], [14, -66], [12, -50]], cloak)
+	SkelArt.oval(_batch, 1, -63, 7, 8, skin)
 	for x in [-1.5, 4.5]:
-		draw_circle(Vector2(x, -64), 3.6, Color(140 / 255.0, 220 / 255.0, 1.0, 0.35))
-		draw_circle(Vector2(x, -64), 1.5, Color("c9f6ff"))
+		_batch.draw_circle(Vector2(x, -64), 3.6, Color(140 / 255.0, 220 / 255.0, 1.0, 0.35))
+		_batch.draw_circle(Vector2(x, -64), 1.5, Color("c9f6ff"))
 	if talk > 0.0:
-		draw_colored_polygon(SkelArt.ell_pts(1.5, -58.5, 1.6, 0.3 + talk * 1.3, 10), Color(20 / 255.0, 30 / 255.0, 45 / 255.0, 0.8))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		_batch.draw_colored_polygon(SkelArt.ell_pts(1.5, -58.5, 1.6, 0.3 + talk * 1.3, 10), Color(20 / 255.0, 30 / 255.0, 45 / 255.0, 0.8))
+	_batch.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if cast:
 		var p := 1.0 - t / 0.55
-		draw_circle(Vector2(f * 21.0, -40), 5.0 + p * 11.0, Color(170 / 255.0, 235 / 255.0, 1.0, 0.3 + p * 0.5))
+		_batch.draw_circle(Vector2(f * 21.0, -40), 5.0 + p * 11.0, Color(170 / 255.0, 235 / 255.0, 1.0, 0.3 + p * 0.5))

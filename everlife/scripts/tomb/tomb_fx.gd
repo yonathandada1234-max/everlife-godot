@@ -42,9 +42,17 @@ func _process(_dt: float) -> void:
 
 func _light(at: Vector2, r: float, col: Color) -> void:
 	for i in 6:
-		draw_circle(at, r * (1.0 - i / 6.0), Color(col, col.a / 3.0))
+		_batch.draw_circle(at, r * (1.0 - i / 6.0), Color(col, col.a / 3.0))
+
+var _batch: Object = self
 
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var ev: float = tomb.event_time()
 	var p: Node2D = tomb.event_player()
 	if ev <= 1.8 or p == null:
@@ -57,11 +65,11 @@ func _draw() -> void:
 		var mid := Vector2((from.x + chest.x) / 2.0, minf(from.y, chest.y) - 140.0)
 		var at := from.lerp(mid, e).lerp(mid.lerp(chest, e), e)
 		_light(at, 46.0, Color(1, 230 / 255.0, 160 / 255.0, 0.6))
-		draw_circle(at, 9.0, Color(1, 1, 240 / 255.0, 0.95))
+		_batch.draw_circle(at, 9.0, Color(1, 1, 240 / 255.0, 0.95))
 	if ev >= 4.2 and ev < 6.0:
 		var k := maxf(0.0, 1.0 - (ev - 4.2) / 1.8)
 		_light(chest, 90.0, Color(1, 248 / 255.0, 215 / 255.0, 0.85 * k))
 		var r := 30.0 + (1.0 - k) * 60.0
 		var ring := SkelArt.ell_pts(p.global_position.x, p.global_position.y, r, r * TILT * 0.5)
 		ring.append(ring[0])
-		draw_polyline(ring, Color(1, 236 / 255.0, 170 / 255.0, 0.8 * k), 3.0)
+		_batch.draw_polyline(ring, Color(1, 236 / 255.0, 170 / 255.0, 0.8 * k), 3.0)

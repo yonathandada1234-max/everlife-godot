@@ -18,7 +18,7 @@ static func shape(x: float, y: float, w: float, h: float) -> PackedVector2Array:
 	return p
 
 ## Red outline flame with an orange and a yellow heart.
-static func draw(c: CanvasItem, x: float, y: float, w: float, h: float) -> void:
+static func draw(c: Object, x: float, y: float, w: float, h: float) -> void:
 	if w < 0.5 or h < 0.5:
 		return
 	var p := shape(x, y, w, h)

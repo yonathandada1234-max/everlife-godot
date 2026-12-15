@@ -91,17 +91,25 @@ func _curl(base: Vector2, h: float, ang: float, p: float, w: float) -> void:
 	for i in 11:
 		var k := i / 10.0
 		pts.append(base.lerp(mid, k).lerp(mid.lerp(tip, k), k))
-	draw_polyline(pts, INK, w + 3.2, true)
-	draw_polyline(pts, Color("7a5634"), w, true)
+	_batch.draw_polyline(pts, INK, w + 3.2, true)
+	_batch.draw_polyline(pts, Color("7a5634"), w, true)
+
+var _batch: Object = self
 
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var ts := Time.get_ticks_msec()
 	if ph == "under":
 		var q := Vector2(sin(ts / 60.0) * 1.5, 0)
-		draw_set_transform(q, 0, Vector2(1, 8.0 / 24.0))
-		draw_circle(Vector2.ZERO, 24.0, INK)
-		draw_circle(Vector2.ZERO, 21.6, Color("5a4330"))
-		draw_set_transform(q)
+		_batch.draw_set_transform(q, 0, Vector2(1, 8.0 / 24.0))
+		_batch.draw_circle(Vector2.ZERO, 24.0, INK)
+		_batch.draw_circle(Vector2.ZERO, 21.6, Color("5a4330"))
+		_batch.draw_set_transform(q)
 		for k in 4:
 			var an := k * 1.6 + ts / 500.0
 			_curl(Vector2(cos(an) * 16.0, sin(an) * 4.0), 16.0 + sin(ts / 140.0 + k) * 5.0, an + 1.6, 1.0, 3.0)
@@ -111,9 +119,9 @@ func _draw() -> void:
 	var R := (26.0 if foe.is_big() else 16.0) if big else 16.0
 	var H := 32.0 if foe.is_big() else 30.0
 	modulate.a = clampf(t / 0.35, 0.0, 1.0)
-	draw_set_transform(Vector2(0, 2), 0, Vector2(1, 0.34))
-	draw_circle(Vector2.ZERO, R + 8.0, Color(70 / 255.0, 50 / 255.0, 30 / 255.0, 0.35))
-	draw_set_transform(Vector2.ZERO)
+	_batch.draw_set_transform(Vector2(0, 2), 0, Vector2(1, 0.34))
+	_batch.draw_circle(Vector2.ZERO, R + 8.0, Color(70 / 255.0, 50 / 255.0, 30 / 255.0, 0.35))
+	_batch.draw_set_transform(Vector2.ZERO)
 	var n := 7 if big else 5
 	for k in n:
 		var an := float(k) / n * TAU + 0.3
@@ -121,4 +129,4 @@ func _draw() -> void:
 	if thorns:
 		for k in 5:
 			var an := k * 1.3 + ts / 200.0
-			draw_circle(Vector2(cos(an) * R * 0.8, -H * 0.4 + sin(an) * 8.0), 2.0, Color("c8e08a"))
+			_batch.draw_circle(Vector2(cos(an) * R * 0.8, -H * 0.4 + sin(an) * 8.0), 2.0, Color("c8e08a"))

@@ -16,9 +16,14 @@ func _ready() -> void:
 	for n in [_warn, _throne, _hammer]:
 		add_child(n)
 	_throne.visible = throne
-	_throne.draw.connect(func(): BoneKingArt.throne(_throne))
-	_hammer.draw.connect(func(): BoneKingArt.hammer(_hammer, boss))
-	_warn.draw.connect(func(): BoneKingArt.warning(_warn, boss))
+	_throne.draw.connect(func(): _batched(_throne, func(c): BoneKingArt.throne(c)))
+	_hammer.draw.connect(func(): _batched(_hammer, func(c): BoneKingArt.hammer(c, boss, _hammer.position)))
+	_warn.draw.connect(func(): _batched(_warn, func(c): BoneKingArt.warning(c, boss, _warn.position)))
+
+static func _batched(n: Node2D, paint: Callable) -> void:
+	var b := DrawBatch.new(n)
+	paint.call(b)
+	b.flush()
 
 func _process(_dt: float) -> void:
 	if not is_instance_valid(boss):

@@ -224,5 +224,5 @@ func _place_hammer() -> void:
 	hammer = h
 
 ## Redraw once per frame; the throne, hammer and warnings are drawn by their own nodes.
-func _draw() -> void:
+func _paint() -> void:
 	BoneKingArt.body(self)

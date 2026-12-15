@@ -96,30 +96,38 @@ func _fly(dt: float) -> void:
 	SpellFx.burst(feid.caster.world(), _last_target, [Color("2a2420" if kind == "coal" else "8a6a44")], 10, 120.0, 20.0)
 	queue_free()
 
+var _batch: Object = self
+
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.4))
-	draw_circle(Vector2.ZERO, 10.0, Color(INK, 0.25))
-	draw_set_transform(Vector2(0, -z))
-	draw_circle(Vector2.ZERO, 22.0, Color(170 / 255.0, 140 / 255.0, 1.0, 0.25))
-	draw_set_transform(Vector2(0, -z), _rot * 0.3)
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.4))
+	_batch.draw_circle(Vector2.ZERO, 10.0, Color(INK, 0.25))
+	_batch.draw_set_transform(Vector2(0, -z))
+	_batch.draw_circle(Vector2.ZERO, 22.0, Color(170 / 255.0, 140 / 255.0, 1.0, 0.25))
+	_batch.draw_set_transform(Vector2(0, -z), _rot * 0.3)
 	if kind == "branch":
 		for seg in [[Vector2(-16, 6), Vector2(16, -6)], [Vector2(2, 0), Vector2(8, -12)]]:
-			draw_line(seg[0], seg[1], INK, 7.0, true)
-			draw_line(seg[0], seg[1], Color("8a6a44"), 4.0, true)
+			_batch.draw_line(seg[0], seg[1], INK, 7.0, true)
+			_batch.draw_line(seg[0], seg[1], Color("8a6a44"), 4.0, true)
 		return
 	if kind == "coal":
 		var lump := PackedVector2Array([Vector2(-9, -5), Vector2(-2, -9), Vector2(8, -6), Vector2(10, 3), Vector2(2, 8), Vector2(-8, 5)])
-		draw_colored_polygon(lump, Color("2e2824"))
+		_batch.draw_colored_polygon(lump, Color("2e2824"))
 		lump.append(lump[0])
-		draw_polyline(lump, INK, 3.0, true)
-		draw_circle(Vector2(2, 0), 2.0, Color(0.94, 0.54, 0.21, 0.6))
+		_batch.draw_polyline(lump, INK, 3.0, true)
+		_batch.draw_circle(Vector2(2, 0), 2.0, Color(0.94, 0.54, 0.21, 0.6))
 		return
 	var pts := PackedVector2Array()
 	for i in 8:
 		var a := i / 8.0 * TAU
 		var r := 11.0 + sin(i * 2.1) * 2.0
 		pts.append(Vector2(cos(a) * r, sin(a) * r * 0.85))
-	draw_colored_polygon(pts, Color("9a968a"))
+	_batch.draw_colored_polygon(pts, Color("9a968a"))
 	pts.append(pts[0])
-	draw_polyline(pts, INK, 3.0, true)
-	draw_circle(Vector2(-3, -4), 3.5, Color("bdb9ad"))
+	_batch.draw_polyline(pts, INK, 3.0, true)
+	_batch.draw_circle(Vector2(-3, -4), 3.5, Color("bdb9ad"))

@@ -10,7 +10,15 @@ var front := false
 func _process(_dt: float) -> void:
 	queue_redraw()
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var s: Dictionary = powers.caster.info("d_thorn")
 	if s["t"] <= 0.0 or not powers.player.is_alive():
 		return
@@ -39,14 +47,14 @@ func _draw() -> void:
 func _vine(pts: PackedVector2Array, angles: Array, al: float) -> void:
 	if pts.size() < 2:
 		return
-	draw_polyline(pts, Color(INK, al), 5.4, true)
-	draw_polyline(pts, Color(Color("5f7d36"), al), 3.0, true)
+	_batch.draw_polyline(pts, Color(INK, al), 5.4, true)
+	_batch.draw_polyline(pts, Color(Color("5f7d36"), al), 3.0, true)
 	for i in range(0, pts.size(), 3):
 		var n := Vector2(cos(angles[i]), sin(angles[i]) * 0.34)
 		var q := pts[i]
 		var tri := PackedVector2Array([q + Vector2(-n.y * 2, n.x * 2 - 1), q + Vector2(n.x * 7, n.y * 7 - 3), q + Vector2(n.y * 2, -n.x * 2 - 1)])
 		if Geometry2D.triangulate_polygon(tri).is_empty():
 			continue
-		draw_colored_polygon(tri, Color(Color("e8f0c0"), al))
+		_batch.draw_colored_polygon(tri, Color(Color("e8f0c0"), al))
 		tri.append(tri[0])
-		draw_polyline(tri, Color(INK, al), 1.2, true)
+		_batch.draw_polyline(tri, Color(INK, al), 1.2, true)

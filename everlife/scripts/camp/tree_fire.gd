@@ -52,7 +52,15 @@ func _process(_dt: float) -> void:
 	if ViewUtil.near_view(self, global_position + Vector2(0, -60), 160.0):
 		queue_redraw()
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var ts := float(Time.get_ticks_msec())
 	if charred:
 		_draw_stump(ts, _story.clock - burn_at - 60.0)
@@ -60,24 +68,24 @@ func _draw() -> void:
 	var p := clampf((_story.clock - burn_at) / 60.0, 0.0, 1.0)
 	var strength := minf(1.0, 0.4 + p * 4.0) * (1.0 - (p - 0.85) * 3.0 if p > 0.85 else 1.0)
 	var soot := Color(28 / 255.0, 20 / 255.0, 16 / 255.0, p * 0.45)
-	draw_colored_polygon(SkelArt.ell_pts(0, -54, 24, 30), soot)   # the crown darkens
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, -54, 24, 30), soot)   # the crown darkens
 	for i in 3:
 		var ph := fmod(ts / 2200.0 + i / 3.0 + global_position.x * 0.001, 1.0)
-		draw_circle(Vector2(sin(ph * 5.0 + i) * 8.0 + ph * 12.0, -96.0 - ph * 70.0), 6.0 + ph * 14.0, Color(Color("6b6560"), (1.0 - ph) * 0.32 * minf(1.0, p * 6.0 + 0.3)))
+		_batch.draw_circle(Vector2(sin(ph * 5.0 + i) * 8.0 + ph * 12.0, -96.0 - ph * 70.0), 6.0 + ph * 14.0, Color(Color("6b6560"), (1.0 - ph) * 0.32 * minf(1.0, p * 6.0 + 0.3)))
 	for f in _flames:
 		if p < f[4]:
 			continue
 		var k: float = strength * (1.0 + 0.22 * sin(ts / 85.0 + f[3]))
-		FireArt.draw(self, f[0], f[1], f[2] * 0.7 * k, f[2] * 1.5 * k)
+		FireArt.draw(_batch, f[0], f[1], f[2] * 0.7 * k, f[2] * 1.5 * k)
 
 func _draw_stump(ts: float, age: float) -> void:
-	draw_colored_polygon(SkelArt.ell_pts(0, 0, 28, 10), Color(40 / 255.0, 33 / 255.0, 28 / 255.0, 0.55))
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, 0, 28, 10), Color(40 / 255.0, 33 / 255.0, 28 / 255.0, 0.55))
 	for s in [[-16, 2, 4.0], [13, -2, 3.5], [-4, 4, 3.0], [19, 3, 2.5], [-22, -2, 2.5]]:
-		draw_colored_polygon(SkelArt.ell_pts(s[0], s[1], s[2], s[2] * 0.5), Color(120 / 255.0, 112 / 255.0, 102 / 255.0, 0.5))
-	SkelArt.poly(self, [[-8, 1], [-7, -11], [-3, -17], [0, -12], [3, -16], [6, -9], [8, 1]], Color("2a221c"))
+		_batch.draw_colored_polygon(SkelArt.ell_pts(s[0], s[1], s[2], s[2] * 0.5), Color(120 / 255.0, 112 / 255.0, 102 / 255.0, 0.5))
+	SkelArt.poly(_batch, [[-8, 1], [-7, -11], [-3, -17], [0, -12], [3, -16], [6, -9], [8, 1]], Color("2a221c"))
 	for s in [[-15, -2, 5.0, 3.0], [12, 0, 6.0, 3.2], [2, 4, 4.0, 2.4]]:
-		SkelArt.oval(self, s[0], s[1], s[2], s[3], Color("1e1915"))
+		SkelArt.oval(_batch, s[0], s[1], s[2], s[3], Color("1e1915"))
 	if age < 20.0:   # embers still glow for a while
 		var a := 1.0 - age / 20.0
 		for s in [[-14, -3, 0.0], [11, -1, 2.0], [1, 3, 4.0], [-4, -9, 1.0]]:
-			draw_circle(Vector2(s[0], s[1]), 1.6, Color(Color("f08a35"), a * (0.5 + 0.5 * sin(ts / 160.0 + s[2]))))
+			_batch.draw_circle(Vector2(s[0], s[1]), 1.6, Color(Color("f08a35"), a * (0.5 + 0.5 * sin(ts / 160.0 + s[2]))))

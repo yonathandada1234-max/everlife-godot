@@ -77,5 +77,5 @@ func _physics_process(dt: float) -> void:
 	if _roam.step(self, dt, float(info()["roam"]), 0.25):
 		walk += dt * (12.0 if kind == "crab" else 8.0)
 
-func _draw() -> void:
-	FrostAnimalArt.draw(self, self)
+func _paint() -> void:
+	FrostAnimalArt.draw(_batch, self)

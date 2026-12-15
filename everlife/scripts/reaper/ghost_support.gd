@@ -120,5 +120,5 @@ func _draw_cords() -> void:
 		_cords.draw_polyline(line, Color(168 / 255.0, 1.0, 176 / 255.0, 0.18), 5.0)
 		_cords.draw_polyline(line, Color(200 / 255.0, 1.0, 205 / 255.0, 0.45), 1.4)
 
-func _draw() -> void:
-	GhostArt.draw(self, self)
+func _paint() -> void:
+	GhostArt.draw(_batch, self)

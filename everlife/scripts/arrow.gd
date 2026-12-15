@@ -61,24 +61,32 @@ func _physics_process(dt: float) -> void:
 		queue_free()
 	queue_redraw()
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	if fiery:
 		_draw_fireball()
 		return
-	draw_set_transform(Vector2(0, 20), 0, Vector2(1, 3.0 / 8.0))
-	draw_circle(Vector2.ZERO, 8.0, Color(INK, 0.2))
-	draw_set_transform(Vector2.ZERO, atan2(dir.y * TILT, dir.x), Vector2.ONE)
-	draw_line(Vector2(-14, 0), Vector2(10, 0), INK, 4.0)
-	draw_line(Vector2(-14, 0), Vector2(10, 0), Color("e8e0c8"), 2.0)
-	SkelArt.poly(self, [[10, -4], [17, 0], [10, 4]], INK)
+	_batch.draw_set_transform(Vector2(0, 20), 0, Vector2(1, 3.0 / 8.0))
+	_batch.draw_circle(Vector2.ZERO, 8.0, Color(INK, 0.2))
+	_batch.draw_set_transform(Vector2.ZERO, atan2(dir.y * TILT, dir.x), Vector2.ONE)
+	_batch.draw_line(Vector2(-14, 0), Vector2(10, 0), INK, 4.0)
+	_batch.draw_line(Vector2(-14, 0), Vector2(10, 0), Color("e8e0c8"), 2.0)
+	SkelArt.poly(_batch, [[10, -4], [17, 0], [10, 4]], INK)
 
 ## Web drawFireball.
 func _draw_fireball() -> void:
-	draw_colored_polygon(SkelArt.ell_pts(0, 20, 7, 2.6), Color(0, 0, 0, 0.25))
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, 20, 7, 2.6), Color(0, 0, 0, 0.25))
 	var back := Vector2.from_angle(atan2(dir.y * TILT, dir.x))
 	for i in [3, 2, 1]:
-		draw_circle(-back * i * 7.0, 7.0 - i, Color(224 / 255.0, 96 / 255.0, 46 / 255.0, [0.0, 0.5, 0.32, 0.18][i]))
+		_batch.draw_circle(-back * i * 7.0, 7.0 - i, Color(224 / 255.0, 96 / 255.0, 46 / 255.0, [0.0, 0.5, 0.32, 0.18][i]))
 	var r := 7.5 + sin(Time.get_ticks_msec() / 1000.0 * 20.0) * 0.8
-	draw_circle(Vector2.ZERO, r + 1.0, INK)
-	draw_circle(Vector2.ZERO, r - 1.0, Color("e0602e"))
-	draw_circle(back * 1.5, 3.4, Color("ffd27a"))
+	_batch.draw_circle(Vector2.ZERO, r + 1.0, INK)
+	_batch.draw_circle(Vector2.ZERO, r - 1.0, Color("e0602e"))
+	_batch.draw_circle(back * 1.5, 3.4, Color("ffd27a"))

@@ -350,8 +350,8 @@ func _around(r: float, knock: float, mult: float) -> void:
 			p.take_damage(v.normalized(), knock, mult)
 	Allies.hurt_area(get_tree(), global_position, func(at): return _to(at, global_position).length() < r, mult * 0.9)
 
-func _draw() -> void:
-	WarlordArt.draw(self, self)
+func _paint() -> void:
+	WarlordArt.draw(_batch, self)
 
 ## His words over his head (web drawYBSay).
 func _draw_words(c: Control) -> void:

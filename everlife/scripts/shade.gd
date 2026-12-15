@@ -129,5 +129,5 @@ func _appear(at: Vector2) -> void:
 func tick_dead(_dt: float) -> bool:
 	return hp <= 0
 
-func _draw() -> void:
+func _paint() -> void:
 	ShadeArt.draw(self)

@@ -58,32 +58,40 @@ func _process(dt: float) -> void:
 			q[3] -= 520.0 * dt
 	queue_redraw()
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var al := clampf(life * 3.0, 0.0, 1.0)
 	match kind:
 		"bits":
 			for q in bits:
-				draw_circle(q[0] - Vector2(0, q[1]), q[5], Color(q[4], al))
+				_batch.draw_circle(q[0] - Vector2(0, q[1]), q[5], Color(q[4], al))
 		"ring", "heal":
 			var p := 1.0 - life / max_life
 			var r := radius * (0.2 + p * 0.8 if kind == "heal" else 0.4 + p * 0.6)
-			draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
+			_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
 			if kind == "heal":
-				draw_circle(Vector2.ZERO, r, Color(color, (1.0 - p) * 0.18))
-			draw_arc(Vector2.ZERO, r, 0, TAU, 48, Color(color, 1.0 - p), 3.0 if kind == "heal" else 6.0 * (1.0 - p) + 1.0)
+				_batch.draw_circle(Vector2.ZERO, r, Color(color, (1.0 - p) * 0.18))
+			_batch.draw_arc(Vector2.ZERO, r, 0, TAU, 48, Color(color, 1.0 - p), 3.0 if kind == "heal" else 6.0 * (1.0 - p) + 1.0)
 		"pod":
 			var t := 1.0 - minf(1.0, life / max_life)
 			var at := a.lerp(b, t) - Vector2(0, sin(t * PI) * 50.0)
-			draw_circle(at, 6.5, INK)
-			draw_circle(at, 4.5, Color("7fae4c"))
+			_batch.draw_circle(at, 6.5, INK)
+			_batch.draw_circle(at, 4.5, Color("7fae4c"))
 		"vine":
-			draw_line(a, b, Color(INK, al), 6.0, true)
-			draw_line(a, b, Color(Color("6f9a42"), al), 3.0, true)
+			_batch.draw_line(a, b, Color(INK, al), 6.0, true)
+			_batch.draw_line(a, b, Color(Color("6f9a42"), al), 3.0, true)
 		"link":
 			var c := Vector2((a.x + b.x) / 2.0, minf(a.y, b.y) - 30.0)
 			var pts := PackedVector2Array()
 			for i in 13:
 				var t := i / 12.0
 				pts.append(a.lerp(c, t).lerp(c.lerp(b, t), t))
-			draw_polyline(pts, Color(Color("a6e36a"), 0.45 * al), 9.0, true)
-			draw_polyline(pts, Color(Color("ebffc8"), 0.95 * al), 2.6, true)
+			_batch.draw_polyline(pts, Color(Color("a6e36a"), 0.45 * al), 9.0, true)
+			_batch.draw_polyline(pts, Color(Color("ebffc8"), 0.95 * al), 2.6, true)

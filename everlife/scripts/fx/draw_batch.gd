@@ -10,6 +10,9 @@ extends RefCounted
 ## Text, textures and meshes are passed to the node itself, in order.
 
 var ci: CanvasItem
+var modulate: Color:   # art that fades the whole node sets this while drawing
+	get: return ci.modulate
+	set(v): ci.modulate = v
 var _xf := Transform2D.IDENTITY
 var _pts := PackedVector2Array()
 var _cols := PackedColorArray()
@@ -49,6 +52,14 @@ func _add(local: PackedVector2Array, col: Color, tris: PackedInt32Array) -> void
 	c.fill(col)
 	_cols.append_array(c)
 	for i in tris:
+		_idx.append(base + i)
+
+## Ready-made triangles (indices into pts), each point with its own colour.
+func draw_triangles(idx: PackedInt32Array, pts: PackedVector2Array, cols: PackedColorArray) -> void:
+	var base := _pts.size()
+	_pts.append_array(_xf * pts)
+	_cols.append_array(cols)
+	for i in idx:
 		_idx.append(base + i)
 
 func draw_colored_polygon(p: PackedVector2Array, col: Color, _uvs := PackedVector2Array(), _tex: Texture2D = null) -> void:

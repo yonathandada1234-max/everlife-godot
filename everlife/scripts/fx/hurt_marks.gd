@@ -37,19 +37,27 @@ func _process(_dt: float) -> void:
 		_bob = bob
 		queue_redraw()
 
+var _batch: Object = self
+
 func _draw() -> void:
-	draw_set_transform(Vector2(0, _bob), 0, Vector2(size, size))
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
+	_batch.draw_set_transform(Vector2(0, _bob), 0, Vector2(size, size))
 	for i in maxi(0, _shown):
 		var at: Vector2 = _marks[i][0]
 		var a: float = _marks[i][1]
 		var big := i >= 4
 		if kind == "bone":
-			draw_polyline(PackedVector2Array([at, at + Vector2(cos(a) * 3.0, sin(a) * 3.0 + 2.0),
+			_batch.draw_polyline(PackedVector2Array([at, at + Vector2(cos(a) * 3.0, sin(a) * 3.0 + 2.0),
 					at + Vector2(cos(a + 1.2) * 2.0, 5), at + Vector2(cos(a) * 4.0, 7.0 + (2.0 if big else 0.0))]), INK, 1.9 if big else 1.4)
 			if big:
-				draw_circle(at + Vector2(1, 1), 1.6, INK)
+				_batch.draw_circle(at + Vector2(1, 1), 1.6, INK)
 			continue
-		draw_colored_polygon(Transform2D(a, at) * SkelArt.ell_pts(0, 0, 3.6 if big else 2.6, 2.6 if big else 1.9), BLOOD[i % 2])
-		draw_line(at, at + Vector2(0.5, 4.0 + (4.0 if big else 2.0)), BLOOD[1], 2.0 if big else 1.5)
+		_batch.draw_colored_polygon(Transform2D(a, at) * SkelArt.ell_pts(0, 0, 3.6 if big else 2.6, 2.6 if big else 1.9), BLOOD[i % 2])
+		_batch.draw_line(at, at + Vector2(0.5, 4.0 + (4.0 if big else 2.0)), BLOOD[1], 2.0 if big else 1.5)
 		if big:
-			draw_line(at + Vector2(-3, -2), at + Vector2(3, 1), Color(INK, 0.7), 1.3)
+			_batch.draw_line(at + Vector2(-3, -2), at + Vector2(3, 1), Color(INK, 0.7), 1.3)

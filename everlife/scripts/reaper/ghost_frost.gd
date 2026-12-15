@@ -41,14 +41,14 @@ func _physics_process(dt: float) -> void:
 func reaper_lights(add: Callable) -> void:
 	GhostCommon.light(self, add)
 
-func _draw() -> void:
+func _paint() -> void:
 	if st == "wind":   # web drawFTele
 		var a0 := atan2(ay, ax)
 		var pts := PackedVector2Array([Vector2.ZERO])
 		for i in 13:
 			var an := a0 - 1.2 + 2.4 * i / 12.0
 			pts.append(Vector2(cos(an) * 66.0, sin(an) * 66.0 * TILT))
-		draw_colored_polygon(pts, Color(0.8, 0.27, 0.2, 0.15 + (0.4 - t) * 1.05))
+		_batch.draw_colored_polygon(pts, Color(0.8, 0.27, 0.2, 0.15 + (0.4 - t) * 1.05))
 		pts.append(pts[0])
-		draw_polyline(pts, Color(0.8, 0.27, 0.2, 0.7), 2.5)
-	GhostArt.draw(self, self)
+		_batch.draw_polyline(pts, Color(0.8, 0.27, 0.2, 0.7), 2.5)
+	GhostArt.draw(_batch, self)

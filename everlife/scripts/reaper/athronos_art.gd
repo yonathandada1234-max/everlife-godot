@@ -22,13 +22,13 @@ static func _curve(start: Vector2, pairs: Array, n := 6) -> PackedVector2Array:
 		at = q[1]
 	return p
 
-static func _stroke(ci: CanvasItem, pts: PackedVector2Array, w: float, col: Color, al: float) -> void:
+static func _stroke(ci: Object, pts: PackedVector2Array, w: float, col: Color, al: float) -> void:
 	ci.draw_polyline(pts, Color(col, col.a * al), w)
 
-static func _fill(ci: CanvasItem, pts: PackedVector2Array, fill: Color, al: float, w := 0.0, line := IK) -> void:
+static func _fill(ci: Object, pts: PackedVector2Array, fill: Color, al: float, w := 0.0, line := IK) -> void:
 	ReaperArt.shape(ci, pts, Color(fill, fill.a * al), Color(line, line.a * al), w)
 
-static func draw(ci: CanvasItem, o: Athronos) -> void:
+static func draw(ci: Object, o: Athronos) -> void:
 	if o.st == "gone":
 		return
 	var t := Time.get_ticks_msec() / 1000.0
@@ -148,7 +148,7 @@ static func draw(ci: CanvasItem, o: Athronos) -> void:
 			ci.draw_line(line[i], line[i + 1], col, 3.0 + k * 3.0)
 			i += 2
 
-static func _wing(ci: CanvasItem, body: Transform2D, t: float, al: float) -> void:
+static func _wing(ci: Object, body: Transform2D, t: float, al: float) -> void:
 	var fa := sin(t * 1.5) * 0.1
 	ci.draw_set_transform_matrix(body * Transform2D(0.0, Vector2(-6, -150)) * Transform2D(-0.05 - fa, Vector2.ZERO))
 	# leading edge from the shoulder blade up to the wrist and out to the tip
@@ -223,7 +223,7 @@ static func _grip(o: Athronos, fy: float, f: float, t: float, sq: float) -> Arra
 			return [f * (24.0 - k * 28.0), fy - 176.0 - k * 20.0, -PI / 2.0 - f * (0.15 + k * 0.5)]
 	return [f * 36.0, fy - 96.0 * sq, -PI / 2.0 + f * 0.36 + sin(t * 1.3) * 0.05]
 
-static func _arm(ci: CanvasItem, s: Vector2, h: Vector2, back: bool, f: float, t: float, al: float, bc: Color) -> void:
+static func _arm(ci: Object, s: Vector2, h: Vector2, back: bool, f: float, t: float, al: float, bc: Color) -> void:
 	var m := (s + h) / 2.0 + Vector2(f * (-8.0 if back else 10.0), 14)
 	var cloth := Color("0b080e") if back else Color("141019")
 	_stroke(ci, PackedVector2Array([s, m]), 13.0, IK, al)
@@ -237,7 +237,7 @@ static func _arm(ci: CanvasItem, s: Vector2, h: Vector2, back: bool, f: float, t
 	_fill(ci, SkelArt.ell_pts(h.x, h.y, 5, 5, 10), bc, al, 1.8)
 
 ## Web rkTrident. Returns where its head is (for the bombs).
-static func _trident(ci: CanvasItem, at: Vector2, a: float, t: float, al: float, fl: bool) -> Vector2:
+static func _trident(ci: Object, at: Vector2, a: float, t: float, al: float, fl: bool) -> Vector2:
 	var u := Vector2.from_angle(a)
 	var side := Vector2(-u.y, u.x)
 	var L := func(k: float, j: float) -> Vector2: return at + u * k + side * j
@@ -271,7 +271,7 @@ static func _trident(ci: CanvasItem, at: Vector2, a: float, t: float, al: float,
 	blade_fire.draw(ci)
 	return L.call(150, 0)
 
-static func _speech(ci: CanvasItem, o: Athronos, fy: float, f: float, sq: float, al: float) -> void:
+static func _speech(ci: Object, o: Athronos, fy: float, f: float, sq: float, al: float) -> void:
 	var T := o.speak
 	if T < 0.0 or T >= (4.0 if o.twice() else 8.0):
 		return

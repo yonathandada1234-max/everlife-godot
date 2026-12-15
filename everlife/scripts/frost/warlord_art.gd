@@ -13,7 +13,7 @@ static func _mir(a: float, f: float) -> float:
 	return a if f > 0 else -PI - a
 
 ## The red ground marks of what is coming.
-static func _tell(ci: CanvasItem, o: YetiWarlord) -> void:
+static func _tell(ci: Object, o: YetiWarlord) -> void:
 	var st := o.st
 	if st == "cw":
 		YetiArt.wedge(ci, Vector2.ZERO, atan2(o.ay, o.ax), 1.15, 130.0, Color(RED, clampf(0.14 + (0.5 - o.t) * 0.7, 0.0, 1.0)), Color(RED, 0.75), 2.5)
@@ -31,7 +31,7 @@ static func _tell(ci: CanvasItem, o: YetiWarlord) -> void:
 		ci.draw_colored_polygon(ring.slice(0, 40), Color(RED, clampf(0.1 + (0.62 - o.t) * 0.55, 0.0, 1.0)))
 		ci.draw_polyline(ring, Color(RED, 0.8), 2.5)
 
-static func _sword(ci: CanvasItem, base: Transform2D, at: Vector2, a: float) -> void:
+static func _sword(ci: Object, base: Transform2D, at: Vector2, a: float) -> void:
 	ci.draw_set_transform_matrix(base * Transform2D(a, at))
 	ci.draw_line(Vector2(-9, 0), Vector2(54, 0), INK, 7.5)
 	ci.draw_line(Vector2(9, 0), Vector2(52, 0), Color("d8dfe4"), 4.2)
@@ -40,7 +40,7 @@ static func _sword(ci: CanvasItem, base: Transform2D, at: Vector2, a: float) -> 
 	ci.draw_line(Vector2(8, -8), Vector2(8, 8), INK, 3.2)
 	ci.draw_set_transform_matrix(base)
 
-static func _hammer(ci: CanvasItem, base: Transform2D, at: Vector2, a: float, off := 0.0) -> void:
+static func _hammer(ci: Object, base: Transform2D, at: Vector2, a: float, off := 0.0) -> void:
 	ci.draw_set_transform_matrix(base * Transform2D(a, at) * Transform2D(0.0, Vector2(-off, 0)))
 	ci.draw_line(Vector2(-15, 0), Vector2(32, 0), INK, 7.5)
 	ci.draw_line(Vector2(-15, 0), Vector2(32, 0), Color("8a6a44"), 4.2)
@@ -49,7 +49,7 @@ static func _hammer(ci: CanvasItem, base: Transform2D, at: Vector2, a: float, of
 	ci.draw_rect(Rect2(28, -10, 6, 20), Color("a2abb3"))
 	ci.draw_set_transform_matrix(base)
 
-static func _paw(ci: CanvasItem, base: Transform2D, at: Vector2, a: float) -> void:
+static func _paw(ci: Object, base: Transform2D, at: Vector2, a: float) -> void:
 	ci.draw_set_transform_matrix(base * Transform2D(a, at))
 	var w := 1.3
 	var p := SkelArt.ell_pts(0, 0, 5 * w, 4.4 * w, 16)
@@ -61,7 +61,7 @@ static func _paw(ci: CanvasItem, base: Transform2D, at: Vector2, a: float) -> vo
 	ci.draw_set_transform_matrix(base)
 
 ## Two-part furry arm: shoulder, elbow, paw. e = 0 cocked, 1 fully stretched. Returns the paw.
-static func _arm(ci: CanvasItem, f: float, s: Vector2, a: float, e: float, C: Color, back: bool) -> Vector2:
+static func _arm(ci: Object, f: float, s: Vector2, a: float, e: float, C: Color, back: bool) -> Vector2:
 	var aa := lerpf(a, _mir(PI / 2, f), 0.08 if back else 0.3)
 	var rr := lerpf(13.0, 26.5, clampf(e, 0.0, 1.0))
 	var h := s + Vector2(cos(aa) * rr, sin(aa) * rr + 4)
@@ -84,7 +84,7 @@ static func _arm(ci: CanvasItem, f: float, s: Vector2, a: float, e: float, C: Co
 		ci.draw_line(m + Vector2(-2, 0), m + Vector2(1, 3), crease, 1.1)
 	return h
 
-static func draw(ci: CanvasItem, o: YetiWarlord) -> void:
+static func draw(ci: Object, o: YetiWarlord) -> void:
 	if o.hp <= 0:
 		var al := clampf(o.dead - 50.0, 0.0, 1.0)
 		if al <= 0.0:

@@ -196,5 +196,5 @@ func _in_cone(at: Vector2, aim: Vector2) -> bool:
 	var v := Vector2(at.x - global_position.x, (at.y - global_position.y) / TILT)
 	return v.length() <= 195.0 and absf(angle_difference(v.angle(), aim.angle())) < 0.55
 
-func _draw() -> void:
-	YetiArt.draw(self, self)
+func _paint() -> void:
+	YetiArt.draw(_batch, self)

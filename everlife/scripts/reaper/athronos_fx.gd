@@ -38,12 +38,20 @@ class Flame extends Node2D:
 		if (Engine.get_process_frames() + get_index()) % 2 == 0:   # flicker at half rate
 			queue_redraw()
 
+	var _batch: Object = self
+
 	func _draw() -> void:
+		_batch = DrawBatch.new(self)
+		_paint()
+		_batch.flush()
+		_batch = self
+
+	func _paint() -> void:
 		var t := Time.get_ticks_msec() / 1000.0
 		var a := minf(1.0, minf(life / 0.6, (max_life - life) / 0.2 + 0.2))
-		draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
-		draw_circle(Vector2.ZERO, r, Color(Color("2a0f4a"), a * 0.45))
-		draw_set_transform(Vector2.ZERO)
+		_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
+		_batch.draw_circle(Vector2.ZERO, r, Color(Color("2a0f4a"), a * 0.45))
+		_batch.draw_set_transform(Vector2.ZERO)
 		var batch := ReaperArt.Flames.new()
 		for i in 4:
 			var at := Vector2((i - 1.5) * r * 0.45, sin(i * 2.3 + ph) * r * 0.25)
@@ -61,13 +69,21 @@ class BombSky extends Node2D:
 	func _process(_dt: float) -> void:
 		queue_redraw()
 
+	var _batch: Object = self
+
 	func _draw() -> void:
+		_batch = DrawBatch.new(self)
+		_paint()
+		_batch.flush()
+		_batch = self
+
+	func _paint() -> void:
 		var t := Time.get_ticks_msec() / 1000.0
 		for b in fx.bombs:
 			var at: Vector2 = fx.bomb_at(b)
 			for ring in [[34.0, Color(110 / 255.0, 30 / 255.0, 1.0, 0.22)], [21.0, Color(170 / 255.0, 90 / 255.0, 1.0, 0.55)], [10.0, Color(240 / 255.0, 220 / 255.0, 1.0, 0.95)]]:
-				draw_circle(at, ring[0], ring[1])
-			ReaperArt.flames(self, at.x, at.y + 5.0, 30.0, 9.0, t, b["to"].x * 0.01, 0.95)
+				_batch.draw_circle(at, ring[0], ring[1])
+			ReaperArt.flames(_batch, at.x, at.y + 5.0, 30.0, 9.0, t, b["to"].x * 0.01, 0.95)
 
 var boss: Athronos
 var bombs: Array = []

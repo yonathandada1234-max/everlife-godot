@@ -171,15 +171,23 @@ func reaper_lights(add: Callable) -> void:
 	if alive:
 		add.call(global_position + Vector2(0, -44), 80.0, 0.55 * _a)
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var t := Time.get_ticks_msec() / 1000.0 + _ph
 	var bob := sin(t * 1.8) * 4.0
 	var f := _fs
 	var al := _a * (0.55 + sin(t * 2.6) * 0.08)
-	draw_colored_polygon(SkelArt.ell_pts(0, 0, 12, 4), Color(0, 0, 0, al * 0.35))
-	draw_set_transform(Vector2(0, -18.0 - bob))
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, 0, 12, 4), Color(0, 0, 0, al * 0.35))
+	_batch.draw_set_transform(Vector2(0, -18.0 - bob))
 	for r in [40.0, 28.0, 18.0]:
-		draw_circle(Vector2(0, -26), r, Color(210 / 255.0, 230 / 255.0, 1.0, 0.1 * al))
+		_batch.draw_circle(Vector2(0, -26), r, Color(210 / 255.0, 230 / 255.0, 1.0, 0.1 * al))
 	var w := func(k: float) -> float: return sin(t * 3.0 + k) * 3.0
 	var body := ReaperArt.quad(Vector2(-10, -30), Vector2(-14, -12), Vector2(-6 + w.call(0.0), 8))
 	body.append_array(ReaperArt.quad(Vector2(-6 + w.call(0.0), 8), Vector2(-2, 0), Vector2(1 + w.call(1.0), 12), 5).slice(1))
@@ -187,17 +195,17 @@ func _draw() -> void:
 	body.append_array(ReaperArt.quad(Vector2(8 + w.call(2.0), 6), Vector2(14, -12), Vector2(10, -30)).slice(1))
 	body.append_array(ReaperArt.quad(Vector2(10, -30), Vector2(10, -48), Vector2(0, -48)).slice(1))
 	body.append_array(ReaperArt.quad(Vector2(0, -48), Vector2(-10, -48), Vector2(-10, -30)).slice(1, -1))
-	ReaperArt.shape(self, body, Color(Color("dfe9ff"), al), Color(20 / 255.0, 16 / 255.0, 22 / 255.0, 0.6 * al), 2.0)
+	ReaperArt.shape(_batch, body, Color(Color("dfe9ff"), al), Color(20 / 255.0, 16 / 255.0, 22 / 255.0, 0.6 * al), 2.0)
 	for sd in [-1.0, 1.0]:
 		var up := sin(t * 1.3 + sd) * 0.5 + 0.5
 		var arm := ReaperArt.quad(Vector2(sd * 8, -28), Vector2(sd * 15, -30 - up * 6), Vector2(sd * 14 + f * 4, -40 - up * 8))
-		draw_polyline(arm, Color(20 / 255.0, 16 / 255.0, 22 / 255.0, 0.5 * al), 4.0)
-		draw_polyline(arm, Color(Color("dfe9ff"), al), 2.2)
+		_batch.draw_polyline(arm, Color(20 / 255.0, 16 / 255.0, 22 / 255.0, 0.5 * al), 4.0)
+		_batch.draw_polyline(arm, Color(Color("dfe9ff"), al), 2.2)
 	var dark := Color(30 / 255.0, 26 / 255.0, 40 / 255.0, 0.85 * al)
-	draw_colored_polygon(SkelArt.ell_pts(f * 1.5 - 3.2, -36, 1.8, 2.6, 8), dark)
-	draw_colored_polygon(SkelArt.ell_pts(f * 1.5 + 3.2, -36, 1.8, 2.6, 8), dark)
-	draw_colored_polygon(SkelArt.ell_pts(f * 1.5, -29.5, 1.6, 2.2 + sin(t * 4.0) * 0.6, 8), dark)
-	draw_set_transform(Vector2.ZERO)
+	_batch.draw_colored_polygon(SkelArt.ell_pts(f * 1.5 - 3.2, -36, 1.8, 2.6, 8), dark)
+	_batch.draw_colored_polygon(SkelArt.ell_pts(f * 1.5 + 3.2, -36, 1.8, 2.6, 8), dark)
+	_batch.draw_colored_polygon(SkelArt.ell_pts(f * 1.5, -29.5, 1.6, 2.2 + sin(t * 4.0) * 0.6, 8), dark)
+	_batch.draw_set_transform(Vector2.ZERO)
 	if _say > 0.0 and _line != "":
 		_bubble(t, bob)
 
@@ -212,7 +220,7 @@ func _bubble(t: float, bob: float) -> void:
 	box.border_color = Color(191 / 255.0, 214 / 255.0, 1.0, 0.65 * a)
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(8)
-	draw_style_box(box, Rect2(bx - bw / 2.0, by - 11.0, bw, 22.0))
-	draw_colored_polygon(PackedVector2Array([Vector2(bx + 5, by + 10), Vector2(bx, by + 18), Vector2(bx - 4, by + 10)]), box.bg_color)
-	draw_string(font, Vector2(bx - bw / 2.0, by + (font.get_ascent(13) - font.get_descent(13)) / 2.0), _line,
+	_batch.draw_style_box(box, Rect2(bx - bw / 2.0, by - 11.0, bw, 22.0))
+	_batch.draw_colored_polygon(PackedVector2Array([Vector2(bx + 5, by + 10), Vector2(bx, by + 18), Vector2(bx - 4, by + 10)]), box.bg_color)
+	_batch.draw_string(font, Vector2(bx - bw / 2.0, by + (font.get_ascent(13) - font.get_descent(13)) / 2.0), _line,
 			HORIZONTAL_ALIGNMENT_CENTER, bw, 13, Color(Color("e6eeff"), a * 0.92))

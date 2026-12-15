@@ -102,23 +102,31 @@ func _process(_dt: float) -> void:
 	if ViewUtil.near_view(self, global_position, 100.0):
 		queue_redraw()
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var k := 0.55 + 0.45 * minf(1.0, (until - story.clock) / 60.0)
-	draw_colored_polygon(SkelArt.ell_pts(0, 0, 46, 16), Color(1.0, 170 / 255.0, 80 / 255.0, 0.18))
-	draw_colored_polygon(SkelArt.ell_pts(0, 1, 22, 8), Color(INK, 0.35))
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, 0, 46, 16), Color(1.0, 170 / 255.0, 80 / 255.0, 0.18))
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, 1, 22, 8), Color(INK, 0.35))
 	for i in 8:
 		var a := i / 8.0 * TAU
-		SkelArt.oval(self, cos(a) * 20.0, sin(a) * 7.5, 5, 3.6, Color("9a9586") if i % 2 else Color("8b8778"))
+		SkelArt.oval(_batch, cos(a) * 20.0, sin(a) * 7.5, 5, 3.6, Color("9a9586") if i % 2 else Color("8b8778"))
 	for log_ in [[-13, 3, 12, -4], [-12, -4, 13, 3]]:
-		draw_line(Vector2(log_[0], log_[1]), Vector2(log_[2], log_[3]), INK, 8.0)
-		draw_line(Vector2(log_[0], log_[1]), Vector2(log_[2], log_[3]), Color("6b5238"), 5.0)
+		_batch.draw_line(Vector2(log_[0], log_[1]), Vector2(log_[2], log_[3]), INK, 8.0)
+		_batch.draw_line(Vector2(log_[0], log_[1]), Vector2(log_[2], log_[3]), Color("6b5238"), 5.0)
 	for f in [[0, -6, 13, 0], [-6, -3, 9, 2], [6, -3, 9, 4]]:
 		var kk: float = k * (1.0 + 0.2 * sin(t * 11.0 + f[3]) + 0.1 * sin(t * 17.0 + f[3] * 2.0))
-		FireArt.draw(self, f[0], f[1], f[2] * 0.75 * kk, f[2] * 1.55 * kk)
+		FireArt.draw(_batch, f[0], f[1], f[2] * 0.75 * kk, f[2] * 1.55 * kk)
 	for i in 5:
 		var ph := fmod(t * 0.8 + i * 0.21 + position.x * 0.001, 1.0)
-		draw_rect(Rect2(sin(i * 2.3 + ph * 5.0) * 10.0 - 1.0, -14.0 - ph * 46.0, 2.2, 2.2), Color(Color("f6d35c"), 1.0 - ph))
+		_batch.draw_rect(Rect2(sin(i * 2.3 + ph * 5.0) * 10.0 - 1.0, -14.0 - ph * 46.0, 2.2, 2.2), Color(Color("f6d35c"), 1.0 - ph))
 	for i in 3:
 		var ph := fmod(t * 0.35 + i / 3.0, 1.0)
-		draw_circle(Vector2(sin(ph * 4.0 + i) * 7.0 + ph * 10.0, -30.0 - ph * 70.0), 5.0 + ph * 12.0, Color(Color("6b6560"), (1.0 - ph) * 0.28))
+		_batch.draw_circle(Vector2(sin(ph * 4.0 + i) * 7.0 + ph * 10.0, -30.0 - ph * 70.0), 5.0 + ph * 12.0, Color(Color("6b6560"), (1.0 - ph) * 0.28))

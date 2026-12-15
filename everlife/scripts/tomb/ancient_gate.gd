@@ -134,10 +134,19 @@ func _physics_process(dt: float) -> void:
 			_locked[p] = true
 			get_tree().call_group("tombs", "enter", p)
 
+var _drawn := Vector2(-1, -1)   # (open, slide) last painted: the stone door only changes while it opens
+
 func _process(_dt: float) -> void:
-	if ViewUtil.near_view(self, at() - Vector2(0, 90), 260.0):
+	var now := Vector2(1.0 if story.gate_open else 0.0, slide())
+	if now != _drawn:
+		_drawn = now
 		queue_redraw()
 
+var _batch: Object = self
+
 func _draw() -> void:
-	draw_set_transform(Vector2(0, 60))
-	GateArt.draw(self, story.gate_open, slide())
+	_batch = DrawBatch.new(self)
+	_batch.draw_set_transform(Vector2(0, 60))
+	GateArt.draw(_batch, story.gate_open, slide())
+	_batch.flush()
+	_batch = self

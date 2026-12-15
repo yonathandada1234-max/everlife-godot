@@ -49,24 +49,32 @@ func _physics_process(dt: float) -> void:
 		var r := R * randf_range(0.6, 1.0)
 		SpellFx.burst(feid.caster.world(), global_position + Vector2(cos(an) * r, sin(an) * r * TILT), FeidPassives.COLORS, 1, 25.0, 30.0)
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var sc := _t / 0.3 if _t < 0.3 else (maxf(0.0, 1.0 - (_t - dur) / 0.4) if _t > dur else 1.0)
 	if sc <= 0.01:
 		return
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
 	for k in 24:
 		var an := TAU * k / 24.0 - t * 0.3
-		draw_arc(Vector2.ZERO, R, an, an + 0.1, 4, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.35 * sc), 2.0)
+		_batch.draw_arc(Vector2.ZERO, R, an, an + 0.1, 4, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.35 * sc), 2.0)
 	var c := Vector2(0, -34)
-	draw_set_transform(c, 0, Vector2(sc, sc))
-	draw_circle(Vector2.ZERO, 36.0, Color(120 / 255.0, 90 / 255.0, 220 / 255.0, 0.25))
+	_batch.draw_set_transform(c, 0, Vector2(sc, sc))
+	_batch.draw_circle(Vector2.ZERO, 36.0, Color(120 / 255.0, 90 / 255.0, 220 / 255.0, 0.25))
 	for k in 2:
-		draw_set_transform(c, 0, Vector2(sc, sc * 0.36))
+		_batch.draw_set_transform(c, 0, Vector2(sc, sc * 0.36))
 		var col := Color(111 / 255.0, 182 / 255.0, 1.0, 0.9) if k else Color(190 / 255.0, 160 / 255.0, 1.0, 0.95)
 		for j in 4:
 			var an := _rot * (-1.0 if k else 1.0) + k + j * PI / 2.0
-			draw_arc(Vector2.ZERO, 34.0 - k * 6, an, an + 1.0, 10, col, 4.0)
-	draw_set_transform(c, 0, Vector2(sc, sc))
-	draw_circle(Vector2.ZERO, 19.0 + sin(t * 8.0) * 1.2, Color("05030a"))
-	draw_arc(Vector2.ZERO, 19.0 + sin(t * 8.0) * 1.2, 0, TAU, 32, Color(200 / 255.0, 180 / 255.0, 1.0, 0.8), 2.0, true)
+			_batch.draw_arc(Vector2.ZERO, 34.0 - k * 6, an, an + 1.0, 10, col, 4.0)
+	_batch.draw_set_transform(c, 0, Vector2(sc, sc))
+	_batch.draw_circle(Vector2.ZERO, 19.0 + sin(t * 8.0) * 1.2, Color("05030a"))
+	_batch.draw_arc(Vector2.ZERO, 19.0 + sin(t * 8.0) * 1.2, 0, TAU, 32, Color(200 / 255.0, 180 / 255.0, 1.0, 0.8), 2.0, true)

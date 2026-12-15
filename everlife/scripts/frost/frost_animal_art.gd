@@ -5,12 +5,12 @@ extends RefCounted
 const TILT := 0.78
 const INK := Color("2e2418")
 
-static func _stroke(ci: CanvasItem, pts: Array, col: Color, w: float) -> void:
+static func _stroke(ci: Object, pts: Array, col: Color, w: float) -> void:
 	var p := PackedVector2Array(pts)
 	ci.draw_polyline(p, INK, w + 3.0)
 	ci.draw_polyline(p, col, w)
 
-static func draw(ci: CanvasItem, o: FrostAnimal) -> void:
+static func draw(ci: Object, o: FrostAnimal) -> void:
 	var crab := o.kind == "crab"
 	var f := o.fs
 	if o.hp <= 0:

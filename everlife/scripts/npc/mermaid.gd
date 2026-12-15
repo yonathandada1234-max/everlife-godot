@@ -96,14 +96,22 @@ func _clipped(pts: Array, lift: float, col: Color) -> void:
 		p.append(Vector2(q[0], q[1] + lift))
 	var water := PackedVector2Array([Vector2(-70, -140), Vector2(70, -140), Vector2(70, 0), Vector2(-70, 0)])
 	for piece in Geometry2D.intersect_polygons(p, water):
-		draw_colored_polygon(piece, col)
+		_batch.draw_colored_polygon(piece, col)
 		piece.append(piece[0])
-		draw_polyline(piece, INK, 1.8)
+		_batch.draw_polyline(piece, INK, 1.8)
 
 func _oval(x: float, y: float, rx: float, ry: float, lift: float, col: Color) -> void:
 	_clipped(Array(SkelArt.ell_pts(x, y, rx, ry)).map(func(v): return [v.x, v.y]), lift, col)
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var ts := Time.get_ticks_msec() / 1000.0
 	var k := 1.0
 	if st == 1:
@@ -115,7 +123,7 @@ func _draw() -> void:
 		var r := 16.0 + p * 34.0
 		var ring := SkelArt.ell_pts(0, 0, r, r * TILT, 28)
 		ring.append(ring[0])
-		draw_polyline(ring, Color(Color("e8f6f3"), (1.0 - p) * 0.7), 2.0)
+		_batch.draw_polyline(ring, Color(Color("e8f6f3"), (1.0 - p) * 0.7), 2.0)
 	var lift := (1.0 - k) * 66.0 + sin(ts * 1.8) * 1.2
 	_clipped([[-13, -52], [-17, -30], [-19, -6], [-9, 8], [0, 10], [9, 8], [19, -6], [17, -30], [13, -52], [0, -58]], lift, HAIR)
 	_clipped([[-10, 4], [-9, -24], [-5, -33], [5, -33], [9, -24], [10, 4]], lift, SKIN)
@@ -125,8 +133,8 @@ func _draw() -> void:
 		if lift - 29.0 < 0.0:
 			var from := Vector2(s * 8, -29 + lift)
 			hand.y = minf(hand.y, 0.0)
-			draw_line(from, hand, INK, 6.0)
-			draw_line(from, hand, SKIN, 3.6)
+			_batch.draw_line(from, hand, INK, 6.0)
+			_batch.draw_line(from, hand, SKIN, 3.6)
 	_oval(0, -44, 10, 11, lift, SKIN)
 	for s in [-1.0, 1.0]:
 		_clipped([[s * 9, -46], [s * 18, -52], [s * 16, -42]], lift, HAIR2)
@@ -134,14 +142,14 @@ func _draw() -> void:
 	if lift - 43.0 < 0.0:
 		var open := st < 3
 		for s in [-1.0, 1.0]:
-			draw_circle(Vector2(s * 4, -43 + lift), 2.2 if open else 1.6, INK)
-			draw_circle(Vector2(s * 4 - 0.6, -43.7 + lift), 0.8, Color.WHITE)
+			_batch.draw_circle(Vector2(s * 4, -43 + lift), 2.2 if open else 1.6, INK)
+			_batch.draw_circle(Vector2(s * 4 - 0.6, -43.7 + lift), 0.8, Color.WHITE)
 		var talk := DialogBox.talk_amount(["Mermaid"])
 		var mouth := 0.6 + talk * 2.0 if talk > 0.0 else (2.5 if open else 1.2)
-		draw_colored_polygon(SkelArt.ell_pts(0, -37 + lift, 2.0, mouth), INK)
+		_batch.draw_colored_polygon(SkelArt.ell_pts(0, -37 + lift, 2.0, mouth), INK)
 	if st == 3 and t > 0.6:   # a flick of her tail as she dives
 		var u := minf(1.0, (t - 0.6) / 0.9)
 		var h := sin(u * PI) * 38.0
-		draw_set_transform(Vector2.ZERO, sin(u * 9.0) * 0.12, Vector2.ONE)
+		_batch.draw_set_transform(Vector2.ZERO, sin(u * 9.0) * 0.12, Vector2.ONE)
 		_clipped([[-3, 0], [-3, -14], [-16, -34], [-5, -28], [0, -38], [5, -28], [16, -34], [3, -14], [3, 0]], 38.0 - h, HAIR2)
-		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		_batch.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)

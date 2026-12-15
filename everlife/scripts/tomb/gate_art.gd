@@ -4,10 +4,10 @@ extends RefCounted
 
 const INK := Color("2e2418")
 
-static func _p(c: CanvasItem, pts: Array, col: String) -> void:
+static func _p(c: Object, pts: Array, col: String) -> void:
 	SkelArt.poly(c, pts, Color(col))
 
-static func draw(c: CanvasItem, open: bool, slide: float) -> void:
+static func draw(c: Object, open: bool, slide: float) -> void:
 	c.draw_colored_polygon(SkelArt.ell_pts(0, 6, 150, 26), Color(INK, 0.26))
 	# stepped platform, main block and pediment
 	_p(c, [[-140, 8], [-132, -6], [132, -6], [140, 8]], "9a9488")
@@ -80,7 +80,7 @@ static func _arch() -> PackedVector2Array:
 	return arch
 
 ## The stone door, lifted by `up` pixels and seen only through the doorway.
-static func _slab(c: CanvasItem, arch: PackedVector2Array, up: float) -> void:
+static func _slab(c: Object, arch: PackedVector2Array, up: float) -> void:
 	var slab := PackedVector2Array()
 	for q in [[-34, -18], [-34, -80], [-24, -100], [0, -106], [24, -100], [34, -80], [34, -18]]:
 		slab.append(Vector2(q[0], q[1] - up))

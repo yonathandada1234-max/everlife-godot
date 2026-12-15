@@ -88,9 +88,14 @@ func ambient(name: String, volume: float, pan: float) -> void:
 	var d: Dictionary = GameData.of("audio")["sounds"][name]
 	_amb.play(_stream(d), float(d["vol"]) * volume, 1.0, pan)
 
+var _cache := {}   # file -> stream: a sound read from disk once, not again on every hit
+
 func _stream(d: Dictionary) -> AudioStream:
 	var files: Array = d["files"]
-	return load("res://assets/audio/" + files[randi() % files.size()])
+	var file: String = files[randi() % files.size()]
+	if not _cache.has(file):
+		_cache[file] = load("res://assets/audio/" + file)
+	return _cache[file]
 
 ## A spoken moment that is not a dialog box (ids in data/audio.json "cues").
 func cue(name: String, index := 0) -> void:

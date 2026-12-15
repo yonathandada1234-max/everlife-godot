@@ -71,5 +71,5 @@ func _process(dt: float) -> void:
 		return
 	super(dt)
 
-func _draw() -> void:
-	MitziArt.draw(self, self)
+func _paint() -> void:
+	MitziArt.draw(_batch, self)

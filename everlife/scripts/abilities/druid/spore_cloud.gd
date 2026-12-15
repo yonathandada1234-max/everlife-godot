@@ -51,26 +51,34 @@ func _physics_process(dt: float) -> void:
 			powers.caster.ability_xp(2)
 	queue_redraw()
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var ts := Time.get_ticks_msec() / 1000.0
 	var a := clampf(minf((total - t) / 0.4, t / 0.8), 0.0, 1.0)
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
-	draw_circle(Vector2.ZERO, R, Color(120 / 255.0, 160 / 255.0, 70 / 255.0, 0.16 * a))
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
+	_batch.draw_circle(Vector2.ZERO, R, Color(120 / 255.0, 160 / 255.0, 70 / 255.0, 0.16 * a))
 	for k in 24:
 		var an := TAU * k / 24.0 + ts * 0.2
-		draw_arc(Vector2.ZERO, R, an, an + 0.11, 4, Color(200 / 255.0, 235 / 255.0, 140 / 255.0, 0.55 * a), 2.0)
-	draw_set_transform(Vector2.ZERO)
+		_batch.draw_arc(Vector2.ZERO, R, an, an + 0.11, 4, Color(200 / 255.0, 235 / 255.0, 140 / 255.0, 0.55 * a), 2.0)
+	_batch.draw_set_transform(Vector2.ZERO)
 	for k in 9:
 		var an := k * 0.7 + ts * (0.25 + (k % 3) * 0.07) + _ph
 		var rr := R * (0.25 + 0.55 * ((k * 37) % 10) / 10.0)
 		var p := Vector2(cos(an) * rr, sin(an) * rr * TILT - 14.0 - (k % 3) * 8.0 + sin(ts * 1.3 + k) * 3.0)
 		var s := R * (0.22 + 0.08 * (k % 3))
-		draw_set_transform(p, 0, Vector2(1, 0.68))
+		_batch.draw_set_transform(p, 0, Vector2(1, 0.68))
 		var col := Color(150 / 255.0, 115 / 255.0, 190 / 255.0, 0.22 * a) if k % 3 == 2 else Color(160 / 255.0, 205 / 255.0, 95 / 255.0, 0.26 * a)
-		draw_circle(Vector2.ZERO, s, col)
-	draw_set_transform(Vector2.ZERO)
+		_batch.draw_circle(Vector2.ZERO, s, col)
+	_batch.draw_set_transform(Vector2.ZERO)
 	for k in 10:
 		var an := k * 2.4 + _ph
 		var rr := R * ((k * 13) % 10) / 11.0
 		var up := fmod(ts * 22.0 + k * 17, 46.0)
-		draw_circle(Vector2(cos(an) * rr, sin(an) * rr * TILT - up), 1.6, Color(220 / 255.0, 250 / 255.0, 170 / 255.0, 0.85 * a))
+		_batch.draw_circle(Vector2(cos(an) * rr, sin(an) * rr * TILT - up), 1.6, Color(220 / 255.0, 250 / 255.0, 170 / 255.0, 0.85 * a))

@@ -6,6 +6,8 @@ extends Node
 const BOSS := ["bone", "wiz", "yeti"]   # these fade faster
 
 var _on := {}   # id -> {player, gain}
+var _loaded := {}   # id -> stream, kept once read (a fight should not wait for its track to load)
+var _warm := 0.0
 
 ## The track wanted right now ("" = silence), for this device's player (web mTick).
 ## A fighting boss (group "boss_music", music_track(player)) wins over the area; the area is asked from the
@@ -24,6 +26,7 @@ func _wanted() -> String:
 	return ""
 
 func _process(dt: float) -> void:
+	_warm_up(dt)
 	var want := _wanted()
 	if want != "" and not _on.has(want):
 		_start(want)
@@ -37,12 +40,33 @@ func _process(dt: float) -> void:
 			t["player"].queue_free()
 			_on.erase(id)
 
+## Boss tracks are read ahead, one every few seconds once a game runs, so a fight starts without a pause.
+func _warm_up(dt: float) -> void:
+	if get_tree().get_first_node_in_group("worlds") == null:
+		return
+	_warm += dt
+	if _warm < 4.0:
+		return
+	_warm = 0.0
+	for id in BOSS:
+		if not _loaded.has(id):
+			_track(id)
+			return
+
+func _track(id: String) -> AudioStream:
+	if not _loaded.has(id):
+		var path: String = "res://assets/audio/" + GameData.of("audio")["music"].get(id, "")
+		var s: AudioStream = load(path) if ResourceLoader.exists(path) else null
+		if s:
+			s.set("loop", true)
+		_loaded[id] = s
+	return _loaded[id]
+
 func _start(id: String) -> void:
 	var path: String = "res://assets/audio/" + GameData.of("audio")["music"].get(id, "")
 	if not ResourceLoader.exists(path):
 		return
-	var stream: AudioStream = load(path)
-	stream.set("loop", true)
+	var stream := _track(id)
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.bus = "Music"

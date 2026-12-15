@@ -630,5 +630,5 @@ func _process(_dt: float) -> void:
 		_drawn = Time.get_ticks_msec()
 		queue_redraw()
 
-func _draw() -> void:
-	AthronosArt.draw(self, self)
+func _paint() -> void:
+	AthronosArt.draw(_batch, self)

@@ -53,16 +53,24 @@ func _burst() -> void:
 				else:
 					Afflictions.of(p).ignite(3.0)
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var c: Color = COLS[kind]
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
 	if not _done:
 		var p := 1.0 - _wait / 0.35
-		draw_circle(Vector2.ZERO, R * p, Color(c, 0.12 + p * 0.25 + sin(t * 40.0) * 0.05))
+		_batch.draw_circle(Vector2.ZERO, R * p, Color(c, 0.12 + p * 0.25 + sin(t * 40.0) * 0.05))
 		for i in 24:
-			draw_arc(Vector2.ZERO, R, TAU * i / 24.0, TAU * (i + 0.55) / 24.0, 4, Color(c, 0.8), 2.0)
+			_batch.draw_arc(Vector2.ZERO, R, TAU * i / 24.0, TAU * (i + 0.55) / 24.0, 4, Color(c, 0.8), 2.0)
 		return
 	var p := 1.0 - _life / 0.45
-	draw_circle(Vector2.ZERO, R * (0.5 + p * 0.6), Color(c, 0.35 * (1.0 - p)))
-	draw_arc(Vector2.ZERO, R * (0.6 + p * 0.55), 0, TAU, 40, Color(c, 1.0 - p), 5.0 * (1.0 - p) + 1.0)
+	_batch.draw_circle(Vector2.ZERO, R * (0.5 + p * 0.6), Color(c, 0.35 * (1.0 - p)))
+	_batch.draw_arc(Vector2.ZERO, R * (0.6 + p * 0.55), 0, TAU, 40, Color(c, 1.0 - p), 5.0 * (1.0 - p) + 1.0)

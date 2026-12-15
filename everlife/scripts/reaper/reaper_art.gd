@@ -15,7 +15,7 @@ static func cubic(a: Vector2, c1: Vector2, c2: Vector2, b: Vector2, n := 8) -> P
 		p.append(a.bezier_interpolate(c1, c2, b, i / float(n)))
 	return p
 
-static func shape(ci: CanvasItem, pts: PackedVector2Array, fill: Color, line: Color, w: float) -> void:
+static func shape(ci: Object, pts: PackedVector2Array, fill: Color, line: Color, w: float) -> void:
 	if Geometry2D.triangulate_polygon(pts).size() > 0:
 		ci.draw_colored_polygon(pts, fill)
 	if w > 0.0:
@@ -24,13 +24,13 @@ static func shape(ci: CanvasItem, pts: PackedVector2Array, fill: Color, line: Co
 		ci.draw_polyline(l, line, w)
 
 ## A line kept inside a shape (web clip()).
-static func clipped(ci: CanvasItem, inside: PackedVector2Array, line: PackedVector2Array, col: Color, w: float) -> void:
+static func clipped(ci: Object, inside: PackedVector2Array, line: PackedVector2Array, col: Color, w: float) -> void:
 	for part in Geometry2D.intersect_polyline_with_polygon(line, inside):
 		if part.size() > 1:
 			ci.draw_polyline(part, col, w)
 
 ## Stone courses over a wall face.
-static func bricks(ci: CanvasItem, inside: PackedVector2Array, x0: float, x1: float, y0: float, rows: int, rh: float, bw: float, off: float, col: Color, w: float) -> void:
+static func bricks(ci: Object, inside: PackedVector2Array, x0: float, x1: float, y0: float, rows: int, rh: float, bw: float, off: float, col: Color, w: float) -> void:
 	for r in rows:
 		var y := y0 - r * rh
 		clipped(ci, inside, PackedVector2Array([Vector2(x0, y), Vector2(x1, y)]), col, w)
@@ -39,7 +39,7 @@ static func bricks(ci: CanvasItem, inside: PackedVector2Array, x0: float, x1: fl
 			clipped(ci, inside, PackedVector2Array([Vector2(x, y), Vector2(x, y - rh)]), col, w)
 			x += bw
 
-static func oval(ci: CanvasItem, at: Vector2, rx: float, ry: float, rot: float, fill: Color, line: Color, w: float) -> void:
+static func oval(ci: Object, at: Vector2, rx: float, ry: float, rot: float, fill: Color, line: Color, w: float) -> void:
 	shape(ci, Transform2D(rot, at) * SkelArt.ell_pts(0, 0, rx, ry, 12), fill, line, w)
 
 ## One purple tongue of flame (web rkFl).
@@ -53,7 +53,7 @@ static func _tongue(x: float, y: float, h: float, w: float, t: float, k: float) 
 	return p
 
 ## Web rkFlames: three layers of purple fire.
-static func flames(ci: CanvasItem, x: float, y: float, h: float, w: float, t: float, k: float, a: float) -> void:
+static func flames(ci: Object, x: float, y: float, h: float, w: float, t: float, k: float, a: float) -> void:
 	var batch := Flames.new()
 	batch.add(x, y, h, w, t, k, a)
 	batch.draw(ci)
@@ -64,8 +64,12 @@ class Flames:
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
 
-	func draw(ci: CanvasItem) -> void:
-		if not idx.is_empty():
+	func draw(ci: Object) -> void:
+		if idx.is_empty():
+			return
+		if ci is DrawBatch:
+			ci.draw_triangles(idx, pts, cols)
+		else:
 			RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, pts, cols)
 
 	func add(x: float, y: float, h: float, w: float, t: float, k: float, a: float) -> void:

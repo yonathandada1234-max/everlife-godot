@@ -5,7 +5,7 @@ extends RefCounted
 const INK := Color("2e2418")
 const TILT := 0.78
 
-static func poly(ci: CanvasItem, pts: Array, fill: Color, width := 1.6) -> void:
+static func poly(ci: Object, pts: Array, fill: Color, width := 1.6) -> void:
 	var p := PackedVector2Array()
 	for q in pts:
 		p.append(Vector2(q[0], q[1]))
@@ -13,7 +13,7 @@ static func poly(ci: CanvasItem, pts: Array, fill: Color, width := 1.6) -> void:
 	p.append(p[0])
 	ci.draw_polyline(p, INK, width, true)
 
-static func oval(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color) -> void:
+static func oval(ci: Object, c: Vector2, rx: float, ry: float, col: Color) -> void:
 	ci.draw_set_transform(c, 0, Vector2(1, ry / rx))
 	ci.draw_circle(Vector2.ZERO, rx, col)
 	ci.draw_set_transform(Vector2.ZERO)
@@ -26,7 +26,7 @@ static func curve(a: Vector2, b: Vector2, c: Vector2, n := 12) -> PackedVector2A
 	return p
 
 ## Fill a rectangle with rows of coloured bricks (web bricks()).
-static func bricks(ci: CanvasItem, x0: float, y0: float, x1: float, y1: float, cols: Array, bw: float, bh: float, seed: int) -> void:
+static func bricks(ci: Object, x0: float, y0: float, x1: float, y1: float, cols: Array, bw: float, bh: float, seed: int) -> void:
 	var r := 0
 	var y := y1 - bh
 	while y > y0 - bh:
