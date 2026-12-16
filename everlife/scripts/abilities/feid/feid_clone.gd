@@ -145,8 +145,10 @@ func _physics_process(dt: float) -> void:
 			_hit_done = true
 			_punch()
 	modulate.a = 0.88 * clampf(minf(t / 1.2, _age * 3.0), 0.0, 1.0)
-	_look.queue_redraw()
-	queue_redraw()
+	# a body costs as much to paint as the hero: 30 times a second is enough for a copy, and only on screen
+	if (Engine.get_physics_frames() + index) % 2 == 0 and ViewUtil.near_view(self, global_position, 80.0):
+		_look.queue_redraw()
+		queue_redraw()
 
 ## Straight toward the goal, turning aside round obstacles; jumps to the player if completely stuck.
 func _walk_to(goal: Vector2, sp: float, dt: float) -> bool:
