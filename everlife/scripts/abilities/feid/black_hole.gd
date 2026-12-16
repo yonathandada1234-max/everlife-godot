@@ -7,7 +7,11 @@ const TILT := 0.78
 var feid: FeidPowers
 var dur := 4.0
 var R := 150.0
-var grav := 0
+var pull := 1.0
+var level := 0
+var boom := 0.0
+var boom_r := 120.0
+var follow: Node2D = null   # Moving Void
 var dps := 12.0
 var _t := 0.0
 var _tick := 0.0
@@ -19,24 +23,27 @@ func _physics_process(dt: float) -> void:
 	_t += dt
 	_rot += dt * 3.0
 	queue_redraw()
+	if follow and is_instance_valid(follow) and _t <= dur:
+		global_position = follow.global_position
 	if _t >= dur + 0.4:
 		queue_free()
 		return
 	if _t > dur:
+		if boom > 0.0:
+			_explode()
 		return
 	_tick -= dt
 	var bite := _tick <= 0.0
 	if bite:
 		_tick = 0.5
-	var pull := 1.35 if grav >= 1 else 1.0
 	for o in feid.foes():
 		var v := Vector2(global_position.x - o.global_position.x, (global_position.y - o.global_position.y) / TILT)
 		var d := v.length()
 		if d > R:
 			continue
 		if bite:
-			feid.hit(o, dps * 0.5 * feid.passives.empower(), Vector2.ZERO)
-		if feid.movable(o, grav) and d > 8.0:
+			feid.hit(o, dps * 0.5, Vector2.ZERO, 0.0, true)
+		if feid.movable(o, level) and d > 8.0:
 			var sp := (70.0 + 170.0 * (1.0 - d / R)) * pull
 			var step := minf(d - 6.0, sp * dt)
 			var q: Vector2 = o.global_position + Vector2(v.x / d * step, v.y / d * step * TILT)
@@ -48,6 +55,16 @@ func _physics_process(dt: float) -> void:
 		var an := randf() * TAU
 		var r := R * randf_range(0.6, 1.0)
 		SpellFx.burst(feid.caster.world(), global_position + Vector2(cos(an) * r, sin(an) * r * TILT), FeidPassives.COLORS, 1, 25.0, 30.0)
+
+## Singularity: one blast when the hole closes.
+func _explode() -> void:
+	var n := boom
+	boom = 0.0
+	for o in feid.foes():
+		if AbilityWorld.dist(o.global_position, global_position) <= boom_r:
+			feid.hit(o, n, AbilityWorld.toward(global_position, o.global_position))
+	SpellFx.ring(get_parent(), global_position, boom_r, 0.35, Color("aa96ff"))
+	Snd.play("boom", global_position)
 
 var _batch: Object = self
 

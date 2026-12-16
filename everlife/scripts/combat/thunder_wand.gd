@@ -42,6 +42,8 @@ static func cast(p: Node, aim: float, mult: float) -> void:
 		if r.dot(u) > -10.0 and r.dot(u) < reach + rad and absf(r.cross(u)) < rad + wide * 0.6:
 			done.append(o)
 			_hit(o, dmg, u, p)
+	if not done.is_empty():
+		p.abilities.on_weapon_attack(done[0], dmg)
 	var fx := ThunderWand.new()
 	var seg := 13 if ch else 10
 	var side := Vector2(-u.y, u.x)

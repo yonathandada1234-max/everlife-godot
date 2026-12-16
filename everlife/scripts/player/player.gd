@@ -83,7 +83,7 @@ func request_attack(charged := 0.0, aim := Vector2.ZERO) -> void:
 		LockOn.face(self)
 	chv = charged
 	atk = ATK_TIME
-	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / (Stats.attack_speed_mult(state) + abilities.druid.attack_speed_bonus())
+	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / (Stats.attack_speed_mult(state) + abilities.druid.attack_speed_bonus() + abilities.feid.passives.aspd_bonus())
 	hit_done = false
 	var w: String = state.bag.weapon_id()
 	if w in ["bow", "wand", "twand"]:
@@ -112,8 +112,10 @@ func request_interact() -> void:
 		t.interact(self)
 
 func request_dash() -> void:
-	if scripted or state.hp <= 0 or dash > 0.0 or Afflictions.is_frozen(self):
+	if scripted or state.hp <= 0 or dash > 0.0 or Afflictions.is_frozen(self) or not dash_ready():
 		return
+	_dash_chain += 1
+	_dash_rested = 0.0
 	dash = DASH_TIME
 	Snd.play("dash")
 	abilities.feid.passives.on_dash()
@@ -124,6 +126,14 @@ func request_dash() -> void:
 		facing = move_intent.normalized()
 		if absf(move_intent.x) > 0.2:
 			face_side = 1.0 if move_intent.x > 0.0 else -1.0
+
+## Two dashes to a burst: a short gap after the first, a longer rest after the second. Resting that long
+## after a single dash starts a new burst.
+func dash_ready() -> bool:
+	var d: Dictionary = GameData.of("progression")["dash"]
+	if _dash_chain == 0 or _dash_rested >= float(d["rest"]):
+		return true
+	return _dash_chain == 1 and _dash_rested >= float(d["gap"])
 
 ## Central action: take damage. Port of hurt(dx,dy,k,n): damage = max(1, n*20 - defense).
 func take_damage(dir: Vector2, knock: float, n: float) -> void:
@@ -146,7 +156,10 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 
 ## Web PD(): round(wDmg * charge * empowerment); wDmg includes Feid Infusion.
 func attack_damage(mult: float) -> int:
-	return int(roundf((Stats.weapon_damage(state) + abilities.feid.passives.infusion()) * mult * (abilities.feid.passives.empower() + abilities.druid.attack_bonus(not String(ItemData.weapon(state.bag.weapon_id()).get("tag", "")).begins_with("Magic")))))
+	var magic := String(ItemData.weapon(state.bag.weapon_id()).get("tag", "")).begins_with("Magic")
+	var feid := abilities.feid.passives
+	var up := feid.empower() + abilities.druid.attack_bonus(not magic) + (feid.overflow() if magic else 0.0)
+	return int(roundf((Stats.weapon_damage(state) + feid.infusion(mult > 1.001)) * mult * up))
 
 func _strike() -> void:
 	LockOn.face(self)   # web: the lock also decides at the moment the blow lands
@@ -171,6 +184,7 @@ func _melee_hit() -> void:
 		soul.try_hit(self, aim, rg)
 	var before := FeidStones.snapshot(self)
 	var struck := false
+	var first: Node = null
 	for e in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("animals"):
 		var dx: float = e.global_position.x - global_position.x
 		var dy: float = (e.global_position.y - global_position.y) / TILT
@@ -189,6 +203,10 @@ func _melee_hit() -> void:
 				var hp0: float = e.hp
 				e.take_hit(dmg, Vector2(dx / l, dy / l))
 				abilities.druid.on_weapon_hit(hp0 - maxf(0.0, e.hp))
+				if first == null and e is EnemyBase:
+					first = e
+	if first:
+		abilities.on_weapon_attack(first, attack_damage(1.0 + chv))
 	FeidStones.steal(self, before)
 
 func _respawn() -> void:
@@ -206,6 +224,8 @@ func _respawn() -> void:
 	slip = 0.0
 	rotation = 0.0
 
+var _dash_chain := 0         # dashes used in this burst
+var _dash_rested := 9.0      # time since the last dash ended
 var river_side := 1.0   # web P.rs: which river bank the player was last on (see WaterRules)
 
 ## Lost footing on ice: carried the way you were going, a little faster, for a moment (web P.slip, P.sv).
@@ -247,7 +267,7 @@ func _physics_process(dt: float) -> void:
 		facing = move_intent / al
 		if absf(move_intent.x) > 0.2:
 			face_side = 1.0 if move_intent.x > 0.0 else -1.0
-	var mv := BASE_SPEED * Stats.move_mult(state) * Afflictions.speed_mult(self)
+	var mv := BASE_SPEED * (Stats.move_mult(state) + abilities.feid.passives.move_bonus()) * Afflictions.speed_mult(self)
 	velocity = Vector2(move_intent.x * mv, move_intent.y * mv * TILT)
 	if atk > 0.0:
 		atk -= dt
@@ -255,6 +275,10 @@ func _physics_process(dt: float) -> void:
 		if not hit_done and atk < 0.17:
 			hit_done = true
 			_strike()
+	if dash <= 0.0:
+		_dash_rested += dt
+		if _dash_rested >= float(GameData.of("progression")["dash"]["rest"]):
+			_dash_chain = 0
 	if dash > 0.0:
 		dash -= dt
 		velocity = Vector2(facing.x * DASH_SPEED, facing.y * DASH_SPEED * TILT)

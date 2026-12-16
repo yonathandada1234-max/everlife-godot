@@ -30,6 +30,9 @@ var hits := 0
 var shielded_at := -10.0
 var emp_until := 0.0   # Feid Empowerment
 var emp_pct := 0.0
+var focus_until := 0.0   # Absolute Focus (Feid Distortion)
+var focus_dmg := 0.0
+var focus_aspd := 0.0
 var seed_a := 0.0
 
 var _ignore: Node = null
@@ -64,10 +67,11 @@ func attack_power() -> float:
 	up += rage_dmg if rage_t > 0.0 else 0.0
 	up += emp_pct if emp_until > FeidPassives.now_s() else 0.0
 	up += powers.over_dmg()
+	up += focus_dmg if focus_until > FeidPassives.now_s() else 0.0
 	return atk0 * (1.0 + up)
 
 func attack_speed() -> float:
-	return maxf(0.3, 1.0 + DruidStats.summon_aspd(powers.caster.state()) + float(_g["aspd"]) * stacks + (war_aspd if war_t > 0.0 else 0.0) + (rage_aspd if rage_t > 0.0 else 0.0))
+	return maxf(0.3, 1.0 + DruidStats.summon_aspd(powers.caster.state()) + float(_g["aspd"]) * stacks + (war_aspd if war_t > 0.0 else 0.0) + (rage_aspd if rage_t > 0.0 else 0.0) + (focus_aspd if focus_until > FeidPassives.now_s() else 0.0))
 
 func move_speed() -> float:
 	return 1.0 + float(_g["speed"]) * stacks + (haste if haste_t > 0.0 else 0.0)

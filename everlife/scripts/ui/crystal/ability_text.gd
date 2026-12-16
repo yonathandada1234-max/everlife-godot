@@ -14,15 +14,13 @@ static func mana_cost(s: PlayerState, id: String) -> int:
 	if not d["mana_cost"].has(id):
 		return 0
 	var c: float = d["mana_cost"][id]
-	if id.begins_with("d_"):   # the specialization's price, then the efficiency upgrades
+	if id.begins_with("d_") or id.begins_with("f_"):   # the specialization's price, then the efficiency upgrades
 		c = AbilityTree.value(s.classes, id, "cost", c) * (1.0 + AbilityTree.bonus(s.classes, id, "cost"))
-	if id == "f_clone":
-		c *= 1.0 - float(d["mana"]["clone_eff"]) * _r(s, "f_clone", "rec")
 	return maxi(0, int(roundf(c)))
 
 ## The ability's chips with the real Mana price (specializations and upgrades change it).
 static func chips(s: PlayerState, id: String) -> Array:
-	if not id.begins_with("d_"):
+	if not (id.begins_with("d_") or id.begins_with("f_")):
 		return ClassRules.ability(id)["chips"]
 	return ClassRules.ability(id)["chips"].map(func(c): return "Mana · %d" % mana_cost(s, id) if c.begins_with("Mana ·") else c)
 
@@ -32,9 +30,9 @@ static func cost_text(s: PlayerState, id: String) -> String:
 		return ""
 	var t := "Mana %d" % mana_cost(s, id)
 	if id == "f_tk":
-		t += " per object · %d/s each while held" % int(GameData.of("abilities")["mana"]["tk_hold"])
+		t += " per object · %d/s while holding" % int(GameData.of("abilities")["mana"]["tk_hold"])
 	elif id == "f_shield":
-		t += " per second"
+		t = "Mana %d to raise · %d per second" % [roundi(FeidStats.shield(s)["open"]), mana_cost(s, id)]
 	return t
 
 ## A number as JavaScript would print it (no trailing ".0").
@@ -193,46 +191,102 @@ static func _druid(s: PlayerState, id: String) -> String:
 	return ""
 
 static func _feid(s: PlayerState, id: String) -> String:
-	var F: Dictionary = GameData.of("abilities")["feid"]
-	var C: Dictionary = F.get({"f_abs": "absorb"}.get(id, id.trim_prefix("f_")), {})
-	var r := func(n: String) -> int: return _r(s, id, n)
 	match id:
 		"f_clone":
-			return "%s of your strength · lasts %ds · %s" % [_pc(C["pct"] + C["pctR"] * r.call("pow")), int(C["dur"] + C["durR"] * r.call("dur")), cost_text(s, id)]
+			var st := FeidStats.clone(s)
+			var out := "%s%s of your strength · lasts %ss · %s" % ["%d × " % st["count"] if st["count"] > 1 else "", _pc(st["pct"]), _num(st["dur"]), cost_text(s, id)]
+			if st["spec"] == "guardian":
+				out = "Health %d · %s attack · taunts within %d · lasts %ss · %s" % [_rnd(st["hp"]), _pc(st["atk_pct"]), _rnd(st["taunt"]), _num(st["dur"]), cost_text(s, id)]
+			return out
 		"f_tk":
-			var m: float = (1.0 + C["impR"] * r.call("imp")) * _mag(s, C["mag"])
-			return "Carry %d · Stone %d · Branch %d · Reach %d" % [mini(4, int(C["cap"]) + r.call("cap")), _rnd(C["dmg"]["stone"] * m), _rnd(C["dmg"]["branch"] * m), _rnd(C["reach"] * (1.0 + C["reachR"] * r.call("reach")))]
+			var st := FeidStats.tk(s)
+			var m: float = float(st["dmg"]) * FeidStats.mag(s, FeidStats.base("tk", "mag"))
+			var dmg: Dictionary = GameData.of("abilities")["feid"]["tk"]["dmg"]
+			var out := "Carry %d · Stone %d · Branch %d · Reach %d" % [st["cap"], _rnd((st["heavy"] if st["heavy"] > 0.0 else dmg["stone"]) * m), _rnd(dmg["branch"] * m), _rnd(st["reach"])]
+			match st["spec"]:
+				"titan":
+					out += " · stones cost %d, splash %d" % [st["heavy_cost"], _rnd(st["splash_r"])]
+				"orbit":
+					out += " · orbit %d, touch %s" % [_rnd(st["orbit_r"]), _pc(st["contact"])]
+				"ricochet":
+					out += " · hit %s, bounce %s, %d targets" % [_pc(st["first"]), _pc(st["bounce"]), st["targets"]]
+			return out
 		"f_shield":
-			return "Holds %d damage · up to %ds · width +%d%%" % [_rnd(C["hp"] * (1.0 + C["hpR"] * r.call("res"))), int(C["dur"] + C["durR"] * r.call("sus")), 15 * r.call("cov")]
+			var st := FeidStats.shield(s)
+			var out := "Holds %d damage · up to %ss · " % [_rnd(st["hp"]), _num(st["dur"])]
+			out += "dome %d" % _rnd(st["radius"]) if st["dome"] else "width +%s" % _pc(AbilityTree.bonus(s.classes, id, "arc"))
+			if st["reflect"] > 0.0:
+				out += " · reflects %s" % _pc(st["reflect"])
+			if st["convert"] > 0.0:
+				out += " · %s back as Mana (max %d/s)" % [_pc(st["convert"]), _rnd(st["convert_cap"])]
+			return out
 		"f_push":
-			return "%d damage · range %d · throws %s enemies" % [_rnd(C["dmg"] * (1.0 + C["dmgR"] * r.call("dest")) * _mag(s, C["mag"])), _rnd(C["range"] * (1.0 + C["rangeR"] * r.call("reach"))), _sizes(r.call("force"))]
+			var st := FeidStats.push(s)
+			return "%d damage · %s %d · force %d" % [_rnd(st["dmg"]), "radius" if st["spec"] == "shock" else "range", _rnd(st["range"]), _rnd(st["kb"])]
 		"f_hole":
-			return "%d damage/s · lasts %ds · pulls %s enemies" % [_rnd(C["dps"] * (1.0 + C["dpsR"] * r.call("sing")) * _mag(s, C["mag"])), int(C["dur"] + C["durR"] * r.call("pers")), _sizes(r.call("grav"))]
+			var st := FeidStats.hole(s)
+			var out := "%s damage/s · %ss · radius %d" % [_num(st["dps"]), _num(st["dur"]), _rnd(st["R"])]
+			if st["boom"] > 0.0:
+				out += " · burst %d (radius %d)" % [_rnd(st["boom"]), _rnd(st["boom_r"])]
+			if st["follow"]:
+				out += " · follows you"
+			return out
 		"f_inf":
-			var pct: float = C["pct"] + C["pctR"] * r.call("conv")
-			var out := "%s of Magic" % _pc(pct)
-			if r.call("chg") > 0:
-				out += " · +%.1f%% when charged" % (C["ch"] * r.call("chg") * 100.0)
-			return out + " · now +%s damage" % _num(Stats.av(s, "mag") * 2.0 * pct)
+			var st := FeidStats.inf(s)
+			var out := "%s of Magic" % _pct(st["conv"])
+			if st["charged"] > 0.0:
+				out += " · +%s when charged" % _pct(st["charged"])
+			out += " · now +%s damage" % _num(Stats.av(s, "mag") * 2.0 * st["conv"])
+			if st["spec"] == "strike":
+				out += " · wave %d, radius %d" % [_rnd(st["wave"]), _rnd(st["wave_r"])]
+			elif st["spec"] == "blade":
+				out += " · +%s after a cast" % _pc(st["blade"])
+			return out
 		"f_pulse":
-			var out := "%d damage · radius %d" % [_rnd(C["dmg"] * (1.0 + C["dmgR"] * r.call("pow")) * _mag(s, C["mag"])), _rnd(C["R"] * (1.0 + C["RR"] * r.call("rad")))]
-			if r.call("dis") > 0:
-				out += " · slows %d%% for 1s" % (5 * r.call("dis"))
+			var st := FeidStats.pulse(s)
+			var out := "%d damage · radius %d · slows %s for %ss" % [_rnd(st["dmg"]), _rnd(st["R"]), _pc(st["slow"]), _num(st["slow_t"])]
+			if st["trail"] > 0.0:
+				out += " · trail %s/s for %ss (max %d)" % [_num(st["trail"]), _num(st["trail_t"]), st["trail_max"]]
+			if st["kb"] > 0.0:
+				out += " · knockback %d, big foes slowed %s" % [_rnd(st["kb"]), _pc(st["big_slow"])]
 			return out
 		"f_abs":
-			var out := "+%d Mana per kill" % int(C["s"] + C["sR"] * r.call("abs"))
-			if r.call("ovf") > 0:
-				out += " · %d%% chance for double" % (5 * r.call("ovf"))
+			var st := FeidStats.absorb(s)
+			match st["spec"]:
+				"devour":
+					var more: float = st["plus"] + st["flat"]
+					return "Per kill: %s / %s / %s / %s Mana" % [_num((3 + more) * st["eff"]), _num((6 + more) * st["eff"]), _num((12 + more) * st["eff"]), _num((20 + more) * st["eff"])]
+				"thief":
+					return "%s Mana per weapon hit · max %d/s" % [_num(st["thief"] * st["eff"] + st["flat"] * 0.2), _rnd(st["thief_cap"])]
+			var out := "+%s Mana per kill" % _num(st["base"] * st["eff"])
+			if st["double"] > 0.0:
+				out += " · %s chance for double" % _pc(st["double"])
+			if st["magic"] > 0.0:
+				out += " · full Mana: +%s magic damage, %ss" % [_pc(st["magic"] * st["eff"]), _num(st["magic_t"])]
 			return out
 		"f_emp":
-			var rank: int = r.call("emp")
-			var p: float = C["pctR"][rank] if rank > 0 else C["pct"]
-			return "+%s attack · %ds · radius %d" % [_pc(p), int(C["dur"]) + r.call("per"), _rnd(C["R"] * (1.0 + C["RR"] * r.call("inf")))]
+			var st := FeidStats.emp(s)
+			var out := "+%s attack · %ss · radius %d" % [_pc(st["player"]), _num(st["dur"]), _rnd(st["R"])]
+			match st["spec"]:
+				"commander":
+					out = "You +%s, summons +%s attack · %ss · radius %d" % [_pc(st["player"]), _pc(st["summon"]), _num(st["dur"]), _rnd(st["R"])]
+				"frenzy":
+					out = "Per kill: +%s attack, +%s speed · up to %d · %ss" % [_pc(st["atk"]), _pct(st["aspd"]), st["stacks"], _num(st["dur"])]
+				"protect":
+					out = "Shield %s of health · %ss · radius %d" % [_pc(st["shield"]), _num(st["dur"]), _rnd(st["R"])]
+			return out
 		"f_dist":
-			var foc: int = r.call("foc")
-			var delay: float = C["delay"] - C["delayR"] * foc - (0.25 if foc >= 3 else 0.0)
-			return "Slows %s · radius %d · forms after %ss" % [_pc(C["slow"] + C["slowR"] * r.call("dis")), _rnd(C["R"] * (1.0 + C["RR"] * r.call("exp"))), _js(delay)]
+			var st := FeidStats.dist(s)
+			var out := "Slows %s · radius %d · forms after %ss" % [_pc(st["slow"]), _rnd(st["R"]), _js(snappedf(st["delay"], 0.01))]
+			if st["proj"] > 0.0:
+				out += " · arrows %s slower" % _pc(st["proj"])
+			if st["dps"] > 0.0:
+				out += " · %s damage/s" % _num(st["dps"])
+			if st["f_dmg"] > 0.0:
+				out += " · summons +%s damage, +%s attack speed, heal %s/s" % [_pc(st["f_dmg"]), _pc(st["f_aspd"]), _pct(st["f_heal"])]
+			return out
 	return ""
 
-static func _sizes(rank: int) -> String:
-	return "small, medium and large" if rank >= 3 else ("small and medium" if rank >= 2 else "small")
+## A percentage that keeps a half ("3.5%").
+static func _pct(v: float) -> String:
+	return _num(v * 100.0) + "%"

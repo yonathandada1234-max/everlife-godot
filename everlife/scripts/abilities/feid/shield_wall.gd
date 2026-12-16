@@ -9,43 +9,56 @@ var on := false
 var dir := Vector2.RIGHT
 var hp := 0.0
 var max_hp := 0.0
-var _left := -1.0      # durability kept between raises; recovers while lowered
-var _left_max := 0.0
+# shares of a full wall and of a full hold: kept between raises, so lowering and raising never refills them
+var _left := 1.0
+var _time := 1.0
+var _st: Dictionary = {}
+var _got := 0.0          # Energy Conversion: Mana returned in the current second
+var _got_at := 0.0
 var _hit_t := 0.0
 var _fade := 0.0
 
+func _ready() -> void:
+	add_to_group("domes")
+
 func arc() -> float:
-	return FeidPowers.num("shield", "arc") * (1.0 + FeidPowers.num("shield", "arcR") * feid.rk("f_shield", "cov"))
+	return _st["arc"]
 
 func radius() -> float:
-	return FeidPowers.num("shield", "rad")
+	return _st["radius"]
 
 func raise() -> bool:
 	if on:
 		return false
-	var mx := FeidPowers.num("shield", "hp") * (1.0 + FeidPowers.num("shield", "hpR") * feid.rk("f_shield", "res"))
-	if _left < 0.0 or _left_max != mx:
-		_left = mx
-		_left_max = mx
-	if _left < mx * 0.15:
+	var st := FeidStats.shield(feid.caster.state())
+	if _left < 0.15 or _time < 0.15:
 		feid.caster.info("f_shield")["nope"] = 0.35
 		return false
+	if not feid.caster.has_mana(st["open"]):
+		feid.caster.info("f_shield")["nope"] = 0.35
+		feid.caster.fail()
+		return false
+	feid.caster.spend(st["open"])
+	_st = st
 	on = true
-	max_hp = mx
-	hp = _left
+	max_hp = st["hp"]
+	hp = _left * max_hp
 	_hit_t = 0.0
 	_fade = 0.0
 	var aim: Dictionary = feid.caster.aim
 	dir = aim["dir"] if aim["on"] and aim["id"] == "f_shield" and aim["moved"] else feid.player.facing
 	Snd.play("ward")
-	feid.caster.start_timer("f_shield", FeidPowers.num("shield", "dur") + FeidPowers.num("shield", "durR") * feid.rk("f_shield", "sus"))
+	var s := feid.caster.info("f_shield")
+	s["t"] = _time * float(st["dur"])
+	s["dur"] = st["dur"]
 	SpellFx.burst(feid.caster.world(), feid.player.global_position + Vector2(dir.x * 40.0, dir.y * 30.0), FeidPassives.COLORS, 10, 100.0, 30.0)
 	return true
 
 func lower() -> void:
 	if not on:
 		return
-	_left = maxf(0.0, hp)
+	_left = clampf(hp / max_hp, 0.0, 1.0)
+	_time = clampf(float(feid.caster.info("f_shield")["t"]) / float(_st["dur"]), 0.0, 1.0)
 	on = false
 	_fade = 0.3
 	feid.caster.info("f_shield")["t"] = 0.0
@@ -59,6 +72,7 @@ func _break() -> void:
 
 ## Returns how much of a blow gets through after the wall takes it (0 = all stopped).
 func take(dmg: float) -> float:
+	_convert(minf(hp, dmg))
 	hp -= dmg
 	_hit_t = 0.18
 	feid.caster.ability_xp(dmg * 0.2)
@@ -67,6 +81,25 @@ func take(dmg: float) -> float:
 	var over := -hp / dmg
 	_break()
 	return minf(1.0, over)
+
+## Energy Conversion: part of what the wall stops returns as Mana, up to a limit each second.
+func _convert(stopped: float) -> void:
+	if float(_st["convert"]) <= 0.0:
+		return
+	var now := FeidPassives.now_s()
+	if now - _got_at >= 1.0:
+		_got_at = now
+		_got = 0.0
+	var n := minf(stopped * float(_st["convert"]), float(_st["convert_cap"]) - _got)
+	if n > 0.0:
+		_got += n
+		feid.caster.gain(n)
+
+## Feid Fortress also shelters allies inside. Returns the share of the blow that gets through.
+func shelter(a: Node2D, dmg: float) -> float:
+	if not on or not _st["dome"] or AbilityWorld.dist(a.global_position, feid.player.global_position) > radius():
+		return 1.0
+	return take(dmg)
 
 ## A blow travelling along `from_dir`: only the side the wall faces is covered.
 func block(from_dir: Vector2, dmg: float) -> float:
@@ -83,6 +116,8 @@ func _in_arc(p: Vector2, pad: float) -> float:
 	var d := v.length()
 	if d > radius() + pad or d < 4.0:
 		return 0.0
+	if _st["dome"]:
+		return d
 	return d if absf(v.angle_to(dir)) < arc() else 0.0
 
 func _physics_process(dt: float) -> void:
@@ -93,13 +128,14 @@ func _physics_process(dt: float) -> void:
 	_hit_t -= dt
 	queue_redraw()
 	if not on:
-		if _left >= 0.0:
-			_left = minf(_left_max, _left + _left_max * float(GameData.of("abilities")["mana"]["shield_regen"]) * dt)
+		var back := float(GameData.of("abilities")["mana"]["shield_regen"]) * dt
+		_left = minf(1.0, _left + back)
+		_time = minf(1.0, _time + back)
 		return
 	if not feid.player.is_alive() or not feid.caster.state().classes.slots.values().has("f_shield") or feid.caster.state().classes.current != "feid":
 		lower()
 		return
-	var cost := feid.caster.cost("f_shield") * dt
+	var cost: float = float(_st["upkeep"]) * dt
 	if not feid.caster.has_mana(cost):
 		feid.caster.state().mana = 0.0
 		feid.caster.fail()
@@ -120,11 +156,23 @@ func _physics_process(dt: float) -> void:
 				o.global_position = q
 	for a in get_tree().get_nodes_in_group("arrows"):
 		if _in_arc(a.position, 10.0) > 0.0:
+			a.remove_from_group("arrows")
 			a.queue_free()
 			SpellFx.burst(feid.caster.world(), a.position + Vector2(0, 20), FeidPassives.COLORS, 6, 80.0, 20.0)
-			take(14.0 * a.n)
+			_reflect(a)
+			take(14.0 * a.n * (1.0 - float(_st["proj"])))
 			if not on:
 				break
+
+func _reflect(a: Node2D) -> void:
+	if float(_st["reflect"]) <= 0.0:
+		return
+	var r := ReflectedShot.new()
+	r.feid = feid
+	r.vel = -a.vel
+	r.dmg = 20.0 * a.n * float(_st["reflect"])   # the arrow's own damage is n * 20
+	r.position = a.position
+	feid.caster.world().add_child(r)
 
 func _draw() -> void:
 	var al := 1.0 if on else _fade / 0.3
@@ -136,6 +184,9 @@ func _draw() -> void:
 	var hw := arc()
 	var a0 := dir.angle()
 	var dmg := 1.0 - hp / max_hp if on else 0.0
+	if _st["dome"]:
+		_draw_dome(al, R)
+		return
 	var line := PackedVector2Array()
 	for i in 25:
 		var a := a0 - hw + i / 24.0 * hw * 2.0
@@ -154,3 +205,13 @@ func _draw() -> void:
 			var a := a0 - hw * 0.8 + fmod(k * 0.37, 1.0) * hw * 1.6
 			var p := Vector2(cos(a) * R, sin(a) * R * TILT - (k % 3) * 6)
 			draw_polyline(PackedVector2Array([p + Vector2(0, 6), p + Vector2(5, -4), p + Vector2(-2, -12)]), Color(1, 1, 1, 0.85 * al), 1.6, true)
+
+func _draw_dome(al: float, R: float) -> void:
+	var glow := al * (1.0 if _hit_t <= 0.0 else 1.6)
+	var health := hp / max_hp if on else 1.0
+	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
+	draw_arc(Vector2.ZERO, R, 0, TAU, 48, Color(190 / 255.0, 175 / 255.0, 1.0, 0.8 * al), 3.0, true)
+	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT * 1.05))
+	draw_circle(Vector2(0, -12), R, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.1 * glow))
+	draw_arc(Vector2(0, -12), R, PI, TAU, 32, Color(111 / 255.0, 182 / 255.0, 1.0, 0.7 * al), 4.0, true)
+	draw_arc(Vector2.ZERO, R * 0.7, -PI / 2.0, -PI / 2.0 + TAU * health, 32, Color(230 / 255.0, 220 / 255.0, 1.0, 0.35 * al), 2.0, true)

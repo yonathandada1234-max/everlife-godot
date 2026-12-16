@@ -253,7 +253,7 @@ func boss_target(dt: float) -> Node2D:
 	if _boss_wait > 0.0 and is_instance_valid(_boss_t) and (_boss_t.is_alive() if _boss_t.has_method("is_alive") else _boss_t.hp > 0):
 		_boss_wait -= dt
 		return _boss_t
-	_boss_t = Allies.pick(get_tree(), global_position, p, Allies.BOSS_REACH)
+	_boss_t = Allies.pick(get_tree(), global_position, p, Allies.BOSS_REACH, false)
 	_boss_wait = 2.5
 	return _boss_t
 
@@ -261,7 +261,7 @@ func pick_target() -> Node2D:
 	if foe != null and is_instance_valid(foe) and foe.hp > 0 and _dist(foe.global_position) < 380.0:
 		return foe
 	foe = null
-	return Allies.pick(get_tree(), global_position, nearest_player(), Allies.REACH)
+	return Allies.pick(get_tree(), global_position, nearest_player(), Allies.REACH, not is_boss())
 
 ## Damage dealt to the bandit by this enemy's melee/arrows (web dmgBN with sk=true).
 func hurt_target(q: Node2D, dir: Vector2, knock: float, n_mult: float, flat: float) -> void:

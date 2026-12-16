@@ -1,5 +1,6 @@
 {
  "attr_max": 20,
+ "dash": {"gap": 0.08, "rest": 0.4},
  "av_scale": 99,
  "level_need": {
   "base": 220,

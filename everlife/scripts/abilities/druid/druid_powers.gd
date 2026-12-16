@@ -154,6 +154,17 @@ func rot_zone(at: Vector2, R: float, dur: float, dps: float, st: Dictionary) -> 
 	SpellFx.burst(caster.world(), at, SpellFx.DIRT, 6)
 	return t
 
+## The class was reset: everything it grew leaves at once.
+func clear() -> void:
+	for c in alive_list(creatures).duplicate():
+		c.die()
+	for list in [roots, clouds, blooms, rot_plants]:
+		for n in alive_list(list):
+			n.queue_free()
+		list.clear()
+	caster.info("d_thorn")["t"] = 0.0
+	pool = 0.0
+
 # ---- aiming ----
 func aim_target(kind: String, at: Vector2, R: float) -> Node:
 	var best: Node = null

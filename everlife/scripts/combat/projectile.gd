@@ -110,6 +110,7 @@ func _strike(o: Node) -> void:
 		var hp0: float = o.hp
 		o.take_hit(int(roundf(dmg * o.status.taken())), dir)
 		p.abilities.druid.on_weapon_hit(hp0 - maxf(0.0, o.hp))
+		p.abilities.on_weapon_attack(o, dmg)
 	FeidStones.steal(p, before)
 	if fire:
 		Burning.ignite(o, p)

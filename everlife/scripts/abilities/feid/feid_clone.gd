@@ -1,16 +1,24 @@
 class_name FeidClone
 extends Node2D
 ## A copy of the player woven from Feid that fights beside them (web fwUpdClone, fwDrawClone).
-## It carries the player's weapon.
+## It carries the player's weapon; its use of abilities is in feid_clone_caster.gd.
 
 const TILT := 0.78
 const ATK_TIME := 0.25
 
 var feid: FeidPowers
-var pct := 0.5
+var pct := 0.5          # its share of the player's stats (mana, abilities)
+var atk_pct := 0.5      # its share of the player's attack
 var hp := 70.0
 var max_hp := 70.0
 var t := 15.0
+var index := 0
+var speed := 0.0
+var react := false
+var damage_taken := 1.0
+var taunt := 0.0        # Phantom Guardian: foes this close turn on it (never bosses)
+var guardian := false
+var mana := 0.0
 var fs := 1.0
 var facing := Vector2.RIGHT
 var walk := 0.0
@@ -18,18 +26,49 @@ var atk := 0.0
 var cd := 0.5
 var emp_until := 0.0
 var emp_pct := 0.0
+var focus_until := 0.0  # Absolute Focus
+var focus_dmg := 0.0
+var focus_aspd := 0.0
+var focus_mana := 0.0
+var guard_hp := 0.0     # its own Feid Shield
+var guard_t := 0.0
 var _hit_done := true
 var _mv := 0.0
 var _age := 0.0
 var _target: Node = null
-var _trail: Array = []
 var _step_k := 0
 var _look := Node2D.new()
+
+func setup(st: Dictionary, i: int) -> void:
+	index = i
+	pct = st["pct"]
+	atk_pct = st["atk_pct"]
+	max_hp = st["hp"]
+	hp = max_hp
+	t = st["dur"]
+	speed = st["speed"]
+	react = st["react"]
+	damage_taken = 1.0 - float(st["dr"])
+	taunt = st["taunt"]
+	guardian = st["spec"] == "guardian"
+	fs = feid.player.face_side
+	facing = feid.player.facing
+	mana = max_mana()
+	if react:
+		cd = 0.2
 
 func _ready() -> void:
 	add_to_group("allies")
 	add_child(_look)
 	_look.draw.connect(func(): PlayerArt.draw(_look, PlayerArt.pose(feid.caster.state().bag, fs, walk, _mv, atk, facing)))
+
+func max_mana() -> float:
+	return Stats.max_mana(feid.caster.state()) * pct
+
+## Attack multiplier from Soul Empowerment and Absolute Focus, added together.
+func power() -> float:
+	var now := FeidPassives.now_s()
+	return 1.0 + (emp_pct if emp_until > now else 0.0) + (focus_dmg if focus_until > now else 0.0)
 
 func sparks(n: int) -> void:
 	SpellFx.burst(feid.caster.world(), global_position, FeidPassives.COLORS, n, 140.0, 30.0)
@@ -41,12 +80,10 @@ func unravel() -> void:
 	Snd.play("shade", global_position, true)
 	queue_free()
 
-## Web fwCloneDmg(): the player's weapon, at the clone's share of strength.
+## Web fwCloneDmg(): the player's weapon, at the copy's share of strength.
 func damage() -> int:
-	var s := feid.caster.state()
-	var base := Stats.weapon_damage(s) + feid.passives.infusion()
-	var emp := 1.0 + emp_pct if emp_until > FeidPassives.now_s() else 1.0
-	return int(roundf(roundf(base) * pct * emp))
+	var base := Stats.weapon_damage(feid.caster.state()) + feid.passives.infusion()
+	return int(roundf(roundf(base) * atk_pct * power()))
 
 func _physics_process(dt: float) -> void:
 	if DialogBox.is_open:
@@ -63,37 +100,37 @@ func _physics_process(dt: float) -> void:
 		global_position = AbilityWorld.free_near(self, me, 46.0)
 		sparks(10)
 	if not is_instance_valid(_target) or _target.hp <= 0 or _target.status.under or AbilityWorld.dist(_target.global_position, global_position) > 400.0:
-		_target = null
-		var bd := 320.0
-		for o in feid.foes():
-			var d := AbilityWorld.dist(o.global_position, global_position)
-			if d < bd and AbilityWorld.dist(o.global_position, me) < 480.0:
-				bd = d
-				_target = o
-	var sp := 195.0 * Stats.move_mult(feid.caster.state())
+		_target = feid.nearest(feid.foes().filter(func(o): return AbilityWorld.dist(o.global_position, me) < 480.0), global_position, 400.0 if react else 320.0)
+	var sp := 195.0 * Stats.move_mult(feid.caster.state()) * (1.0 + speed)
 	var moving := false
 	if _target:
 		var d := AbilityWorld.dist(_target.global_position, global_position)
-		if d > 56.0:
-			moving = _walk_to(_target.global_position, sp, dt)
 		var u := AbilityWorld.toward(global_position, _target.global_position)
+		var goal: Vector2 = _target.global_position
+		if guardian:   # it stands on the player's side of the foe, between the two
+			var back := AbilityWorld.toward(goal, me)
+			goal += Vector2(back.x * 45.0, back.y * 45.0 * TILT)
+		if d > 56.0:
+			moving = _walk_to(goal, sp, dt)
 		if atk <= 0.0:
 			facing = u
 			if absf(u.x) > 0.2:
 				fs = 1.0 if u.x > 0 else -1.0
-		cd -= dt
+		cd -= dt * (1.0 + (focus_aspd if focus_until > FeidPassives.now_s() else 0.0))
 		if cd <= 0.0 and atk <= 0.0 and d <= 56.0 + 14.0:
 			atk = ATK_TIME
 			_hit_done = false
-			cd = float(ItemData.weapon(feid.caster.state().bag.weapon_id())["cd"]) / Stats.attack_speed_mult(feid.caster.state()) * 1.05
+			cd = float(ItemData.weapon(feid.caster.state().bag.weapon_id())["cd"]) / Stats.attack_speed_mult(feid.caster.state()) * (0.95 if react else 1.05)
 	else:
 		cd = maxf(cd - dt, 0.0)
 		if from_player > 80.0:
-			var goal := me + Vector2(-player.facing.x * 46.0 + (-30.0 if player.face_side > 0 else 30.0), -player.facing.y * 30.0 * TILT + 10.0)
+			var side: float = (-30.0 if player.face_side > 0 else 30.0) + [0.0, -40.0, 40.0][index % 3]
+			var goal := me + Vector2(-player.facing.x * 46.0 + side, -player.facing.y * 30.0 * TILT + 10.0)
 			moving = _walk_to(goal, sp * 1.5 if from_player > 260.0 else sp, dt)
 			if absf(goal.x - global_position.x) > 4.0:
 				fs = 1.0 if goal.x > global_position.x else -1.0
 				facing = Vector2(fs, 0)
+	FeidCloneCaster.tick(self, _target, dt)
 	if moving:
 		walk += dt * 12.0
 		if int(floor(walk / PI)) != _step_k:
@@ -137,7 +174,7 @@ func _punch() -> void:
 			continue
 		o.status.last_ally = self
 		o.status.last_ally_ms = Time.get_ticks_msec()
-		o.magic_hit(maxi(1, dm), v.normalized(), 180.0, feid.player)
+		o.magic_hit(maxi(1, int(roundf(dm * o.status.taken(true)))), v.normalized(), 180.0, feid.player)
 
 func _draw() -> void:
 	var time := Time.get_ticks_msec() / 1000.0
@@ -146,8 +183,11 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT * 0.5))
 	draw_arc(Vector2.ZERO, 18.0 + sin(time * 5.0) * 2.0, 0, TAU, 32, Color(190 / 255.0, 170 / 255.0, 1.0, 0.6), 2.0)
 	draw_set_transform(Vector2.ZERO)
+	if guard_hp > 0.0:
+		var a := facing.angle()
+		draw_arc(Vector2(0, -28), 34.0, a - 0.9, a + 0.9, 16, Color(230 / 255.0, 220 / 255.0, 1.0, 0.9), 4.0, true)
 	if hp < max_hp:
 		draw_rect(Rect2(-17, -72, 34, 5), Color(0, 0, 0, 0.45))
 		draw_rect(Rect2(-17, -72, 34.0 * maxf(0.0, hp / max_hp), 5), Color("a58cff"))
 	draw_rect(Rect2(-17, -66, 34, 3), Color(0, 0, 0, 0.45))
-	draw_rect(Rect2(-17, -66, 34, 3), Color("7d6be0"))   # the copy's own mana (never spent)
+	draw_rect(Rect2(-17, -66, 34.0 * clampf(mana / maxf(1.0, max_mana()), 0.0, 1.0), 3), Color("7d6be0"))

@@ -1,0 +1,1380 @@
+{
+ "class": "feid",
+ "version": 2,
+ "migrate": {
+  "f_clone.dur": "f_clone.dur",
+  "f_clone.rec": "f_clone.thrift",
+  "f_tk.cap": "f_tk.cap",
+  "f_tk.imp": "f_tk.impact",
+  "f_tk.reach": "f_tk.reach",
+  "f_shield.res": "f_shield.tough",
+  "f_shield.sus": "f_shield.sustain",
+  "f_shield.cov": "f_shield.cover",
+  "f_push.force": "f_push.force",
+  "f_push.reach": "f_push.reach",
+  "f_push.dest": "f_push.power",
+  "f_hole.grav": "f_hole.pull",
+  "f_hole.pers": "f_hole.persist",
+  "f_hole.sing": "f_hole.power",
+  "f_inf.conv": "f_inf.conv",
+  "f_inf.chg": "f_inf.charged",
+  "f_pulse.pow": "f_pulse.power",
+  "f_pulse.rad": "f_pulse.radius",
+  "f_pulse.dis": "f_pulse.linger",
+  "f_abs.abs": "f_abs.abs",
+  "f_abs.ovf": "f_abs.chance",
+  "f_emp.emp": "f_emp.power",
+  "f_emp.inf": "f_emp.radius",
+  "f_emp.per": "f_emp.dur",
+  "f_dist.dis": "f_dist.slow",
+  "f_dist.exp": "f_dist.radius",
+  "f_dist.foc": "f_dist.focus"
+ },
+ "abilities": {
+  "f_clone": {
+   "nodes": [
+    {
+     "id": "dur",
+     "t": 1,
+     "max": 2,
+     "n": "Lasting Weave",
+     "d": "The copy lasts 1s longer per rank.",
+     "mod": {
+      "dur": 1
+     }
+    },
+    {
+     "id": "thrift",
+     "t": 1,
+     "max": 2,
+     "n": "Thrifty Weave",
+     "d": "-4% Mana cost per rank.",
+     "mod": {
+      "cost": -0.04
+     }
+    },
+    {
+     "id": "quick",
+     "t": 1,
+     "max": 2,
+     "n": "Light Feet",
+     "d": "+5% copy movement speed per rank.",
+     "mod": {
+      "speed": 0.05
+     }
+    },
+    {
+     "id": "alert",
+     "t": 2,
+     "max": 1,
+     "n": "Keen Echo",
+     "d": "Copies notice new enemies sooner and strike faster.",
+     "mod": {
+      "react": 1
+     }
+    },
+    {
+     "id": "ward",
+     "t": 2,
+     "max": 1,
+     "n": "Woven Skin",
+     "d": "Copies take 5% less damage.",
+     "mod": {
+      "dr": 0.05
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "superior",
+     "n": "Superior Clone",
+     "d": "One stronger copy: 50% of your strength, growing with mastery.",
+     "set": {
+      "pct": 0.5
+     },
+     "m": [
+      {
+       "pct": 0.55
+      },
+      {
+       "pct": 0.6
+      },
+      {
+       "pct": 0.65
+      }
+     ],
+     "md": [
+      "55% of your strength.",
+      "60% of your strength.",
+      "65% of your strength."
+     ]
+    },
+    {
+     "id": "army",
+     "n": "Mirror Army",
+     "d": "Three weak copies, 20% of your strength each. 55 Mana.",
+     "set": {
+      "count": 3,
+      "pct": 0.2,
+      "cost": 55
+     },
+     "m": [
+      {
+       "dur": 16
+      },
+      {
+       "dur": 17
+      },
+      {
+       "speed": 0.08
+      }
+     ],
+     "md": [
+      "They last 16s.",
+      "They last 17s.",
+      "+8% movement speed."
+     ]
+    },
+    {
+     "id": "guardian",
+     "n": "Phantom Guardian",
+     "d": "A tank copy: 120% of your health, 25% of your attack. Draws enemies within 150 (not bosses).",
+     "set": {
+      "hp_pct": 1.2,
+      "atk_pct": 0.25,
+      "taunt": 150
+     },
+     "m": [
+      {
+       "hp_pct": 1.3
+      },
+      {
+       "taunt": 180
+      },
+      {
+       "guard_dr": 0.1
+      }
+     ],
+     "md": [
+      "Health 130% of yours.",
+      "Taunt radius 180.",
+      "Takes 10% less damage."
+     ]
+    }
+   ]
+  },
+  "f_tk": {
+   "nodes": [
+    {
+     "id": "cap",
+     "t": 1,
+     "max": 2,
+     "n": "Capacity",
+     "d": "Carry one more object per rank.",
+     "mod": {
+      "cap": 1
+     }
+    },
+    {
+     "id": "impact",
+     "t": 1,
+     "max": 2,
+     "n": "Impact",
+     "d": "+7% throw damage per rank.",
+     "mod": {
+      "dmg": 0.07
+     }
+    },
+    {
+     "id": "reach",
+     "t": 1,
+     "max": 2,
+     "n": "Reach",
+     "d": "+8% lift and aim range per rank.",
+     "mod": {
+      "range": 0.08
+     }
+    },
+    {
+     "id": "light",
+     "t": 2,
+     "max": 1,
+     "n": "Light Touch",
+     "d": "-8% Mana to lift.",
+     "mod": {
+      "cost": -0.08
+     }
+    },
+    {
+     "id": "swift",
+     "t": 2,
+     "max": 1,
+     "n": "Swift Throw",
+     "d": "Objects fly 10% faster.",
+     "mod": {
+      "speed": 0.1
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "titan",
+     "n": "Titan’s Grip",
+     "d": "Stones become heavy: 90 damage with a splash, 20 Mana, two slots.",
+     "set": {
+      "heavy": 90,
+      "heavy_cost": 20,
+      "splash_r": 55,
+      "splash": 0.3,
+      "min_cap": 2
+     },
+     "m": [
+      {
+       "heavy": 96
+      },
+      {
+       "splash_r": 65
+      },
+      {
+       "heavy": 105
+      }
+     ],
+     "md": [
+      "Heavy damage 96.",
+      "Splash radius 65.",
+      "Heavy damage 105."
+     ]
+    },
+    {
+     "id": "orbit",
+     "n": "Orbital Defense",
+     "d": "Held objects circle you, hurt enemies they touch and stop arrows.",
+     "set": {
+      "orbit_r": 75,
+      "contact": 0.3
+     },
+     "m": [
+      {
+       "orbit_r": 85
+      },
+      {
+       "contact": 0.35
+      },
+      {
+       "contact": 0.4
+      }
+     ],
+     "md": [
+      "Orbit radius 85.",
+      "Contact damage 35%.",
+      "Contact damage 40%."
+     ]
+    },
+    {
+     "id": "ricochet",
+     "n": "Ricochet",
+     "d": "Thrown objects bounce: 70% on the first hit, then 50% to nearby enemies.",
+     "set": {
+      "first": 0.7,
+      "bounce": 0.5,
+      "targets": 3,
+      "bounce_r": 100
+     },
+     "m": [
+      {
+       "bounce_r": 115
+      },
+      {
+       "bounce": 0.55
+      },
+      {
+       "targets": 4
+      }
+     ],
+     "md": [
+      "Bounce range 115.",
+      "Bounce damage 55%.",
+      "Up to 4 enemies."
+     ]
+    }
+   ]
+  },
+  "f_shield": {
+   "nodes": [
+    {
+     "id": "tough",
+     "t": 1,
+     "max": 2,
+     "n": "Resistance",
+     "d": "+8% durability per rank.",
+     "mod": {
+      "hp": 0.08
+     }
+    },
+    {
+     "id": "sustain",
+     "t": 1,
+     "max": 2,
+     "n": "Sustain",
+     "d": "Holds 0.3s longer per rank.",
+     "mod": {
+      "dur": 0.3
+     }
+    },
+    {
+     "id": "cover",
+     "t": 1,
+     "max": 2,
+     "n": "Coverage",
+     "d": "+7% width per rank.",
+     "mod": {
+      "arc": 0.07
+     }
+    },
+    {
+     "id": "calm",
+     "t": 2,
+     "max": 1,
+     "n": "Calm Weave",
+     "d": "-8% Mana to raise and hold it.",
+     "mod": {
+      "cost": -0.08
+     }
+    },
+    {
+     "id": "deflect",
+     "t": 2,
+     "max": 1,
+     "n": "Deflection",
+     "d": "Arrows wear it 5% less.",
+     "mod": {
+      "proj": 0.05
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "reflect",
+     "n": "Reflection",
+     "d": "Arrows fly back at your enemies with 50% of their damage.",
+     "set": {
+      "reflect": 0.5
+     },
+     "m": [
+      {
+       "reflect": 0.55
+      },
+      {
+       "reflect": 0.6
+      },
+      {
+       "reflect": 0.7
+      }
+     ],
+     "md": [
+      "55% damage.",
+      "60% damage.",
+      "70% damage."
+     ]
+    },
+    {
+     "id": "convert",
+     "n": "Energy Conversion",
+     "d": "8% of what it blocks returns as Mana, at most 4 a second.",
+     "set": {
+      "convert": 0.08,
+      "convert_cap": 4
+     },
+     "m": [
+      {
+       "convert": 0.1
+      },
+      {
+       "convert": 0.12
+      },
+      {
+       "convert": 0.15,
+       "convert_cap": 5
+      }
+     ],
+     "md": [
+      "10% returns.",
+      "12% returns.",
+      "15%, at most 5 a second."
+     ]
+    },
+    {
+     "id": "fortress",
+     "n": "Feid Fortress",
+     "d": "A dome around you that shelters allies too: 140 durability, 10 Mana, 8 a second.",
+     "set": {
+      "dome": 1,
+      "hp": 140,
+      "radius": 100,
+      "cost": 8,
+      "open": 10
+     },
+     "m": [
+      {
+       "hp": 150
+      },
+      {
+       "radius": 115
+      },
+      {
+       "hp": 165
+      }
+     ],
+     "md": [
+      "Durability 150.",
+      "Radius 115.",
+      "Durability 165."
+     ]
+    }
+   ]
+  },
+  "f_push": {
+   "nodes": [
+    {
+     "id": "force",
+     "t": 1,
+     "max": 2,
+     "n": "Force",
+     "d": "+8% push force per rank.",
+     "mod": {
+      "force": 0.08
+     }
+    },
+    {
+     "id": "reach",
+     "t": 1,
+     "max": 2,
+     "n": "Reach",
+     "d": "+7% range per rank.",
+     "mod": {
+      "range": 0.07
+     }
+    },
+    {
+     "id": "power",
+     "t": 1,
+     "max": 2,
+     "n": "Destruction",
+     "d": "+8% damage per rank.",
+     "mod": {
+      "dmg": 0.08
+     }
+    },
+    {
+     "id": "thrift",
+     "t": 2,
+     "max": 1,
+     "n": "Easy Wave",
+     "d": "-8% Mana cost.",
+     "mod": {
+      "cost": -0.08
+     }
+    },
+    {
+     "id": "heavy",
+     "t": 2,
+     "max": 1,
+     "n": "Heavy Wave",
+     "d": "Throws medium enemies too.",
+     "mod": {
+      "medium": 1
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "crush",
+     "n": "Crushing Force",
+     "d": "A heavier blow: 22 damage, stronger knockback. 20 Mana.",
+     "set": {
+      "dmg": 22,
+      "kb": 650,
+      "cost": 20
+     },
+     "m": [
+      {
+       "dmg": 24
+      },
+      {
+       "kb": 700
+      },
+      {
+       "dmg": 27
+      }
+     ],
+     "md": [
+      "Damage 24.",
+      "Knockback 700.",
+      "Damage 27."
+     ]
+    },
+    {
+     "id": "pull",
+     "n": "Feid Pull",
+     "d": "Drags enemies toward you instead. 8 damage, range 190.",
+     "set": {
+      "pull": 1,
+      "dmg": 8,
+      "kb": 450,
+      "range": 190
+     },
+     "m": [
+      {
+       "range": 205
+      },
+      {
+       "kb": 500
+      },
+      {
+       "kb": 550
+      }
+     ],
+     "md": [
+      "Range 205.",
+      "Pull force 500.",
+      "Pull force 550."
+     ]
+    },
+    {
+     "id": "shock",
+     "n": "Shockwave",
+     "d": "A ring around you: 8 damage, radius 120. 18 Mana.",
+     "set": {
+      "shock": 1,
+      "dmg": 8,
+      "range": 120,
+      "kb": 350,
+      "cost": 18
+     },
+     "m": [
+      {
+       "range": 130
+      },
+      {
+       "dmg": 10
+      },
+      {
+       "range": 145
+      }
+     ],
+     "md": [
+      "Radius 130.",
+      "Damage 10.",
+      "Radius 145."
+     ]
+    }
+   ]
+  },
+  "f_hole": {
+   "nodes": [
+    {
+     "id": "pull",
+     "t": 1,
+     "max": 2,
+     "n": "Gravity",
+     "d": "+7% pull strength per rank.",
+     "mod": {
+      "pull": 0.07
+     }
+    },
+    {
+     "id": "persist",
+     "t": 1,
+     "max": 2,
+     "n": "Persistence",
+     "d": "Lasts 0.3s longer per rank.",
+     "mod": {
+      "dur": 0.3
+     }
+    },
+    {
+     "id": "power",
+     "t": 1,
+     "max": 2,
+     "n": "Singular Weight",
+     "d": "+7% damage per rank.",
+     "mod": {
+      "dmg": 0.07
+     }
+    },
+    {
+     "id": "wide",
+     "t": 2,
+     "max": 1,
+     "n": "Wide Maw",
+     "d": "+8% radius.",
+     "mod": {
+      "radius": 0.08
+     }
+    },
+    {
+     "id": "thrift",
+     "t": 2,
+     "max": 1,
+     "n": "Quiet Void",
+     "d": "-8% Mana cost.",
+     "mod": {
+      "cost": -0.08
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "singularity",
+     "n": "Singularity",
+     "d": "10 damage a second, then it bursts for 35. 40 Mana.",
+     "set": {
+      "dps": 10,
+      "boom": 35,
+      "boom_r": 120,
+      "cost": 40
+     },
+     "m": [
+      {
+       "boom": 40
+      },
+      {
+       "boom_r": 135
+      },
+      {
+       "boom": 45
+      }
+     ],
+     "md": [
+      "Burst 40.",
+      "Burst radius 135.",
+      "Burst 45."
+     ]
+    },
+    {
+     "id": "moving",
+     "n": "Moving Void",
+     "d": "A smaller hole that follows you for 5s.",
+     "set": {
+      "follow": 1,
+      "R": 110,
+      "dps": 10,
+      "dur": 5
+     },
+     "m": [
+      {
+       "R": 120
+      },
+      {
+       "dur": 5.5
+      },
+      {
+       "dps": 12
+      }
+     ],
+     "md": [
+      "Radius 120.",
+      "Lasts 5.5s.",
+      "12 damage a second."
+     ]
+    },
+    {
+     "id": "horizon",
+     "n": "Event Horizon",
+     "d": "Very wide, pulls harder and drags larger foes, but hurts less (never bosses).",
+     "set": {
+      "R": 190,
+      "dur": 5,
+      "pull": 1.25,
+      "dps": 7,
+      "lv": 3
+     },
+     "m": [
+      {
+       "R": 205
+      },
+      {
+       "pull": 1.4
+      },
+      {
+       "dur": 6
+      }
+     ],
+     "md": [
+      "Radius 205.",
+      "Pull 140%.",
+      "Lasts 6s."
+     ]
+    }
+   ]
+  },
+  "f_inf": {
+   "nodes": [
+    {
+     "id": "conv",
+     "t": 1,
+     "max": 2,
+     "n": "Conversion",
+     "d": "+0.5% of Magic per rank (Arcane Warrior: on charged attacks).",
+     "mod": {
+      "conv": 0.005
+     }
+    },
+    {
+     "id": "charged",
+     "t": 1,
+     "max": 2,
+     "n": "Charged Flow",
+     "d": "+0.5% more on charged attacks per rank.",
+     "mod": {
+      "charged": 0.005
+     }
+    },
+    {
+     "id": "craft",
+     "t": 1,
+     "max": 2,
+     "n": "Feid Craft",
+     "d": "+5% to the special Infusion effects per rank.",
+     "mod": {
+      "special": 0.05
+     }
+    },
+    {
+     "id": "surge",
+     "t": 2,
+     "max": 1,
+     "n": "Charged Infusion",
+     "d": "+1% of Magic on charged attacks.",
+     "mod": {
+      "charged": 0.01
+     }
+    },
+    {
+     "id": "precise",
+     "t": 2,
+     "max": 1,
+     "n": "Feid Precision",
+     "d": "+5% energy damage of the specialization.",
+     "mod": {
+      "special": 0.05
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "arcane",
+     "n": "Arcane Warrior",
+     "d": "5% of Magic goes into your weapon (replaces Conversion).",
+     "set": {
+      "conv": 0.05
+     },
+     "m": [
+      {
+       "conv": 0.055
+      },
+      {
+       "conv": 0.06
+      },
+      {
+       "conv": 0.07
+      }
+     ],
+     "md": [
+      "5.5% of Magic.",
+      "6% of Magic.",
+      "7% of Magic."
+     ],
+     "replaces": [
+      "conv"
+     ]
+    },
+    {
+     "id": "strike",
+     "n": "Feid Strike",
+     "d": "Every 4th weapon hit releases a wave: 12 damage, radius 65.",
+     "set": {
+      "wave": 12,
+      "wave_r": 65
+     },
+     "m": [
+      {
+       "wave": 14
+      },
+      {
+       "wave_r": 80
+      },
+      {
+       "wave": 16
+      }
+     ],
+     "md": [
+      "Wave damage 14.",
+      "Wave radius 80.",
+      "Wave damage 16."
+     ]
+    },
+    {
+     "id": "blade",
+     "n": "Spellblade",
+     "d": "After an ability, your next weapon hit deals 15% more as magic.",
+     "set": {
+      "blade": 0.15
+     },
+     "m": [
+      {
+       "blade": 0.18
+      },
+      {
+       "blade": 0.21
+      },
+      {
+       "blade": 0.24
+      }
+     ],
+     "md": [
+      "18%.",
+      "21%.",
+      "24%."
+     ]
+    }
+   ]
+  },
+  "f_pulse": {
+   "nodes": [
+    {
+     "id": "power",
+     "t": 1,
+     "max": 2,
+     "n": "Pulse Power",
+     "d": "+6% damage per rank.",
+     "mod": {
+      "dmg": 0.06
+     }
+    },
+    {
+     "id": "radius",
+     "t": 1,
+     "max": 2,
+     "n": "Pulse Radius",
+     "d": "+7% radius per rank.",
+     "mod": {
+      "radius": 0.07
+     }
+    },
+    {
+     "id": "linger",
+     "t": 1,
+     "max": 2,
+     "n": "Disruption",
+     "d": "The slow lasts 0.1s longer per rank.",
+     "mod": {
+      "slow_t": 0.1
+     }
+    },
+    {
+     "id": "drag",
+     "t": 2,
+     "max": 1,
+     "n": "Deep Drag",
+     "d": "+5% slow strength.",
+     "mod": {
+      "slow": 0.05
+     }
+    },
+    {
+     "id": "hunter",
+     "t": 2,
+     "max": 1,
+     "n": "Prey on the Slow",
+     "d": "+5% damage to slowed enemies.",
+     "mod": {
+      "vs_slow": 0.05
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "destroy",
+     "n": "Destructive Pulse",
+     "d": "A stronger, wider pulse: 11 damage, radius 80.",
+     "set": {
+      "dmg": 11,
+      "R": 80
+     },
+     "m": [
+      {
+       "dmg": 12
+      },
+      {
+       "R": 90
+      },
+      {
+       "dmg": 14
+      }
+     ],
+     "md": [
+      "Damage 12.",
+      "Radius 90.",
+      "Damage 14."
+     ]
+    },
+    {
+     "id": "trail",
+     "n": "Void Trail",
+     "d": "Dashing leaves a burning path: 4 damage a second for 2s. Pulse damage 4.",
+     "set": {
+      "dmg": 4,
+      "trail": 4,
+      "trail_t": 2,
+      "trail_max": 3
+     },
+     "m": [
+      {
+       "trail_t": 2.5
+      },
+      {
+       "trail": 5
+      },
+      {
+       "trail_max": 4
+      }
+     ],
+     "md": [
+      "Trails last 2.5s.",
+      "5 damage a second.",
+      "Up to 4 trails."
+     ]
+    },
+    {
+     "id": "repel",
+     "n": "Repulsion",
+     "d": "Knocks small foes back and slows large ones. 4 damage.",
+     "set": {
+      "dmg": 4,
+      "kb": 180,
+      "big_slow": 0.15
+     },
+     "m": [
+      {
+       "kb": 210
+      },
+      {
+       "big_slow": 0.2
+      },
+      {
+       "kb": 240
+      }
+     ],
+     "md": [
+      "Knockback 210.",
+      "Large foes slowed 20%.",
+      "Knockback 240."
+     ]
+    }
+   ]
+  },
+  "f_abs": {
+   "nodes": [
+    {
+     "id": "abs",
+     "t": 1,
+     "max": 2,
+     "n": "Absorption",
+     "d": "+0.5 Mana per kill per rank.",
+     "mod": {
+      "flat": 0.5
+     }
+    },
+    {
+     "id": "chance",
+     "t": 1,
+     "max": 2,
+     "n": "Overflow",
+     "d": "+3% chance of double per rank.",
+     "mod": {
+      "double": 0.03
+     }
+    },
+    {
+     "id": "well",
+     "t": 1,
+     "max": 2,
+     "n": "Deep Well",
+     "d": "+5% to specialization recovery per rank.",
+     "mod": {
+      "eff": 0.05
+     }
+    },
+    {
+     "id": "lucky",
+     "t": 2,
+     "max": 1,
+     "n": "Second Sip",
+     "d": "10% chance of 1 extra Mana.",
+     "mod": {
+      "extra": 0.1
+     }
+    },
+    {
+     "id": "hunter",
+     "t": 2,
+     "max": 1,
+     "n": "Great Prey",
+     "d": "+5% from powerful enemies.",
+     "mod": {
+      "strong": 0.05
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "devour",
+     "n": "Soul Devourer",
+     "d": "Stronger foes give more: 3, 6, 12 or 20 Mana.",
+     "set": {
+      "devour": 1
+     },
+     "m": [
+      {
+       "plus": 1
+      },
+      {
+       "plus": 2
+      },
+      {
+       "plus": 3
+      }
+     ],
+     "md": [
+      "+1 Mana per kill.",
+      "+2 Mana per kill.",
+      "+3 Mana per kill."
+     ]
+    },
+    {
+     "id": "thief",
+     "n": "Energy Thief",
+     "d": "Weapon hits give 0.8 Mana (not kills), at most 3 a second.",
+     "set": {
+      "thief": 0.8,
+      "thief_cap": 3
+     },
+     "m": [
+      {
+       "thief": 1
+      },
+      {
+       "thief": 1.2
+      },
+      {
+       "thief": 1.5,
+       "thief_cap": 4
+      }
+     ],
+     "md": [
+      "1 Mana per hit.",
+      "1.2 Mana per hit.",
+      "1.5, at most 4 a second."
+     ]
+    },
+    {
+     "id": "overflow",
+     "n": "Arcane Overflow",
+     "d": "With full Mana, a kill gives +6% magic damage for 5s.",
+     "set": {
+      "magic": 0.06,
+      "magic_t": 5
+     },
+     "m": [
+      {
+       "magic": 0.08
+      },
+      {
+       "magic": 0.1
+      },
+      {
+       "magic": 0.12
+      }
+     ],
+     "md": [
+      "+8% magic damage.",
+      "+10% magic damage.",
+      "+12% magic damage."
+     ]
+    }
+   ]
+  },
+  "f_emp": {
+   "nodes": [
+    {
+     "id": "power",
+     "t": 1,
+     "max": 2,
+     "n": "Empowerment",
+     "d": "+1% attack bonus per rank.",
+     "mod": {
+      "pct": 0.01
+     }
+    },
+    {
+     "id": "radius",
+     "t": 1,
+     "max": 2,
+     "n": "Influence",
+     "d": "+7% radius per rank.",
+     "mod": {
+      "radius": 0.07
+     }
+    },
+    {
+     "id": "dur",
+     "t": 1,
+     "max": 2,
+     "n": "Persistence",
+     "d": "+0.5s per rank.",
+     "mod": {
+      "dur": 0.5
+     }
+    },
+    {
+     "id": "far",
+     "t": 2,
+     "max": 1,
+     "n": "Far Echo",
+     "d": "+5% radius.",
+     "mod": {
+      "radius": 0.05
+     }
+    },
+    {
+     "id": "long",
+     "t": 2,
+     "max": 1,
+     "n": "Long Echo",
+     "d": "+0.5s.",
+     "mod": {
+      "dur": 0.5
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "commander",
+     "n": "Army Commander",
+     "d": "Summons get +10% attack; you only +3%.",
+     "set": {
+      "summon": 0.1,
+      "player": 0.03
+     },
+     "m": [
+      {
+       "summon": 0.12
+      },
+      {
+       "summon": 0.14
+      },
+      {
+       "summon": 0.16
+      }
+     ],
+     "md": [
+      "Summons +12%.",
+      "Summons +14%.",
+      "Summons +16%."
+     ]
+    },
+    {
+     "id": "frenzy",
+     "n": "Battle Frenzy",
+     "d": "Kills stack +3% attack, +2% attack speed, +1% speed. 3 stacks, 5s.",
+     "set": {
+      "frenzy": 1,
+      "atk": 0.03,
+      "aspd": 0.02,
+      "move": 0.01,
+      "stacks": 3,
+      "time": 5
+     },
+     "m": [
+      {
+       "time": 6
+      },
+      {
+       "stacks": 4
+      },
+      {
+       "aspd": 0.025
+      }
+     ],
+     "md": [
+      "Lasts 6s.",
+      "Up to 4 stacks.",
+      "+2.5% attack speed per stack."
+     ]
+    },
+    {
+     "id": "protect",
+     "n": "Soul Protection",
+     "d": "Kills give you and your summons a shield of 5% health for 5s.",
+     "set": {
+      "shield": 0.05
+     },
+     "m": [
+      {
+       "shield": 0.06
+      },
+      {
+       "shield": 0.07
+      },
+      {
+       "shield": 0.09
+      }
+     ],
+     "md": [
+      "6% of health.",
+      "7% of health.",
+      "9% of health."
+     ]
+    }
+   ]
+  },
+  "f_dist": {
+   "nodes": [
+    {
+     "id": "slow",
+     "t": 1,
+     "max": 2,
+     "n": "Distortion",
+     "d": "+2% slow per rank.",
+     "mod": {
+      "slow": 0.02
+     }
+    },
+    {
+     "id": "radius",
+     "t": 1,
+     "max": 2,
+     "n": "Expansion",
+     "d": "+7% radius per rank.",
+     "mod": {
+      "radius": 0.07
+     }
+    },
+    {
+     "id": "focus",
+     "t": 1,
+     "max": 2,
+     "n": "Focus",
+     "d": "Forms 0.15s sooner per rank.",
+     "mod": {
+      "delay": -0.15
+     }
+    },
+    {
+     "id": "broad",
+     "t": 2,
+     "max": 1,
+     "n": "Broad Bend",
+     "d": "+5% radius.",
+     "mod": {
+      "radius": 0.05
+     }
+    },
+    {
+     "id": "ready",
+     "t": 2,
+     "max": 1,
+     "n": "Ready Mind",
+     "d": "Forms 0.2s sooner.",
+     "mod": {
+      "delay": -0.2
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "time",
+     "n": "Time Distortion",
+     "d": "Movement -25%, attacks -10%, arrows -20%.",
+     "set": {
+      "slow": 0.25,
+      "aslow": 0.1,
+      "proj": 0.2
+     },
+     "m": [
+      {
+       "slow": 0.28
+      },
+      {
+       "proj": 0.25
+      },
+      {
+       "slow": 0.32,
+       "aslow": 0.15
+      }
+     ],
+     "md": [
+      "Movement -28%.",
+      "Arrows -25%.",
+      "Movement -32%, attacks -15%."
+     ]
+    },
+    {
+     "id": "pressure",
+     "n": "Spatial Pressure",
+     "d": "Enemies inside take 5 damage a second.",
+     "set": {
+      "dps": 5
+     },
+     "m": [
+      {
+       "dps": 6
+      },
+      {
+       "radius_mult": 1.1
+      },
+      {
+       "dps": 8
+      }
+     ],
+     "md": [
+      "6 damage a second.",
+      "+10% radius.",
+      "8 damage a second."
+     ]
+    },
+    {
+     "id": "focus",
+     "n": "Absolute Focus",
+     "d": "Empowers only your summons and allies: +8% damage, +5% attack speed, healing. Enemy slow 8%.",
+     "set": {
+      "slow": 0.08,
+      "f_dmg": 0.08,
+      "f_aspd": 0.05,
+      "f_heal": 0.01,
+      "f_mana": 0.1
+     },
+     "m": [
+      {
+       "f_dmg": 0.1
+      },
+      {
+       "f_aspd": 0.08,
+       "f_mana": 0.15
+      },
+      {
+       "f_dmg": 0.12,
+       "f_heal": 0.015
+      }
+     ],
+     "md": [
+      "Summon damage +10%.",
+      "Attack speed +8%, Mana +15%.",
+      "Damage +12%, healing 1.5%."
+     ]
+    }
+   ]
+  }
+ }
+}

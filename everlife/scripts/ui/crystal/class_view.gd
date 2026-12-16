@@ -58,6 +58,24 @@ static func _card(s: ClassScreen) -> PanelContainer:
 		l.add_child(CrystalUI.button("Walk this path", U * 3.4, func() -> void:
 			ClassRules.walk_path(s.player, s.class_id)
 			s.render()))
+	if ClassRules.spent_points(cs, s.class_id) > 0:
+		var note := CrystalUI.label("", U * 2.8, Color("ffb3a0"), false, true)
+		var armed := [false]   # a second tap confirms
+		var btn := CrystalUI.button("Reset points · %d Luz" % ClassRules.respec_fee(), U * 3.0, func() -> void: pass)
+		btn.pressed.connect(func() -> void:
+			if not armed[0]:
+				armed[0] = true
+				btn.text = "Tap again to reset"
+				return
+			var why := ClassRules.respec(s.player, s.class_id)
+			if why == "":
+				s.render()
+			else:
+				armed[0] = false
+				btn.text = "Reset points · %d Luz" % ClassRules.respec_fee()
+				note.text = why)
+		l.add_child(btn)
+		l.add_child(CrystalUI.centered(note))
 	if GameFlow.editor:
 		EditorClassTools.build(s, l)
 	return panel

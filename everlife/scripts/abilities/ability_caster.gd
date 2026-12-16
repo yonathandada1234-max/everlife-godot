@@ -131,6 +131,8 @@ func cast(id: String, target: Dictionary = {}) -> bool:
 		return false
 	if id != "f_tk" and id != "f_shield":
 		spend(cost(id))
+	if id != "f_tk":   # Telekinesis counts when it really lifts or throws
+		feid.passives.on_cast()
 	player.atk = 0.0
 	return true
 
@@ -220,6 +222,10 @@ func on_hurt(dir: Vector2, n: float) -> Variant:
 	if through <= 0.0:
 		player.inv = maxf(player.inv, 0.25)
 		return true
+	through *= feid.passives.ward_take(maxf(1.0, n * through * 20.0 - state().bag.armor()))   # Soul Protection
+	if through <= 0.0:
+		player.inv = maxf(player.inv, 0.25)
+		return true
 	var share: Variant = druid.on_hurt(n * through)
 	if share is bool:
 		return true
@@ -227,7 +233,11 @@ func on_hurt(dir: Vector2, n: float) -> Variant:
 
 func on_kill(enemy: Node, by_player: bool) -> void:
 	druid.on_kill(enemy)
-	feid.passives.on_kill(enemy, by_player)
+	FeidKills.on_kill(feid, enemy, by_player)
+
+## One weapon attack that struck something (once per attack, not per enemy).
+func on_weapon_attack(first: Node, dmg: float) -> void:
+	feid.passives.on_weapon_hit(first, dmg)
 
 func _physics_process(dt: float) -> void:
 	var C := GameData.of("classes")

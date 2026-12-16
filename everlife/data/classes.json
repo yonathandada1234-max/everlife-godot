@@ -10,7 +10,8 @@
  "default_xp": 10,
  "ability_xp_pool": 60,
  "ability_xp_regen": 1,
- "trees": ["druid_tree"],
+ "trees": ["druid_tree", "feid_tree"],
+ "respec_fee": 3,
  "tier_need": [
   0,
   3,

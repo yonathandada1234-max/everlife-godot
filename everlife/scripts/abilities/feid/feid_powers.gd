@@ -1,13 +1,18 @@
 class_name FeidPowers
 extends Node
-## One player's Feidweaver: the five casts and their upkeep (web feid.js). Passives are in feid_passives.gd.
+## One player's Feidweaver: the casts that belong to the player alone (clones, shield, Telekinesis) and what
+## they leave in the world (web feid.js). Push and Black Hole are in feid_casts.gd (clones use them too),
+## passives in feid_passives.gd / feid_kills.gd, numbers in feid_stats.gd.
 
 var caster: AbilityCaster
-var clone: FeidClone = null
+var clones: Array = []            # FeidClone nodes
 var floating: Array = []          # FloatingObject nodes (Telekinesis)
 var hole: BlackHole = null
 var shield: ShieldWall
 var passives: FeidPassives
+var clock := 0.0                  # game time (stops while paused)
+var clone_cast_at := 0.0          # the copies take turns: none casts before this
+var orbit_hits: Dictionary = {}   # enemy instance id -> when the orbiting objects may hit it again
 
 var player: Player:
 	get:
@@ -22,17 +27,10 @@ func _ready() -> void:
 	add_child(passives)
 
 static func num(part: String, key: String) -> float:
-	return float(GameData.of("abilities")["feid"][part][key])
-
-func rk(id: String, node: String) -> int:
-	return ClassRules.rank(caster.state().classes, id, node)
+	return FeidStats.base(part, key)
 
 func passive(id: String) -> bool:
 	return Creatures.worn_passive(caster.state(), id)
-
-## Web fwMag(k)
-func mag(k: float) -> float:
-	return 1.0 + Stats.av(caster.state(), "mag") * k
 
 func foes() -> Array:
 	return AbilityWorld.foes(get_tree())
@@ -42,13 +40,22 @@ func face_dir(dir: Vector2) -> void:
 	if absf(dir.x) > 0.2:
 		player.face_side = 1.0 if dir.x > 0 else -1.0
 
-## Web fwHit(): damage plus a little class XP.
-func hit(o: Node, n: float, dir: Vector2) -> void:
+## Feid damage to one enemy, plus a little class XP. kb < 0 = the default push; soft = no push (damage over time).
+func hit(o: Node, n: float, dir: Vector2, kb := -1.0, soft := false) -> void:
 	if o == null or o.hp <= 0:
 		return
-	var dmg := maxi(1, int(roundf(n)))
-	o.magic_hit(dmg, dir, -1.0, player)
+	var dmg := maxi(1, int(roundf(n * o.status.taken())))
+	o.magic_hit(dmg, dir, kb, player, soft)
 	caster.ability_xp(dmg * 0.4)
+
+## Feid slow. Great foes shrug off half of it; the strongest slow wins, they are never added up.
+func slow(o: Node, pct: float, secs: float) -> void:
+	if o.is_boss():
+		pct *= 0.5
+	if o.status.fws_t <= 0.0:
+		o.status.fws_p = 0.0
+	o.status.fws_p = maxf(o.status.fws_p, pct)
+	o.status.fws_t = maxf(o.status.fws_t, secs)
 
 ## Web fwSz(): 0 small, 1 medium, 2 large, 3 boss (never moved).
 func size_of(o: Node) -> int:
@@ -58,9 +65,20 @@ func size_of(o: Node) -> int:
 		return 2
 	return 1 if o.max_hp >= 70 else 0
 
+## lv: 0 moves small foes only, 2 medium too, 3 large too.
 func movable(o: Node, lv: int) -> bool:
 	var z := size_of(o)
 	return z == 0 or (z == 1 and lv >= 2) or (z == 2 and lv >= 3)
+
+func nearest(list: Array, from: Vector2, limit: float) -> Node:
+	var best: Node = null
+	var bd := limit
+	for o in list:
+		var d := AbilityWorld.dist(o.global_position, from)
+		if d < bd:
+			bd = d
+			best = o
+	return best
 
 func cast(id: String, target: Dictionary) -> bool:
 	if not player.is_alive():
@@ -73,38 +91,59 @@ func cast(id: String, target: Dictionary) -> bool:
 		"f_shield":
 			return shield.raise()
 		"f_push":
-			return _push(target.get("dir", player.facing))
+			var dir: Vector2 = target.get("dir", player.facing).normalized()
+			face_dir(dir)
+			FeidCasts.push(self, player.global_position, dir, passives.ability_power())
+			return true
 		"f_hole":
 			return _hole(target.get("pos"))
 	return false
 
 # ---- Feid Clone ----
+func alive_clones() -> Array:
+	clones = clones.filter(func(c): return is_instance_valid(c) and not c.is_queued_for_deletion())
+	return clones
+
 func _clone() -> bool:
-	if is_instance_valid(clone):
-		clone.unravel()
-	var pct := num("clone", "pct") + num("clone", "pctR") * rk("f_clone", "pow")
-	clone = FeidClone.new()
-	clone.feid = self
-	clone.pct = pct
-	clone.max_hp = roundf(caster.state().max_hp * pct)
-	clone.hp = clone.max_hp
-	clone.t = num("clone", "dur") + num("clone", "durR") * rk("f_clone", "dur")
-	clone.fs = player.face_side
-	clone.facing = player.facing
-	clone.position = AbilityWorld.free_near(player, player.global_position, 40.0)
-	caster.world().add_child(clone)
-	clone.sparks(26)
-	Snd.play("ward", clone.position)
+	for c in alive_clones():
+		c.unravel()
+	clones = []
+	var st := FeidStats.clone(caster.state())
+	for i in int(st["count"]):
+		var c := FeidClone.new()
+		c.feid = self
+		c.setup(st, i)
+		c.position = AbilityWorld.free_near(player, player.global_position + Vector2([0.0, -44.0, 44.0][i % 3], 8.0 * i), 40.0)
+		caster.world().add_child(c)
+		c.sparks(26 if i == 0 else 10)
+		clones.append(c)
+	clone_cast_at = clock + 1.0
+	Snd.play("ward", player.global_position)
 	Snd.play("dash")
 	caster.ability_xp(6)
 	return true
 
+# ---- Black Hole ----
+func _hole(at: Variant) -> bool:
+	var me := player.global_position
+	if at == null:
+		var o := nearest(foes(), me, num("hole", "aim"))
+		if o:
+			at = o.global_position
+	var pos := me + Vector2(player.facing.x * 150.0, player.facing.y * 150.0 * AbilityWorld.TILT)
+	if at != null:
+		pos = at
+		if absf(pos.x - me.x) > 4.0:
+			player.face_side = 1.0 if pos.x > me.x else -1.0
+	FeidCasts.hole(self, pos, player, passives.ability_power())
+	return true
+
 # ---- Telekinesis: small stones, fallen branches and charcoal ----
 func reach() -> float:
-	return num("tk", "reach") * (1.0 + num("tk", "reachR") * rk("f_tk", "reach"))
+	return FeidStats.tk(caster.state())["reach"]
 
-func capacity() -> int:
-	return mini(4, int(num("tk", "cap")) + rk("f_tk", "cap"))
+func push_range() -> float:
+	return FeidStats.push(caster.state())["range"]
 
 func liftables() -> Array:
 	var list: Array = get_tree().get_nodes_in_group("interactables").filter(func(q): return q is PushStone and not q.big and q.t >= 1.0 and q.position.x > -90000.0)
@@ -114,25 +153,29 @@ func liftables() -> Array:
 func held() -> Array:
 	return floating.filter(func(f): return is_instance_valid(f) and f.st != "fly")
 
-func _nearest(list: Array, from: Vector2, limit: float) -> Node:
-	var best: Node = null
-	var bd := limit
-	for o in list:
-		var d := AbilityWorld.dist(o.global_position, from)
-		if d < bd:
-			bd = d
-			best = o
-	return best
+## Carrying slots in use (a heavy stone takes two).
+func load_now() -> int:
+	var n := 0
+	for f in held():
+		n += f.weight
+	return n
+
+func _weight(q: Node, st: Dictionary) -> int:
+	return 2 if q is PushStone and float(st["heavy"]) > 0.0 else 1
+
+func _fits(q: Node, st: Dictionary) -> bool:
+	return load_now() + _weight(q, st) <= int(st["cap"])
 
 ## Web fwTkPick(): what the dragged sight points at.
 func pick(at: Vector2, R: float) -> Node:
 	var me := player.global_position
-	var best := _nearest(liftables().filter(func(o): return AbilityWorld.dist(o.global_position, me) <= R + 20.0), at, 62.0)
-	if best and held().size() < capacity():
+	var st := FeidStats.tk(caster.state())
+	var best := nearest(liftables().filter(func(o): return AbilityWorld.dist(o.global_position, me) <= R + 20.0), at, 62.0)
+	if best and _fits(best, st):
 		return best
 	if held().is_empty():
 		return best
-	var foe := _nearest(foes().filter(func(o): return AbilityWorld.dist(o.global_position, me) <= R + 80.0), at, 95.0)
+	var foe := nearest(foes().filter(func(o): return AbilityWorld.dist(o.global_position, me) <= R + 80.0), at, 95.0)
 	return foe if foe else best
 
 func _telekinesis(tg: Variant) -> bool:
@@ -142,19 +185,22 @@ func _telekinesis(tg: Variant) -> bool:
 	if tg != null and tg.hp > 0:
 		return _throw(tg)
 	# a plain press: throw at the closest enemy if something floats, otherwise lift the closest object
+	var R := reach()
 	if not held().is_empty():
-		var foe := _nearest(foes(), me, reach() + 60.0)
+		var foe := nearest(foes(), me, R + 60.0)
 		if foe:
 			return _throw(foe)
-	var q := _nearest(liftables(), me, reach())
-	if q and held().size() < capacity():
+	var q := nearest(liftables(), me, R)
+	if q:
 		return _lift(q)
 	return false
 
 func _lift(q: Node2D) -> bool:
-	if held().size() >= capacity():
+	var st := FeidStats.tk(caster.state())
+	if not _fits(q, st):
 		return false
-	var cost := caster.cost("f_tk")
+	var heavy := _weight(q, st) == 2
+	var cost: int = int(st["heavy_cost"]) if heavy else caster.cost("f_tk")
 	if not caster.has_mana(cost):
 		caster.info("f_tk")["nope"] = 0.35
 		caster.fail()
@@ -168,13 +214,16 @@ func _lift(q: Node2D) -> bool:
 		q.take()
 	else:
 		f.kind = q.id
+		f.wear = 4 if q.id == "branch" else 3
 		q.remove_from_group("drops")
 		q.queue_free()
+	f.weight = 2 if heavy else 1
 	caster.world().add_child(f)
 	f.sparks(12)
 	Snd.play("ward", f.position)
 	floating.append(f)
 	caster.info("f_tk")["cd"] = num("tk", "lift")
+	passives.on_cast()
 	return true
 
 func _throw(o: Node) -> bool:
@@ -185,69 +234,7 @@ func _throw(o: Node) -> bool:
 		list[i].throw_at(o, i * 0.09)
 	Snd.play("dash")
 	face_dir(AbilityWorld.toward(player.global_position, o.global_position))
-	return true
-
-# ---- Feid Push ----
-func push_range() -> float:
-	return num("push", "range") * (1.0 + num("push", "rangeR") * rk("f_push", "reach"))
-
-func _push(dir: Vector2) -> bool:
-	dir = dir.normalized()
-	face_dir(dir)
-	var me := player.global_position
-	var R := push_range()
-	var force := rk("f_push", "force")
-	var dm := num("push", "dmg") * (1.0 + num("push", "dmgR") * rk("f_push", "dest")) * mag(num("push", "mag")) * passives.empower()
-	var kb := num("push", "kb") * (1.0 + (num("push", "kbR") if force >= 1 else 0.0))
-	var arc := num("push", "arc")
-	var n := 0
-	for o in foes():
-		var v := Vector2(o.global_position.x - me.x, (o.global_position.y - me.y) / AbilityWorld.TILT)
-		var d := v.length()
-		if d > R + (30.0 if o.is_big() else 0.0) or (absf(v.angle_to(dir)) > arc and d > 40.0):
-			continue
-		var u := v / d if d > 0.0 else dir
-		hit(o, dm, u)
-		n += 1
-		SpellFx.burst(caster.world(), o.global_position, FeidPassives.COLORS, 6, 140.0, 26.0)
-		if size_of(o) == 3:
-			o.fl = 0.15
-		elif movable(o, force):
-			o.kx = u.x * kb
-			o.ky = u.y * kb * AbilityWorld.TILT
-		else:
-			o.status.root_t = maxf(o.status.root_t, 0.6 if size_of(o) == 1 else 0.4)
-	PushWave.spawn(caster.world(), me, dir.angle(), R, arc)
-	Snd.play("boom")
-	Snd.play("dash")
-	caster.ability_xp(4 + n * 3)
-	return true
-
-# ---- Black Hole ----
-func _hole(at: Variant) -> bool:
-	var me := player.global_position
-	if at == null:
-		var o := _nearest(foes(), me, num("hole", "aim"))
-		if o:
-			at = o.global_position
-	var pos := me + Vector2(player.facing.x * 150.0, player.facing.y * 150.0 * AbilityWorld.TILT)
-	if at != null:
-		pos = at
-		if absf(pos.x - me.x) > 4.0:
-			player.face_side = 1.0 if pos.x > me.x else -1.0
-	if is_instance_valid(hole):
-		hole.queue_free()
-	var grav := rk("f_hole", "grav")
-	hole = BlackHole.new()
-	hole.feid = self
-	hole.dur = num("hole", "dur") + num("hole", "durR") * rk("f_hole", "pers")
-	hole.R = num("hole", "R") * (1.0 + (num("hole", "RR") if grav >= 1 else 0.0))
-	hole.grav = grav
-	hole.dps = num("hole", "dps") * (1.0 + num("hole", "dpsR") * rk("f_hole", "sing")) * mag(num("hole", "mag"))
-	hole.position = pos
-	caster.world().add_child(hole)
-	Snd.play("shade", pos, true)
-	Snd.play("ward", pos)
+	passives.on_cast()
 	return true
 
 ## Web fwClear(): the path was left or the player fell.
@@ -256,22 +243,27 @@ func clear() -> void:
 		if is_instance_valid(f):
 			f.drop(player.global_position + Vector2(randf_range(-15, 15), randf_range(-10, 10)))
 	floating.clear()
-	if is_instance_valid(clone):
-		clone.unravel()
+	for c in alive_clones():
+		c.unravel()
+	clones = []
 	if is_instance_valid(hole):
 		hole.queue_free()
 	shield.lower()
+	orbit_hits.clear()
 	passives.reset()
+	passives.clear_buffs()
 
 func _physics_process(dt: float) -> void:
 	if caster.state().classes.current != "feid" or not player.is_alive():
-		if is_instance_valid(clone) or is_instance_valid(hole) or not floating.is_empty() or shield.on or passives.distorting:
+		if not clones.is_empty() or is_instance_valid(hole) or not floating.is_empty() or shield.on or passives.busy():
 			clear()
 		return
-	# Telekinesis costs mana for every object held in the air
-	var n := held().size()
-	if n > 0:
-		var c: float = n * float(GameData.of("abilities")["mana"]["tk_hold"]) * dt
+	if DialogBox.is_open:
+		return
+	clock += dt
+	# holding anything in the air costs a steady trickle of mana
+	if not floating.is_empty() and not held().is_empty():
+		var c: float = float(GameData.of("abilities")["mana"]["tk_hold"]) * dt
 		if caster.has_mana(c):
 			caster.spend(c)
 		else:

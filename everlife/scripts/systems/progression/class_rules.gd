@@ -149,5 +149,41 @@ static func class_xp(player: Node, c: String, amount: float) -> void:
 		if h:
 			h.toast("%s Level up! %s Level %d" % [cname, cname, d["lv"]])
 
+## A fight is on: a foe nearby is close or was just struck, or a great foe's bar is up.
+static func in_combat(player: Node) -> bool:
+	for e in player.get_tree().get_nodes_in_group("enemies"):
+		if e.hp <= 0:
+			continue
+		var d: float = e.global_position.distance_to(player.global_position)
+		if d < 260.0 or (d < 600.0 and e.get("ag") != null and e.ag > 0.0) or (e.is_in_group("bosses") and e.has_method("bar_on") and e.bar_on()):
+			return true
+	return false
+
+## Points this class has spent (0 = nothing to reset).
+static func spent_points(cs: ClassState, c: String) -> int:
+	var d := cs.of_class(c)
+	return maxi(0, int(d["lv"]) - int(d["pts"]))
+
+static func respec_fee() -> int:
+	return int(GameData.of("classes")["respec_fee"])
+
+## Reset one class at the Crystal for a few Luz bones: the points come back, level and XP stay.
+## Returns "" when done, otherwise why not.
+static func respec(player: Node, c: String) -> String:
+	var cs: ClassState = player.state.classes
+	if spent_points(cs, c) <= 0:
+		return "Nothing to reset."
+	if in_combat(player):
+		return "Not during a fight."
+	var bag: Inventory = player.state.bag
+	if bag.count("luz") < respec_fee():
+		return "You need %d Luz bones." % respec_fee()
+	bag.counts["luz"] = bag.count("luz") - respec_fee()
+	if cs.current == c:   # what these points made leaves the world, without death effects
+		player.abilities.feid.clear()
+		player.abilities.druid.clear()
+	ClassEditor.reset(player, c)
+	return ""
+
 static func spent_total(id: String) -> int:
 	return AbilityTree.max_points(id)

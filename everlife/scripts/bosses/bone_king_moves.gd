@@ -108,7 +108,7 @@ static func _idle(b: BoneKing, u: Vector2, d: float, dt: float) -> void:
 	elif roll < 0.85:
 		b.st = "chw"
 		b.t = 0.5
-		b.aim_ahead(Allies.pick(b.get_tree(), b.global_position, b.nearest_player(), Allies.BOSS_REACH), 0.3)
+		b.aim_ahead(Allies.pick(b.get_tree(), b.global_position, b.nearest_player(), Allies.BOSS_REACH, false), 0.3)
 	else:
 		b.cd = 0.2
 
