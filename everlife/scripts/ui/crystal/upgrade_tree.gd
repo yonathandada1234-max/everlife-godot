@@ -9,7 +9,7 @@ static func build(s: ClassScreen) -> VBoxContainer:
 	var tier_need: Array = GameData.of("classes")["tier_need"]
 	var out := CrystalUI.column(int(U * 1.6))
 	for t in [1, 2, 3]:
-		var nodes: Array = A["nodes"].filter(func(q): return int(q["t"]) == t)
+		var nodes: Array = AbilityTree.nodes(id).filter(func(q): return int(q["t"]) == t)
 		if nodes.is_empty():
 			continue
 		var row := CrystalUI.row(int(U * 1.6))
@@ -51,7 +51,7 @@ static func _node(s: ClassScreen, id: String, q: Dictionary) -> PanelContainer:
 	if q.has("ex"):
 		v.add_child(CrystalUI.label("Choose one path", U * 2.5, CrystalUI.LILAC))
 	if q.has("req"):
-		var names: Array = q["req"].map(func(x): return ClassRules.ability(id)["nodes"].filter(func(z): return z["id"] == x)[0]["n"])
+		var names: Array = q["req"].map(func(x): return AbilityTree.nodes(id).filter(func(z): return z["id"] == x)[0]["n"])
 		v.add_child(CrystalUI.label("Needs " + " or ".join(names), U * 2.5, CrystalUI.LILAC, false, true))
 	var status: String = {"own": "Mastered", "ex": "Other path chosen", "nolearn": "Learn the ability first", "lock": "Locked"}.get(st, "")
 	if status != "":

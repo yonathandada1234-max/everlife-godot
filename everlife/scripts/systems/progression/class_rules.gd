@@ -46,7 +46,7 @@ static func rank(cs: ClassState, id: String, node: String) -> int:
 
 static func spent_in(cs: ClassState, id: String) -> int:
 	var s := 0
-	for q in ability(id)["nodes"]:
+	for q in AbilityTree.nodes(id):
 		s += rank(cs, id, q["id"])
 	return s
 
@@ -60,7 +60,7 @@ static func learn(player: Node, id: String) -> bool:
 	d["n"][id] = 1
 	return true
 
-static func _requirements_met(cs: ClassState, id: String, q: Dictionary) -> bool:
+static func requirements_met(cs: ClassState, id: String, q: Dictionary) -> bool:
 	var tier_need: Array = GameData.of("classes")["tier_need"]
 	if spent_in(cs, id) < int(tier_need[int(q["t"]) - 1]):
 		return false
@@ -77,22 +77,22 @@ static func node_state(cs: ClassState, id: String, q: Dictionary) -> String:
 	if not learned(cs, id):
 		return "nolearn"
 	if q.has("ex"):
-		for o in ability(id)["nodes"]:
+		for o in AbilityTree.nodes(id):
 			if o["id"] != q["id"] and o.get("ex", "") == q["ex"] and rank(cs, id, o["id"]) > 0:
 				return "ex"
 	if r >= int(q["max"]):
 		return "own"
-	if not _requirements_met(cs, id, q):
+	if not requirements_met(cs, id, q):
 		return "part" if r > 0 else "lock"
 	return "part" if r > 0 else "ok"
 
 static func can_buy(cs: ClassState, id: String, q: Dictionary) -> bool:
 	var st := node_state(cs, id, q)
-	return (st == "ok" or st == "part") and cs.of_class(ability(id)["cls"])["pts"] > 0 and _requirements_met(cs, id, q)
+	return (st == "ok" or st == "part") and cs.of_class(ability(id)["cls"])["pts"] > 0 and requirements_met(cs, id, q)
 
 static func buy(player: Node, id: String, node: String) -> bool:
 	var cs: ClassState = player.state.classes
-	for q in ability(id)["nodes"]:
+	for q in AbilityTree.nodes(id):
 		if q["id"] == node and can_buy(cs, id, q):
 			var d := cs.of_class(ability(id)["cls"])
 			d["pts"] -= 1
@@ -150,7 +150,4 @@ static func class_xp(player: Node, c: String, amount: float) -> void:
 			h.toast("%s Level up! %s Level %d" % [cname, cname, d["lv"]])
 
 static func spent_total(id: String) -> int:
-	var t := 0
-	for q in ability(id)["nodes"]:
-		t += int(q["max"])
-	return t
+	return AbilityTree.max_points(id)

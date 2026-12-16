@@ -87,7 +87,7 @@ static func _tile(s: ClassScreen, id: String) -> ClickCard:
 	var A := ClassRules.ability(id)
 	var learned := ClassRules.learned(cs, id)
 	var worn := cs.slots.values().has(id)
-	var avail: bool = A["nodes"].any(func(q): return ClassRules.can_buy(cs, id, q)) if learned else cs.of_class(s.class_id)["pts"] > 0
+	var avail: bool = AbilityTree.nodes(id).any(func(q): return ClassRules.can_buy(cs, id, q)) if learned else cs.of_class(s.class_id)["pts"] > 0
 	var bg := Color(243 / 255.0, 232 / 255.0, 198 / 255.0, 0.95) if learned else Color(120 / 255.0, 108 / 255.0, 150 / 255.0, 0.6)
 	var fg := CrystalUI.INK if learned else CrystalUI.TEXT
 	var card := ClickCard.new(CrystalUI.box(bg, CrystalUI.GREEN if worn else CrystalUI.INK, 3 if worn else 2, 14, 4, 4))

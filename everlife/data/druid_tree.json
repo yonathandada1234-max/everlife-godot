@@ -1,0 +1,248 @@
+{
+ "class": "druid",
+ "version": 2,
+ "migrate": {
+  "d_wake.pow": "d_wake.fury", "d_wake.hp": "d_wake.bark",
+  "d_root.deep": "d_root.tangle", "d_root.crush": "d_root.deeproots",
+  "d_spore.wide": "d_spore.widen", "d_spore.vir": "d_spore.viru", "d_spore.lin": "d_spore.linger",
+  "d_bloom.nect": "d_bloom.nectar", "d_bloom.rad": "d_bloom.petals", "d_bloom.grace": "d_bloom.dew",
+  "d_thorn.spike": "d_thorn.sharp", "d_thorn.last": "d_thorn.lasting",
+  "d_tox.ch": "d_tox.bitter", "d_tox.pot": "d_tox.potent", "d_tox.dur": "d_tox.slow",
+  "d_liv.tough": "d_liv.stout", "d_liv.share": "d_liv.sap",
+  "d_dec.life": "d_dec.decay", "d_dec.pot": "d_dec.foul", "d_dec.area": "d_dec.wide",
+  "d_anc.per": "d_anc.feed", "d_anc.cap": "d_anc.rings",
+  "d_bond.pct": "d_bond.deep"
+ },
+ "abilities": {
+  "d_wake": {
+   "nodes": [
+    {"id": "fury", "t": 1, "max": 2, "n": "Heartwood Fury", "d": "+6% summon damage per rank.", "mod": {"summon_dmg": 0.06}},
+    {"id": "bark", "t": 1, "max": 2, "n": "Ironbark", "d": "+8% summon health per rank.", "mod": {"summon_hp": 0.08}},
+    {"id": "kin", "t": 1, "max": 2, "n": "Bramble Kin", "d": "-4% Mana cost per rank.", "mod": {"cost": -0.04}},
+    {"id": "rooted", "t": 2, "max": 1, "n": "Rooted Strength", "d": "Your summons resist knockback 8% more.", "mod": {"summon_kbres": 0.08}},
+    {"id": "haste", "t": 2, "max": 1, "n": "Nature’s Haste", "d": "+5% summon attack speed.", "mod": {"summon_aspd": 0.05}}
+   ],
+   "specs": [
+    {"id": "guardian", "n": "Ancient Guardian", "d": "Wake one enormous tree instead of several summons. Its blows hit an area. 180 health, 18 attack, 15% slower attacks. 40 Mana.",
+     "set": {"trees": 1, "bushes": 0, "tree_hp": 180, "tree_atk": 18, "aspd": -0.15, "area_r": 65, "cost": 40},
+     "m": [{"tree_hp": 195}, {"tree_atk": 20}, {"area_r": 85}],
+     "md": ["Guardian health 195.", "Guardian attack 20.", "Area attack radius 85."]},
+    {"id": "forest", "n": "Living Forest", "d": "Wake up to 2 trees and 3 bushes. Each has 75% health and 70% damage. 30 Mana.",
+     "set": {"trees": 2, "bushes": 3, "hp_mult": 0.75, "dmg_mult": 0.7, "cost": 30},
+     "m": [{"dmg_mult": 0.75}, {"hp_mult": 0.8}, {"bushes": 4}],
+     "md": ["Summon damage 75% of normal.", "Summon health 80% of normal.", "Up to 4 bushes."]},
+    {"id": "symbiosis", "n": "Symbiosis", "d": "Standing near your plants heals you 2 health/s and gives +5% attack. Summons deal 85% damage. Auras do not stack.",
+     "set": {"aura_r": 110, "aura_heal": 2, "aura_atk": 0.05, "dmg_mult": 0.85},
+     "m": [{"aura_heal": 2.5}, {"aura_r": 130}, {"aura_atk": 0.08}],
+     "md": ["Healing 2.5 health/s.", "Aura radius 130.", "Attack bonus 8%."]}
+   ]
+  },
+  "d_root": {
+   "nodes": [
+    {"id": "deeproots", "t": 1, "max": 2, "n": "Deep Roots", "d": "+6% damage per rank.", "mod": {"dmg": 0.06}},
+    {"id": "crushing", "t": 1, "max": 2, "n": "Crushing Roots", "d": "+6% range per rank.", "mod": {"range": 0.06}},
+    {"id": "tangle", "t": 1, "max": 2, "n": "Entanglement", "d": "Holds 0.15s longer per rank.", "mod": {"hold": 0.15}},
+    {"id": "ancient", "t": 2, "max": 1, "n": "Ancient Roots", "d": "-8% Mana cost.", "mod": {"cost": -0.08}},
+    {"id": "binding", "t": 2, "max": 1, "n": "Heavy Binding", "d": "Large enemies are held 0.3s longer. Some resist.", "mod": {"big_hold": 0.3}}
+   ],
+   "specs": [
+    {"id": "network", "n": "Root Network", "d": "Roots spread to up to 3 enemies, 65% damage each, for 2.5s. 25 Mana.",
+     "set": {"targets": 3, "spread_r": 100, "dmg_mult": 0.65, "secs": 2.5, "cost": 25},
+     "m": [{"spread_r": 115}, {"dmg_mult": 0.7}, {"targets": 4}],
+     "md": ["Spread radius 115.", "70% damage per enemy.", "Up to 4 enemies."]},
+    {"id": "drain", "n": "Life Drain", "d": "80% damage; 12% of the damage dealt heals you. 3s. 20 Mana.",
+     "set": {"dmg_mult": 0.8, "lifesteal": 0.12, "secs": 3, "cost": 20},
+     "m": [{"lifesteal": 0.14}, {"lifesteal": 0.16}, {"dmg_mult": 0.9}],
+     "md": ["14% of damage heals you.", "16% of damage heals you.", "90% damage."]},
+    {"id": "devour", "n": "Devouring Earth", "d": "Roots erupt after 0.3s for heavy damage in an area. Does not trap. 30 Mana.",
+     "set": {"instant": 50, "cast": 0.3, "impact_r": 60, "cost": 30},
+     "m": [{"instant": 53}, {"impact_r": 70}, {"instant": 57}],
+     "md": ["Damage 53.", "Impact radius 70.", "Damage 57."]}
+   ]
+  },
+  "d_spore": {
+   "nodes": [
+    {"id": "widen", "t": 1, "max": 2, "n": "Wide Spores", "d": "+7% radius per rank.", "mod": {"radius": 0.07}},
+    {"id": "viru", "t": 1, "max": 2, "n": "Virulence", "d": "+8% damage per rank.", "mod": {"dmg": 0.08}},
+    {"id": "linger", "t": 1, "max": 2, "n": "Lingering Spores", "d": "Lasts 0.5s longer per rank.", "mod": {"dur": 0.5}},
+    {"id": "efficient", "t": 2, "max": 1, "n": "Efficient Spores", "d": "-8% Mana cost.", "mod": {"cost": -0.08}},
+    {"id": "weakness", "t": 2, "max": 1, "n": "Toxic Weakness", "d": "Enemies in the cloud take 3% more damage from you.", "mod": {"vuln": 0.03}}
+   ],
+   "specs": [
+    {"id": "pandemic", "n": "Pandemic", "d": "An enemy that dies poisoned leaves a smaller cloud (70% damage, 3s). Up to 3.",
+     "set": {"spawn_r": 55, "spawn_dur": 3, "spawn_dmg": 0.7, "spawn_max": 3},
+     "m": [{"spawn_dur": 3.5}, {"spawn_r": 65}, {"spawn_max": 4}],
+     "md": ["New clouds last 3.5s.", "New cloud radius 65.", "Up to 4 new clouds."]},
+    {"id": "aura", "n": "Toxic Aura", "d": "The cloud follows you: radius 70, 7s, 90% damage. One at a time.",
+     "set": {"follow": 1, "radius": 70, "dur": 7, "dmg_mult": 0.9, "max": 1, "cost": 25},
+     "m": [{"radius": 80}, {"dur": 8}, {"dmg_mult": 1.0}],
+     "md": ["Radius 80.", "Lasts 8s.", "100% damage."]},
+    {"id": "parasite", "n": "Parasitic Spores", "d": "Poisoned enemies take 8% more damage from you and your summons. 80% poison damage.",
+     "set": {"vuln": 0.08, "vuln_summons": 1, "dmg_mult": 0.8},
+     "m": [{"vuln": 0.1}, {"vuln": 0.12}, {"vuln": 0.15}],
+     "md": ["10% more damage taken.", "12% more damage taken.", "15% more damage taken."]}
+   ]
+  },
+  "d_bloom": {
+   "nodes": [
+    {"id": "nectar", "t": 1, "max": 2, "n": "Nectar", "d": "+6% healing per rank.", "mod": {"heal": 0.06}},
+    {"id": "petals", "t": 1, "max": 2, "n": "Living Petals", "d": "+7% radius per rank.", "mod": {"radius": 0.07}},
+    {"id": "efficient", "t": 1, "max": 2, "n": "Efficient Bloom", "d": "-4% Mana cost per rank.", "mod": {"cost": -0.04}},
+    {"id": "dew", "t": 2, "max": 1, "n": "Morning Dew", "d": "Each pulse washes fire and frost off you.", "mod": {"cleanse": 1}},
+    {"id": "rapid", "t": 2, "max": 1, "n": "Rapid Bloom", "d": "Pulses come 0.1s faster.", "mod": {"every": -0.1}}
+   ],
+   "specs": [
+    {"id": "sacred", "n": "Sacred Bloom", "d": "Heals 15 per pulse and removes fire, frost and poison. 35 Mana.",
+     "set": {"heal": 15, "cleanse": 1, "cost": 35},
+     "m": [{"heal": 16}, {"radius_mult": 1.1}, {"heal": 18}],
+     "md": ["Heals 16.", "+10% radius.", "Heals 18."]},
+    {"id": "war", "n": "War Blossom", "d": "Heals 7; you and your summons inside get +8% damage and +6% attack speed.",
+     "set": {"heal": 7, "buff_dmg": 0.08, "buff_aspd": 0.06, "cost": 30},
+     "m": [{"buff_dmg": 0.1}, {"buff_aspd": 0.08}, {"buff_dmg": 0.12}],
+     "md": ["Damage bonus 10%.", "Attack speed bonus 8%.", "Damage bonus 12%."]},
+    {"id": "overflow", "n": "Life Overflow", "d": "60% of wasted healing hurts enemies nearby (radius 90, at most 20 a pulse).",
+     "set": {"heal": 12, "over_pct": 0.6, "over_r": 90, "over_cap": 20},
+     "m": [{"over_pct": 0.7}, {"over_r": 105}, {"over_pct": 0.8, "over_cap": 25}],
+     "md": ["70% of wasted healing.", "Damage radius 105.", "80%, at most 25."]}
+   ]
+  },
+  "d_thorn": {
+   "nodes": [
+    {"id": "sharp", "t": 1, "max": 2, "n": "Sharp Thorns", "d": "+8% thorn damage per rank.", "mod": {"dmg": 0.08}},
+    {"id": "lasting", "t": 1, "max": 2, "n": "Lasting Bark", "d": "Lasts 0.75s longer per rank.", "mod": {"dur": 0.75}},
+    {"id": "efficient", "t": 1, "max": 2, "n": "Efficient Armor", "d": "-4% Mana cost per rank.", "mod": {"cost": -0.04}},
+    {"id": "strong", "t": 2, "max": 1, "n": "Strong Bark", "d": "You take 5% less damage while the armor holds.", "mod": {"dr": 0.05}},
+    {"id": "retaliation", "t": 2, "max": 1, "n": "Retaliation", "d": "+10% knockback.", "mod": {"kb": 0.1}}
+   ],
+   "specs": [
+    {"id": "ironwood", "n": "Ironwood Armor", "d": "You take 15% less damage; thorns cut for 5. 25 Mana.",
+     "set": {"dr": 0.15, "dmg": 5, "dur": 10, "cost": 25},
+     "m": [{"dr": 0.18}, {"dr": 0.21}, {"dr": 0.25}],
+     "md": ["18% less damage.", "21% less damage.", "25% less damage."]},
+    {"id": "explosion", "n": "Thorn Explosion", "d": "When the armor ends, thorns burst: 25 + 20% of damage taken (at most 90). 25 Mana.",
+     "set": {"boom": 25, "boom_pct": 0.2, "boom_cap": 90, "boom_r": 110, "cost": 25},
+     "m": [{"boom_pct": 0.25}, {"boom_r": 125}, {"boom_cap": 110}],
+     "md": ["Stores 25% of damage taken.", "Burst radius 125.", "At most 110."]},
+    {"id": "predator", "n": "Predator’s Thorns", "d": "+10% physical attack; thorns cut for 5. No poison. 25 Mana.",
+     "set": {"phys": 0.1, "dmg": 5, "dur": 10, "cost": 25},
+     "m": [{"phys": 0.12}, {"phys": 0.14}, {"phys": 0.16}],
+     "md": ["+12% physical attack.", "+14% physical attack.", "+16% physical attack."]}
+   ]
+  },
+  "d_tox": {
+   "nodes": [
+    {"id": "bitter", "t": 1, "max": 2, "n": "Bitter Blood", "d": "+3% poison chance per rank.", "mod": {"chance": 0.03}},
+    {"id": "potent", "t": 1, "max": 2, "n": "Potent Blood", "d": "+8% poison damage per rank.", "mod": {"dmg": 0.08}},
+    {"id": "slow", "t": 1, "max": 2, "n": "Slow Venom", "d": "Poison lasts 0.5s longer per rank.", "mod": {"dur": 0.5}},
+    {"id": "fresh", "t": 2, "max": 1, "n": "Fresh Venom", "d": "A new proc restarts the poison’s full time.", "mod": {"refresh": 1}},
+    {"id": "sapping", "t": 2, "max": 1, "n": "Sapping Venom", "d": "Poisoned enemies deal 3% less damage to you.", "mod": {"weaken": 0.03}}
+   ],
+   "specs": [
+    {"id": "contagious", "n": "Contagious Blood", "d": "A poisoned enemy that dies spreads 70% of the poison to 2 enemies nearby.",
+     "set": {"spread_r": 70, "spread_n": 2, "spread_pct": 0.7},
+     "m": [{"spread_r": 85}, {"spread_n": 3}, {"spread_pct": 0.85}],
+     "md": ["Spread radius 85.", "Spreads to 3 enemies.", "85% poison strength."]},
+    {"id": "retaliation", "n": "Toxic Retaliation", "d": "Poison grows as your health falls: up to +20% at 30% health.",
+     "set": {"low_bonus": 0.2, "low_at": 0.3},
+     "m": [{"low_bonus": 0.25}, {"low_bonus": 0.3}, {"low_bonus": 0.35}],
+     "md": ["Up to +25%.", "Up to +30%.", "Up to +35%."]},
+    {"id": "skin", "n": "Poisoned Skin", "d": "Enemies that stay close to you for 2s are poisoned.",
+     "set": {"near_r": 45, "near_secs": 2},
+     "m": [{"near_r": 55}, {"near_secs": 1.75}, {"near_secs": 1.5}],
+     "md": ["Radius 55.", "After 1.75s.", "After 1.5s."]}
+   ]
+  },
+  "d_liv": {
+   "nodes": [
+    {"id": "stout", "t": 1, "max": 2, "n": "Stout Guardian", "d": "+5% summon health per rank.", "mod": {"summon_hp": 0.05}},
+    {"id": "sap", "t": 1, "max": 2, "n": "Thick Sap", "d": "Summons take 4% less of each blow meant for you, per rank.", "mod": {"redirect": -0.04}},
+    {"id": "reach", "t": 1, "max": 2, "n": "Long Roots", "d": "+8% protection range per rank.", "mod": {"protect_range": 0.08}},
+    {"id": "quick", "t": 2, "max": 1, "n": "Quickened Sap", "d": "The summon that takes your blow moves 5% faster for a moment.", "mod": {"haste": 0.05}},
+    {"id": "near", "t": 2, "max": 1, "n": "Close Guard", "d": "Your closest summon takes 5% less redirected damage.", "mod": {"near_dr": 0.05}}
+   ],
+   "specs": [
+    {"id": "burden", "n": "Shared Burden", "d": "Blows are split evenly between all summons within 180.",
+     "set": {"range": 180},
+     "m": [{"range": 200}, {"range": 220}, {"split_dr": 0.08}],
+     "md": ["Range 200.", "Range 220.", "8% less damage when split."]},
+    {"id": "last", "n": "Last Guardian", "d": "A summon within 180 dies to save you from a deadly blow. Once every 180s.",
+     "set": {"range": 180, "save_hp": 1, "save_cd": 180},
+     "m": [{"save_pct": 0.05}, {"save_cd": 165}, {"save_cd": 150}],
+     "md": ["You survive with 5% health.", "Once every 165s.", "Once every 150s."]},
+    {"id": "vengeful", "n": "Vengeful Guardian", "d": "A summon that takes your blow gets +8% damage and +5% attack speed for 4s.",
+     "set": {"rage_dmg": 0.08, "rage_aspd": 0.05, "rage_t": 4},
+     "m": [{"rage_dmg": 0.1}, {"rage_aspd": 0.08}, {"rage_t": 6}],
+     "md": ["Damage bonus 10%.", "Attack speed bonus 8%.", "Lasts 6s."]}
+   ]
+  },
+  "d_dec": {
+   "nodes": [
+    {"id": "foul", "t": 1, "max": 2, "n": "Foul Bloom", "d": "+8% damage per rank.", "mod": {"dmg": 0.08}},
+    {"id": "wide", "t": 1, "max": 2, "n": "Wide Rot", "d": "+7% radius per rank.", "mod": {"radius": 0.07}},
+    {"id": "decay", "t": 1, "max": 2, "n": "Slow Decay", "d": "Lasts 0.5s longer per rank.", "mod": {"dur": 0.5}},
+    {"id": "mire", "t": 2, "max": 1, "n": "Clinging Mire", "d": "Enemies in the zone are slowed 5%.", "mod": {"slow": 0.05}},
+    {"id": "deeprot", "t": 2, "max": 1, "n": "Deep Rot", "d": "The zone lasts 1s longer.", "mod": {"dur": 1}}
+   ],
+   "specs": [
+    {"id": "plague", "n": "Rotting Plague", "d": "An enemy that dies in a zone leaves a smaller one (60% strength, 4s). Up to 3.",
+     "set": {"spawn_r": 45, "spawn_dur": 4, "spawn_pct": 0.6, "spawn_max": 3},
+     "m": [{"spawn_r": 55}, {"spawn_dur": 5}, {"spawn_max": 4}],
+     "md": ["New zone radius 55.", "New zones last 5s.", "Up to 4 new zones."]},
+    {"id": "cycle", "n": "Cycle of Life", "d": "The zone heals you and your summons 2 health/s instead. Radius 65, 6s.",
+     "set": {"heal": 2, "radius": 65, "dur": 6},
+     "m": [{"heal": 2.5}, {"radius": 80}, {"heal": 3}],
+     "md": ["Heals 2.5/s.", "Radius 80.", "Heals 3/s."]},
+    {"id": "fungal", "n": "Fungal Explosion", "d": "A summon that dies in battle explodes for 35 instead of leaving a zone.",
+     "set": {"boom": 35, "boom_r": 80},
+     "m": [{"boom": 40}, {"boom_r": 95}, {"boom": 45}],
+     "md": ["Damage 40.", "Radius 95.", "Damage 45."]}
+   ]
+  },
+  "d_anc": {
+   "nodes": [
+    {"id": "feed", "t": 1, "max": 2, "n": "Deep Feeding", "d": "+0.5% power per stack per rank.", "mod": {"per": 0.005}},
+    {"id": "rings", "t": 1, "max": 2, "n": "Endless Rings", "d": "+1 maximum stack per rank.", "mod": {"stacks": 1}},
+    {"id": "sturdy", "t": 1, "max": 2, "n": "Old Timber", "d": "+5% summon health per rank.", "mod": {"summon_hp": 0.05}},
+    {"id": "stride", "t": 2, "max": 1, "n": "Hunter’s Stride", "d": "A kill makes your summons 5% faster for a moment.", "mod": {"kill_speed": 0.05}},
+    {"id": "feast", "t": 2, "max": 1, "n": "Forest Feast", "d": "Your summons recover 2% of their health per kill.", "mod": {"kill_heal": 0.02}}
+   ],
+   "specs": [
+    {"id": "titan", "n": "Titan Growth", "d": "Each stack: +2.5% size, +3% health, +3% attack, +1% reach. Up to 10.",
+     "set": {"size": 0.025, "hp": 0.03, "atk": 0.03, "reach": 0.01},
+     "m": [{"hp": 0.035}, {"atk": 0.035}, {"reach": 0.015}],
+     "md": ["+3.5% health per stack.", "+3.5% attack per stack.", "+1.5% reach per stack."]},
+    {"id": "predator", "n": "Predator Growth", "d": "Each stack: +2% attack speed, +1.5% speed, +2% damage. Up to 10.",
+     "set": {"aspd": 0.02, "speed": 0.015, "atk": 0.02},
+     "m": [{"aspd": 0.0225}, {"speed": 0.0175}, {"aspd": 0.025}],
+     "md": ["+2.25% attack speed per stack.", "+1.75% speed per stack.", "+2.5% attack speed per stack."]},
+    {"id": "eternal", "n": "Eternal Growth", "d": "25% of a dead summon’s stacks pass on to others in the same fight.",
+     "set": {"transfer": 0.25},
+     "m": [{"transfer": 0.3}, {"transfer": 0.35}, {"transfer": 0.4}],
+     "md": ["30% passes on.", "35% passes on.", "40% passes on."]}
+   ]
+  },
+  "d_bond": {
+   "nodes": [
+    {"id": "deep", "t": 1, "max": 2, "n": "Deep Bond", "d": "+1% of summon damage heals you, per rank.", "mod": {"pct": 0.01}},
+    {"id": "wide", "t": 1, "max": 2, "n": "Far Roots", "d": "+8% bond radius per rank.", "mod": {"radius": 0.08}},
+    {"id": "need", "t": 1, "max": 2, "n": "Last Light", "d": "+5% bond healing below half health, per rank.", "mod": {"low_heal": 0.05}},
+    {"id": "sweet", "t": 2, "max": 1, "n": "Warm Sap", "d": "+5% healing from the bond.", "mod": {"heal": 0.05}},
+    {"id": "kindred", "t": 2, "max": 1, "n": "Kindred Grove", "d": "Summons near you receive 5% more healing.", "mod": {"summon_heal": 0.05}}
+   ],
+   "specs": [
+    {"id": "mutual", "n": "Mutual Bond", "d": "Your weapon hits heal your injured summons (3% of the damage).",
+     "set": {"weapon_heal": 0.03},
+     "m": [{"weapon_heal": 0.04}, {"weapon_heal": 0.05}, {"weapon_heal": 0.06}],
+     "md": ["4% of weapon damage.", "5% of weapon damage.", "6% of weapon damage."]},
+    {"id": "energy", "n": "Energy Bond", "d": "Summon damage restores Mana instead: 2%, at most 3 a second.",
+     "set": {"mana_pct": 0.02, "mana_cap": 3},
+     "m": [{"mana_pct": 0.025}, {"mana_pct": 0.03}, {"mana_pct": 0.035, "mana_cap": 4}],
+     "md": ["2.5% of damage.", "3% of damage.", "3.5%, at most 4 a second."]},
+    {"id": "overgrowth", "n": "Overgrowth", "d": "At full health, the bond gives summons +5% damage for 4s instead.",
+     "set": {"over_dmg": 0.05, "over_t": 4},
+     "m": [{"over_dmg": 0.07}, {"over_dmg": 0.09}, {"over_dmg": 0.12}],
+     "md": ["+7% damage.", "+9% damage.", "+12% damage."]}
+   ]
+  }
+ }
+}

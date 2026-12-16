@@ -10,5 +10,5 @@ extends Resource
 ## Web clsD(): per-class record, created on first use.
 func of_class(c: String) -> Dictionary:
 	if not data.has(c):
-		data[c] = {"lv": 1, "xp": 0, "pts": 0, "n": {}}
+		data[c] = {"lv": 1, "xp": 0, "pts": 0, "n": {}, "tree": AbilityTree.version(c)}
 	return data[c]

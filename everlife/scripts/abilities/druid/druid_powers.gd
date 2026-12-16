@@ -100,168 +100,16 @@ func face(at: Vector2) -> void:
 func cast(id: String, target: Dictionary) -> bool:
 	match id:
 		"d_wake":
-			return _wake(target.get("node"))
+			return WakeCast.cast(self, target.get("node"))
 		"d_root":
-			return _root(target.get("node"))
+			return RootCast.cast(self, target.get("node"))
 		"d_spore":
-			return _spore(target.get("pos"))
+			return SporeCast.cast(self, target.get("pos"))
 		"d_bloom":
-			return _bloom(target.get("pos"))
+			return BloomCast.cast(self, target.get("pos"))
 		"d_thorn":
 			return _thorn()
 	return false
-
-func wake_ok(o: ForestObject) -> bool:
-	return not o.awake and o.kind in ["pine", "round", "bush"] and o.global_position.distance_to(Tom.FOOT) >= 4.0   # not Tom's tree
-
-func wake_target() -> ForestObject:
-	var best: ForestObject = null
-	var bs := 1e9
-	for o in get_tree().get_nodes_in_group("trees"):
-		if not wake_ok(o):
-			continue
-		var v: Vector2 = o.global_position - player.global_position
-		v.y /= AbilityWorld.TILT
-		var d := v.length()
-		if d > num("wake", "range"):
-			continue
-		var s := d - v.dot(player.facing) / maxf(d, 1.0) * 60.0
-		if s < bs:
-			bs = s
-			best = o
-	return best
-
-func _wake(chosen: Variant) -> bool:
-	var o: ForestObject = chosen if chosen != null else wake_target()
-	if o == null:
-		return false
-	var kind := "bush" if o.kind == "bush" else "tree"
-	var same: Array = alive_list(creatures).filter(func(a): return a.kind == kind)
-	while same.size() >= Creatures.limit(caster.state(), kind):
-		same.pop_front().die()
-	var b := Creatures.base(caster.state(), kind)
-	o.set_awake(true)
-	Snd.play("rustle", o.global_position)
-	Snd.play("crk", o.global_position)
-	var a := Creature.new()
-	a.powers = self
-	a.kind = kind
-	a.src = o
-	a.max_hp = b["hp"]
-	a.hp = b["hp"]
-	a.atk0 = b["atk"]
-	a.fs = -1.0 if player.global_position.x < o.global_position.x else 1.0
-	spawn(a, o.global_position + Vector2(0, 1))
-	creatures.append(a)
-	face(o.global_position)
-	var big := kind == "tree"
-	SpellFx.burst(caster.world(), o.global_position, SpellFx.LEAVES, 30 if big else 14, 160.0, 60.0 if big else 20.0)
-	SpellFx.burst(caster.world(), o.global_position, SpellFx.DIRT, 14)
-	SpellFx.line(caster.world(), "link", player.global_position + Vector2(0, -30), o.global_position + Vector2(0, -50 if big else -14), 0.45)
-	caster.ability_xp(num("wake", "xp"))
-	return true
-
-func _root(chosen: Variant) -> bool:
-	var T: Node = chosen if chosen != null else pick_foe(num("root", "range"))
-	if T == null:
-		return false
-	face(T.global_position)
-	var hold := num("root", "hold") + num("root", "hold_r") * rk("d_root", "hold")
-	if T.is_big():
-		T.status.root_t = maxf(T.status.root_t, hold)
-		_grip(T, "big", hold)
-	else:
-		var secs := num("root", "under") + rk("d_root", "deep")
-		var grab := num("root", "grab")
-		T.status.root_t = grab
-		var g := _grip(T, "grab", secs + grab)
-		g.dps = num("root", "dps") / num("root", "dps_secs") * (1.0 + num("root", "dps_r") * rk("d_root", "crush"))
-		g.old = num("root", "old") * rk("d_root", "old")
-	if rk("d_root", "web") > 0:
-		var n := 0
-		for o in foes():
-			if o == T or n >= 2:
-				continue
-			if AbilityWorld.dist(o.global_position, T.global_position) < num("root", "web_r"):
-				var t := num("root", "web_t")
-				o.status.root_t = maxf(o.status.root_t, t)
-				_grip(o, "web", t)
-				n += 1
-	SpellFx.burst(caster.world(), T.global_position, SpellFx.DIRT, 18)
-	Snd.play("rock", T.global_position, true)
-	Snd.play("crk", T.global_position)
-	caster.ability_xp(num("root", "xp"))
-	return true
-
-func _grip(o: Node, ph: String, t: float) -> RootGrip:
-	var g := RootGrip.new()
-	g.powers = self
-	g.foe = o
-	g.ph = ph
-	g.t = t
-	g.total = t
-	g.thorns = ph == "big" and rk("d_root", "thorn") > 0
-	spawn(g, o.global_position)
-	roots.append(g)
-	return g
-
-func _spore(at: Variant) -> bool:
-	var pos := player.global_position + Vector2(player.facing.x * 110.0, player.facing.y * 110.0 * AbilityWorld.TILT)
-	if at != null:
-		pos = at
-		face(pos)
-	else:
-		var T := pick_foe(num("spore", "range"))
-		if T:
-			pos = T.global_position
-			face(pos)
-	while alive_list(clouds).size() >= int(num("spore", "max")):
-		clouds.pop_front().queue_free()
-	var c := SporeCloud.new()
-	c.powers = self
-	c.R = num("spore", "R") * (1.0 + num("spore", "R_r") * rk("d_spore", "wide"))
-	c.t = num("spore", "dur") + num("spore", "dur_r") * rk("d_spore", "lin")
-	c.total = c.t
-	c.dps = num("spore", "dps") + rk("d_spore", "vir")
-	c.rot = num("spore", "rot") * rk("d_spore", "rot")
-	c.choke = rk("d_spore", "choke") > 0
-	c.burst = rk("d_spore", "burst") > 0
-	c.drift = rk("d_spore", "drift") > 0
-	spawn(c, pos)
-	clouds.append(c)
-	Snd.play("splash", pos)
-	Snd.play("rustle", pos)
-	SpellFx.line(caster.world(), "pod", player.global_position + Vector2(0, -30), pos + Vector2(0, -10), 0.3)
-	return true
-
-func _bloom(at: Variant) -> bool:
-	var pos := player.global_position + Vector2(player.facing.x * 34.0, player.facing.y * 34.0 * AbilityWorld.TILT + 6.0)
-	if at != null:
-		pos = at
-	var R := num("bloom", "R") * (1.0 + num("bloom", "R_r") * rk("d_bloom", "rad"))
-	var n := int(num("bloom", "pulses") + num("bloom", "pulse_r") * rk("d_bloom", "pulse"))
-	var h := num("bloom", "heal") + num("bloom", "heal_r") * rk("d_bloom", "nect")
-	for b in alive_list(blooms):
-		b.queue_free()
-	blooms.clear()
-	_flower(pos, R, n, h, num("bloom", "first"), 1.0)
-	if rk("d_bloom", "twin") > 0:
-		var off := Vector2(-70.0 if player.face_side > 0 else 70.0, 10.0)
-		_flower(pos + off, R * num("bloom", "twin_R"), n, h * num("bloom", "twin_heal"), 1.2, 0.7)
-	SpellFx.burst(caster.world(), pos, SpellFx.LEAVES, 16, 120.0, 20.0)
-	Snd.play("ward", pos)
-	return true
-
-func _flower(pos: Vector2, R: float, n: int, h: float, first: float, s: float) -> void:
-	var b := BloomFlower.new()
-	b.powers = self
-	b.R = R
-	b.left = n
-	b.heal_n = h
-	b.next = first
-	b.size = s
-	spawn(b, pos)
-	blooms.append(b)
 
 func _thorn() -> bool:
 	caster.start_timer("d_thorn", num("thorn", "dur") + num("thorn", "dur_r") * rk("d_thorn", "last"))
@@ -309,7 +157,7 @@ func aim_target(kind: String, at: Vector2, R: float) -> Node:
 	if kind == "tree":
 		var bd := 85.0
 		for o in get_tree().get_nodes_in_group("trees"):
-			if not wake_ok(o) or AbilityWorld.dist(o.global_position, player.global_position) > R + 20.0:
+			if not WakeCast.wake_ok(o) or AbilityWorld.dist(o.global_position, player.global_position) > R + 20.0:
 				continue
 			var q := AbilityWorld.dist(o.global_position, at)
 			if q < bd:

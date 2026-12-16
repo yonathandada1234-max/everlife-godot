@@ -41,6 +41,7 @@ static func apply(d: Dictionary, p: Node) -> void:
 	s.hp = minf(s.max_hp, float(d["hp"])) if float(d["hp"]) > 0.0 else s.max_hp
 	s.mana = Stats.max_mana(s)
 	_classes(d["cls"], s.classes)
+	TreeMigration.apply(s.classes)
 	_bag(d, s.bag)
 	s.rested_until = float(d.get("rs", 0.0))
 	s.death_at = d.get("dl", [])
@@ -59,7 +60,7 @@ static func _classes(d: Dictionary, c: ClassState) -> void:
 		var ranks := {}
 		for n in r["n"]:
 			ranks[n] = int(r["n"][n])
-		c.data[id] = {"lv": int(r["lv"]), "xp": int(r["xp"]), "pts": int(r["pts"]), "n": ranks}
+		c.data[id] = {"lv": int(r["lv"]), "xp": int(r["xp"]), "pts": int(r["pts"]), "n": ranks, "tree": int(r.get("tree", 1))}
 	for k in c.slots:
 		c.slots[k] = d["slots"].get(k, "")
 

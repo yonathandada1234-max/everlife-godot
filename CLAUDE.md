@@ -12,6 +12,7 @@
 - After finishing each stage or meaningful change: `git add`, `git commit` with a clear message, `git push`.
 
 ## The goal: a FAITHFUL port
+Exception (approved by the user): the class specialization update (Druid, later Feidweaver) deliberately goes beyond the web game. Its numbers are in `data/*_tree.json`.
 Everything that exists in the web game must exist in Godot with no differences: classes and paths (e.g. Feidweaver, Druid), abilities, characters, enemies and bosses, UI and menus, worlds and maps, items and inventory, enchanting, energy, audio (hit samples, voice, music), the intro cutscene, the animated home screen with logo.
 - The source of truth is `reference_web/`:
   - `reference_web/src/*.js` — the game source (readable, split by system; `build.py` lists the final patches applied on top).
@@ -68,6 +69,6 @@ Godot project: `everlife/`. Scripts find each other by `class_name`, so a script
 - `scripts/worlds/<area>/` — one folder per area: `forest` (world = `forest_world_base` → `forest_world_builder` (staged build) → `forest_world` (rules); river, lake, bridge, stones, wind), `camp`, `house` (incl. chest/enchant screens), `tomb`, `cave`, `frost`, `reaper`, `map` (edges of lands).
 - `scripts/items/` — inventory, item data, drops, Feid stones, plants; `shop/`. `scripts/abilities/` — ability caster + `druid/`, `feid/`, `charms/`. `scripts/combat/` — attacks, projectiles, burning, afflictions. `scripts/fx/` — hit effects, damage numbers, screen shake.
 - `scripts/ui/` — `hud.gd`, `dialog_box.gd`, `touch_joystick.gd`, `mobile.gd`, bag (`bag/`), class screens (`crystal/`), menus + loading screen (`menu/`), world map screen (`map/`).
-- `scripts/systems/` — `save/` (SaveManager, SaveStore), `audio/` (Snd sound effects, music player, web music fetch), `story/` (clock, day/night, quest flags), `progression/` (levels, attributes, classes).
+- `scripts/systems/` — `save/` (SaveManager, SaveStore), `audio/` (Snd sound effects, music player, web music fetch), `story/` (clock, day/night, quest flags), `progression/` (levels, attributes, classes; `AbilityTree` = specialization trees from `data/druid_tree.json`, `TreeMigration` = old saves).
 - `reference_web/` — the original game (source of truth). Android: see memory `android-build`; web publish: memory `web-build`.
 - To find a feature: grep its `class_name`; each file starts with a `##` line saying what it is and which web function it ports.

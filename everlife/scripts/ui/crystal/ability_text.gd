@@ -14,6 +14,8 @@ static func mana_cost(s: PlayerState, id: String) -> int:
 	if not d["mana_cost"].has(id):
 		return 0
 	var c: float = d["mana_cost"][id]
+	if id.begins_with("d_"):   # the specialization's price, then the efficiency upgrades
+		c = AbilityTree.value(s.classes, id, "cost", c) * (1.0 + AbilityTree.bonus(s.classes, id, "cost"))
 	if id == "f_clone":
 		c *= 1.0 - float(d["mana"]["clone_eff"]) * _r(s, "f_clone", "rec")
 	return maxi(0, int(roundf(c)))

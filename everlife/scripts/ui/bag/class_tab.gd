@@ -142,7 +142,7 @@ func _info(cs: ClassState, id: String) -> Control:
 	v.add_child(BagUI.paragraph(self, A["d"], 3.3))
 	v.add_child(BagUI.paragraph(self, "Now: " + AbilityText.now(screen.player.state, id), 3.1, Color("3f6f2a")))
 	var ups := ""
-	for q in A["nodes"]:
+	for q in AbilityTree.nodes(id):
 		var r := ClassRules.rank(cs, id, q["id"])
 		if r > 0:
 			ups += "%s  %s%s\n%s\n" % [q["n"], "●".repeat(r), "○".repeat(int(q["max"]) - r), q["d"]]

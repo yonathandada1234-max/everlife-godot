@@ -32,8 +32,8 @@ static func max_all(player: Node, c: String) -> void:
 		if all[id]["cls"] != c:
 			continue
 		n[id] = 1
-		for q in all[id]["nodes"]:
-			if q.has("ex") and all[id]["nodes"].any(func(o): return o["id"] != q["id"] and o.get("ex", "") == q["ex"] and n.get(id + "." + o["id"], 0) > 0):
+		for q in AbilityTree.nodes(id):
+			if q.has("ex") and AbilityTree.nodes(id).any(func(o): return o["id"] != q["id"] and o.get("ex", "") == q["ex"] and n.get(id + "." + o["id"], 0) > 0):
 				continue
 			if q.has("req") and not q["req"].any(func(x): return n.get(id + "." + x, 0) > 0):
 				continue
