@@ -52,43 +52,125 @@ static func now(s: PlayerState, id: String) -> String:
 	return cost + (" · " + t if t != "" else "")
 
 static func _druid(s: PlayerState, id: String) -> String:
-	var r := func(n: String) -> int: return _r(s, id, n)
 	match id:
 		"d_wake":
-			var t := Creatures.base(s, "tree")
-			var b := Creatures.base(s, "bush")
-			var trees := Creatures.limit(s, "tree")
-			return "Tree %d health, %s attack · Bush %d health, %s attack · Awake at once: %d tree%s, %d bushes" % [t["hp"], _num(t["atk"]), b["hp"], _num(b["atk"]), trees, "s" if trees > 1 else "", Creatures.limit(s, "bush")]
+			var parts: Array = []
+			for k in ["tree", "bush"]:
+				var n := DruidStats.limit(s, k)
+				if n > 0:
+					var c := DruidStats.creature(s, k)
+					parts.append("%d %s%s: %d health, %s attack" % [n, k if k == "tree" else "bush", ("s" if k == "tree" else "es") if n > 1 else "", c["hp"], _num(c["atk"])])
+			var aspd := DruidStats.summon_aspd(s)
+			if aspd != 0.0:
+				parts.append("Attack speed %s%s" % ["+" if aspd > 0 else "", _pc(aspd)])
+			var area := AbilityTree.value(s.classes, id, "area_r")
+			if area > 0.0:
+				parts.append("Area %d" % _rnd(area))
+			var aura := AbilityTree.value(s.classes, id, "aura_r")
+			if aura > 0.0:
+				parts.append("Aura %d: %s health/s, +%s attack" % [_rnd(aura), _num(AbilityTree.value(s.classes, id, "aura_heal")), _pc(AbilityTree.value(s.classes, id, "aura_atk"))])
+			return " · ".join(parts)
 		"d_root":
-			var secs: int = 3 + r.call("deep")
-			var out := "Underground %ds · about %d damage" % [secs, _rnd(35.0 * (1.0 + 0.1 * r.call("crush")) / 3.0 * secs)]
-			if r.call("old") > 0:
-				out += " + %d%% health/s" % (2 * r.call("old"))
-			return out + " · Holds large enemies %ss" % _num(2.5 + 1.5 * r.call("hold"))
+			var st := DruidStats.root(s)
+			if st["spec"] == "devour":
+				return "%d damage at once · radius %d · range %d" % [_rnd(st["instant"]), _rnd(st["impact_r"]), _rnd(st["range"])]
+			var out := "%s damage/s · Underground %ss · Holds large %ss · Range %d" % [_num(st["dps"]), _num(st["under"]), _num(st["hold"]), _rnd(st["range"])]
+			if st["targets"] > 1:
+				out += " · %d enemies within %d" % [st["targets"], _rnd(st["spread_r"])]
+			if st["lifesteal"] > 0.0:
+				out += " · %s lifesteal" % _pc(st["lifesteal"])
+			return out
 		"d_spore":
-			var out := "Cloud lasts %ds · %d poison/s" % [6 + 2 * r.call("lin"), 3 + r.call("vir")]
-			if r.call("rot") > 0:
-				out += " + %s%% health/s" % _num(0.4 * r.call("rot"))
-			return out + " · Size +%d%%" % (15 * r.call("wide"))
+			var st := DruidStats.spore(s)
+			var out := "%s poison/s · %ss · radius %d" % [_num(st["dps"]), _num(st["dur"]), _rnd(st["R"])]
+			if st["vuln"] > 0.0:
+				out += " · +%s damage taken" % _pc(st["vuln"])
+			if st["spec"] == "pandemic":
+				out += " · up to %d new clouds (%ss, radius %d)" % [st["spawn_max"], _num(st["spawn_dur"]), _rnd(st["spawn_r"])]
+			elif st["spec"] == "aura":
+				out += " · follows you"
+			return out
 		"d_bloom":
-			return "%d pulses · heals %d each · Radius +%d%%" % [4 + 2 * r.call("pulse"), 12 + 3 * r.call("nect"), 15 * r.call("rad")]
+			var st := DruidStats.bloom(s)
+			var out := "%d pulses, every %ss · heals %s · radius %d" % [st["pulses"], _num(st["every"]), _num(st["heal"]), _rnd(st["R"])]
+			if st["cleanse"]:
+				out += " · removes fire and frost"
+			if st["buff_dmg"] > 0.0:
+				out += " · +%s damage, +%s attack speed" % [_pc(st["buff_dmg"]), _pc(st["buff_aspd"])]
+			if st["over_pct"] > 0.0:
+				out += " · %s overheal as damage (max %d, radius %d)" % [_pc(st["over_pct"]), _rnd(st["over_cap"]), _rnd(st["over_r"])]
+			return out
 		"d_thorn":
-			var out := "Lasts %ds · cuts for %d" % [10 + 3 * r.call("last"), 8 + 3 * r.call("spike")]
-			if r.call("venom") > 0:
-				out += " · %d%% poison" % (20 * r.call("venom"))
-			if r.call("nova") > 0:
-				out += " · burst %d" % (20 + 6 * r.call("nrad"))
+			var st := DruidStats.thorn(s)
+			var out := "Lasts %ss · cuts for %s · knockback %d" % [_num(st["dur"]), _num(st["dmg"]), _rnd(st["kb"])]
+			if st["dr"] > 0.0:
+				out += " · %s less damage taken" % _pc(st["dr"])
+			if st["spec"] == "explosion":
+				out += " · burst %d + %s stored (max %d, radius %d)" % [_rnd(st["boom"]), _pc(st["boom_pct"]), _rnd(st["boom_cap"]), _rnd(st["boom_r"])]
+			if st["phys"] > 0.0:
+				out += " · +%s physical attack" % _pc(st["phys"])
 			return out
 		"d_tox":
-			return "%d%% chance · %d poison/s · %ds" % [20 + 8 * r.call("ch"), 3 + 2 * r.call("pot"), 4 + 2 * r.call("dur")]
+			var st := DruidStats.tox(s)
+			var out := "%s chance · %s poison/s · %ss" % [_pc(st["chance"]), _num(st["dps"]), _num(st["dur"])]
+			if st["refresh"]:
+				out += " · refreshes"
+			if st["weaken"] > 0.0:
+				out += " · they hit %s weaker" % _pc(st["weaken"])
+			match st["spec"]:
+				"contagious":
+					out += " · spreads to %d (radius %d, %s strength)" % [st["spread_n"], _rnd(st["spread_r"]), _pc(st["spread_pct"])]
+				"retaliation":
+					out += " · up to +%s at low health" % _pc(st["low_bonus"])
+				"skin":
+					out += " · near (%d) for %ss" % [_rnd(st["near_r"]), _js(st["near_secs"])]
+			return out
 		"d_liv":
-			return "Your creature takes %d%% of each blow%s" % [100 - 8 * r.call("share"), ", split between all of them" if r.call("many") > 0 else ""]
+			var st := DruidStats.liv(s)
+			var out := "Range %d · creatures take %s of each blow" % [_rnd(st["range"]), _pc(st["redirect"])]
+			match st["spec"]:
+				"burden":
+					out += " · split between them"
+					if st["split_dr"] > 0.0:
+						out += ", %s less" % _pc(st["split_dr"])
+				"last":
+					out += " · saves you once every %ds (%s)" % [_rnd(st["save_cd"]), _pc(st["save_pct"]) + " health" if st["save_pct"] > 0.0 else "1 health"]
+				"vengeful":
+					out += " · +%s damage, +%s attack speed for %ss" % [_pc(st["rage_dmg"]), _pc(st["rage_aspd"]), _num(st["rage_t"])]
+			return out
 		"d_dec":
-			return "Rot plant lives %ds · %d poison/s · Area +%d%%" % [8 + 4 * r.call("life"), 3 + 2 * r.call("pot"), 20 * r.call("area")]
+			var st := DruidStats.dec(s)
+			if st["spec"] == "fungal":
+				return "Explodes for %d · radius %d" % [_rnd(st["boom"]), _rnd(st["boom_r"])]
+			if st["spec"] == "cycle":
+				return "Heals %s/s · %ss · radius %d" % [_num(st["heal"]), _num(st["dur"]), _rnd(st["R"])]
+			var out := "%s poison/s · %ss · radius %d" % [_num(st["dps"]), _num(st["dur"]), _rnd(st["R"])]
+			if st["slow"] > 0.0:
+				out += " · slows %s" % _pc(st["slow"])
+			if st["spec"] == "plague":
+				out += " · up to %d more zones (%ss, radius %d)" % [st["spawn_max"], _num(st["spawn_dur"]), _rnd(st["spawn_r"])]
+			return out
 		"d_anc":
-			return "+%d%% per growth · up to %d growths" % [_rnd(Creatures.growth_per(s) * 100.0), 10 + 3 * r.call("cap")]
+			var g := DruidStats.growth(s)
+			var parts: Array = []
+			for k in [["hp", "health"], ["atk", "attack"], ["aspd", "attack speed"], ["speed", "speed"], ["reach", "reach"], ["size", "size"]]:
+				if g[k[0]] > 0.0:
+					parts.append("+%s%% %s" % [_num(snappedf(g[k[0]] * 100.0, 0.01)) if k[0] != "aspd" else _js(snappedf(g[k[0]] * 100.0, 0.01)), k[1]])
+			var out := "Per kill: %s · up to %d" % [", ".join(parts), DruidStats.growth_cap(s)]
+			if DruidStats.spec(s, id) == "eternal":
+				out += " · %s passes on" % _pc(AbilityTree.value(s.classes, id, "transfer"))
+			return out
 		"d_bond":
-			return "%d%% of their damage%s" % [6 + 2 * r.call("pct"), " · +1% per extra creature" if r.call("chorus") > 0 else ""]
+			var st := DruidStats.bond(s)
+			var out := "%s of their damage within %d" % [_pc(st["pct"]), _rnd(st["radius"])]
+			match st["spec"]:
+				"mutual":
+					out += " · your weapon heals them %s" % _pc(st["weapon_heal"])
+				"energy":
+					out = "%s%% of their damage as Mana (max %s/s)" % [_js(snappedf(st["mana_pct"] * 100.0, 0.01)), _num(st["mana_cap"])]
+				"overgrowth":
+					out += " · at full health +%s summon damage" % _pc(st["over_dmg"])
+			return out
 	return ""
 
 static func _feid(s: PlayerState, id: String) -> String:

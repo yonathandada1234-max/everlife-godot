@@ -107,7 +107,9 @@ func _strike(o: Node) -> void:
 	else:
 		if o is FrostAnimal:
 			o.burnt = fire
-		o.take_hit(dmg, dir)
+		var hp0: float = o.hp
+		o.take_hit(int(roundf(dmg * o.status.taken())), dir)
+		p.abilities.druid.on_weapon_hit(hp0 - maxf(0.0, o.hp))
 	FeidStones.steal(p, before)
 	if fire:
 		Burning.ignite(o, p)

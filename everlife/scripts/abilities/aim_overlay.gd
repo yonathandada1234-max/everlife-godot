@@ -83,7 +83,7 @@ func _paint() -> void:
 	var rr := 28.0 + sin(ts * 6.0) * 3.0
 	if kind == "pt":
 		var dp := caster.druid
-		rr = 80.0 * (1.0 + 0.15 * dp.rk("d_spore", "wide")) if id == "d_spore" else 130.0 * (1.0 + 0.15 * dp.rk("d_bloom", "rad"))
+		rr = DruidStats.spore(dp.caster.state())["R"] if id == "d_spore" else DruidStats.bloom(dp.caster.state())["R"]
 		if id == "f_hole":
 			rr = FeidPowers.num("hole", "R") * (1.0 + (FeidPowers.num("hole", "RR") if caster.feid.rk("f_hole", "grav") >= 1 else 0.0))
 	elif tg is PushStone or tg is DropItem:

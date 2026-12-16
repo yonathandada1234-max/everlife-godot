@@ -1,8 +1,9 @@
 class_name DruidHooks
 extends RefCounted
-## Druid effects triggered by the world: a blow on the player, an enemy's death, Thorn Armor ending
+## Druid effects triggered by the world: a blow on the player, a death (enemy or creature), Thorn Armor ending
 ## (web clsHurt, clsKill, thornEnd).
 
+## Returns true when nothing reaches the player, else the share of the blow that does.
 static func on_hurt(dp: DruidPowers, n: float) -> Variant:
 	var s: PlayerState = dp.caster.state()
 	if s.classes.current != "druid":
@@ -17,110 +18,147 @@ static func on_hurt(dp: DruidPowers, n: float) -> Variant:
 			ad = d
 			A = o
 	var thorn: bool = dp.caster.info("d_thorn")["t"] > 0.0 and ClassRules.learned(s.classes, "d_thorn")
-	var f := 1.0
-	if thorn and A:
-		var dm := dp.num("thorn", "dmg") + dp.num("thorn", "dmg_r") * dp.rk("d_thorn", "spike")
-		dp.hit(A, dm, AbilityWorld.toward(me, A.global_position), dp.num("thorn", "kb"))
-		if dp.thorn_xp < 10:
-			dp.thorn_xp += 2
-			dp.caster.ability_xp(2)
-		if randf() < dp.num("thorn", "venom") * dp.rk("d_thorn", "venom"):
-			dp.poison(A, dp.num("thorn", "venom_dps"), dp.num("thorn", "venom_t"))
-		if dp.rk("d_thorn", "regrow") > 0:
-			dp.heal(dm * dp.num("thorn", "regrow"))
-	if thorn and dp.rk("d_thorn", "bark") > 0:
-		f *= dp.num("thorn", "bark")
-	if A and dp.passive("d_tox") and randf() < dp.num("tox", "ch") + dp.num("tox", "ch_r") * dp.rk("d_tox", "ch"):
-		var dps := dp.num("tox", "dps") + dp.num("tox", "dps_r") * dp.rk("d_tox", "pot")
-		var du := dp.num("tox", "dur") + dp.num("tox", "dur_r") * dp.rk("d_tox", "dur")
-		dp.poison(A, dps, du)
-		dp.caster.ability_xp(1)
-		if dp.rk("d_tox", "spread") > 0:
-			var B: Node = null
-			var bd := dp.num("tox", "spread")
-			for o in dp.foes():
-				var d := AbilityWorld.dist(o.global_position, A.global_position)
-				if o != A and d < bd:
-					bd = d
-					B = o
-			if B:
-				dp.poison(B, dps, du)
-	if dp.passive("d_liv") and not dp.alive_list(dp.creatures).is_empty():
-		_shield_with_creatures(dp, n * f * 20.0)
-		return true
-	return f
-
-## Living Armor: the blow strikes the awakened creature(s) instead.
-static func _shield_with_creatures(dp: DruidPowers, blow: float) -> void:
-	var player := dp.player
-	var dmg := maxf(1.0, blow) * (1.0 - dp.num("liv", "share_r") * dp.rk("d_liv", "share"))
-	var tg: Array = dp.creatures.duplicate()
-	if dp.rk("d_liv", "many") <= 0:
-		var best: Node = tg[0]
-		for a in tg:
-			if a.hp > best.hp:
-				best = a
-		tg = [best]
-	for a in tg:
-		var share: float = dmg / tg.size() * a.damage_taken
-		a.hp -= share
-		a.flash = 0.15
-		a.shielded_at = dp.now
-		dp.text(a.global_position, 100.0 if a.kind == "tree" else 44.0, "-%d" % int(roundf(share)), "e7d28a", 0.8)
-		SpellFx.line(dp.caster.world(), "link", player.global_position + Vector2(0, -28), a.global_position + Vector2(0, -50 if a.kind == "tree" else -16), 0.35)
+	var dr := 0.0
+	if thorn:
+		var st := DruidStats.thorn(s)
+		dr += float(st["dr"])
+		if A:
+			dp.hit(A, st["dmg"], AbilityWorld.toward(me, A.global_position), st["kb"])
+			if dp.thorn_xp < 10:
+				dp.thorn_xp += 2
+				dp.caster.ability_xp(2)
+		if st["spec"] == "explosion":
+			dp.thorn_stored += maxf(1.0, n * 20.0 - s.bag.armor())
+	if A and dp.passive("d_tox"):
+		var st := DruidStats.tox(s)
+		if randf() < st["chance"]:
+			blood_poison(dp, A, st)
+			dp.caster.ability_xp(1)
+		if A.status.blood_dps > 0.0:   # Sapping Venom
+			dr += float(st["weaken"])
+	var f := 1.0 - minf(0.7, dr)
+	if not dp.passive("d_liv"):
+		return f
+	var blow := maxf(1.0, n * f * 20.0)
+	var through := LivingArmor.absorb(dp, blow)
+	if LivingArmor.last_guardian(dp, maxf(1.0, n * f * through * 20.0 - s.bag.armor()) if through > 0.0 else 0.0):
+		through = 0.0
+	if through > 0.001:
+		return f * through
 	player.inv = maxf(player.inv, 0.6)
 	player.flash = 0.12
-	Snd.play("crk", player.global_position)
-	SpellFx.burst(dp.caster.world(), player.global_position, SpellFx.LEAVES, 6, 100.0, 40.0)
+	return true
+
+## Toxic Blood's poison on one enemy (a proc, or Poisoned Skin).
+static func blood_poison(dp: DruidPowers, o: Node, st: Dictionary) -> void:
+	var dps: float = st["dps"]
+	if st["spec"] == "retaliation":   # stronger the lower the health
+		var s := dp.caster.state()
+		var low := clampf((1.0 - s.hp / s.max_hp) / (1.0 - float(st["low_at"])), 0.0, 1.0)
+		dps *= 1.0 + float(st["low_bonus"]) * low
+	var left: float = o.status.psn
+	dp.poison(o, dps, st["dur"])
+	if left > 0.0 and not st["refresh"]:   # without Fresh Venom a new proc does not restart the time
+		o.status.psn = left
+	o.status.blood_dps = maxf(o.status.blood_dps, dps)
 
 static func on_kill(dp: DruidPowers, o: Node) -> void:
 	var st: EnemyStatus = o.status
 	if st.under:
 		o.surface()
 	var poisoned := st.psn > 0.0
+	var cloud := st.cloud_dps
+	var blood := st.blood_dps
 	st.psn = 0.0
+	st.cloud_dps = 0.0
+	st.blood_dps = 0.0
 	if dp.caster.state().classes.current != "druid":
 		return
+	var s := dp.caster.state()
 	var at: Vector2 = o.global_position
-	if poisoned and st.sb > 0.0:
-		for q in dp.foes():
-			if q != o and AbilityWorld.dist(q.global_position, at) < 95.0:
-				dp.poison(q, st.sb, 4.0)
-		SpellFx.burst(dp.caster.world(), at, [Color("9bc45a")], 18, 100.0, 30.0)
+	if poisoned and cloud > 0.0:
+		SporeCast.pandemic(dp, at, cloud)
+	if poisoned and blood > 0.0 and dp.passive("d_tox"):
+		_contagion(dp, o, at, blood)
 	if dp.passive("d_dec"):
-		if poisoned:
-			dp.rot_plant(at)
-		elif dp.rk("d_dec", "spread") > 0 and dp.alive_list(dp.rot_plants).any(func(t): return AbilityWorld.dist(t.global_position, at) < t.R + 10.0):
-			dp.rot_plant(at)
+		_plague(dp, at)
 	if dp.passive("d_anc"):
-		var killer: Node = null
-		if is_instance_valid(st.last_ally) and Time.get_ticks_msec() - st.last_ally_ms < 1500 and st.last_ally is Creature:
-			killer = st.last_ally
-		var n := 3 if dp.rk("d_anc", "big") > 0 and o.is_big() else 1
-		if killer and killer.hp > 0:
-			killer.grow(n)
-		if dp.rk("d_anc", "fast") > 0:
-			for a in dp.alive_list(dp.creatures):
-				if a != killer and a.hp > 0 and AbilityWorld.dist(a.global_position, at) < dp.num("anc", "near"):
-					a.grow(1)
-	if o.has_meta("root_kill") and dp.rk("d_root", "maw") > 0:
-		var back := dp.caster.cost("d_root")
-		dp.caster.gain(back)
-		dp.text(dp.player.global_position, 80.0, "+%d Mana" % back, "b9a8ff", 1.0)
-	o.remove_meta("root_kill")
+		_feed(dp, o, st)
 	st.last_ally = null
 
-static func thorn_end(dp: DruidPowers) -> void:
-	var nr := dp.rk("d_thorn", "nova")
-	if nr <= 0:
+static func _contagion(dp: DruidPowers, dead: Node, at: Vector2, blood: float) -> void:
+	var st := DruidStats.tox(dp.caster.state())
+	if st["spec"] != "contagious":
 		return
-	var wide := dp.rk("d_thorn", "nrad")
-	var R := dp.num("thorn", "nova_R") * (1.0 + dp.num("thorn", "nova_R_r") * wide)
-	var dm := dp.num("thorn", "nova_dmg") + dp.num("thorn", "nova_dmg_r") * wide
+	var near := dp.foes().filter(func(q): return q != dead and AbilityWorld.dist(q.global_position, at) < st["spread_r"])
+	for q in near.slice(0, st["spread_n"]):   # not marked as blood poison: it does not spread again
+		dp.poison(q, blood * float(st["spread_pct"]), st["dur"])
+	SpellFx.burst(dp.caster.world(), at, [Color("9bc45a")], 14, 100.0, 30.0)
+
+static func _plague(dp: DruidPowers, at: Vector2) -> void:
+	var st := DruidStats.dec(dp.caster.state())
+	if st["spec"] != "plague":
+		return
+	var zones := dp.alive_list(dp.rot_plants)
+	if zones.filter(func(z): return z.spawned).size() >= st["spawn_max"]:
+		return
+	if zones.any(func(z): return AbilityWorld.dist(z.global_position, at) < z.R + 10.0):
+		var z := dp.rot_zone(at, st["spawn_r"], st["spawn_dur"], float(st["dps"]) * float(st["spawn_pct"]), st)
+		z.spawned = true
+
+## Ancient Growth: the creature that killed grows; the others get what the upgrades give.
+static func _feed(dp: DruidPowers, o: Node, st: EnemyStatus) -> void:
+	var s := dp.caster.state()
+	if is_instance_valid(st.last_ally) and Time.get_ticks_msec() - st.last_ally_ms < 1500 and st.last_ally is Creature and st.last_ally.hp > 0:
+		st.last_ally.grow(1)
+	var speed := AbilityTree.bonus(s.classes, "d_anc", "kill_speed")
+	var mend := AbilityTree.bonus(s.classes, "d_anc", "kill_heal")
+	for a in dp.alive_list(dp.creatures):
+		if a.hp <= 0:
+			continue
+		if speed > 0.0:
+			a.haste = speed
+			a.haste_t = 3.0
+		if mend > 0.0:
+			a.hp = minf(a.max_hp, a.hp + a.max_hp * mend)
+
+## A creature fell in battle: Eternal Growth keeps part of it, Decomposition rots (or bursts) where it stood.
+static func on_summon_death(dp: DruidPowers, c: Creature) -> void:
+	var s := dp.caster.state()
+	if dp.passive("d_anc") and DruidStats.spec(s, "d_anc") == "eternal" and c.stacks > 0:
+		dp.pool = minf(DruidStats.growth_cap(s), dp.pool + c.stacks * AbilityTree.value(s.classes, "d_anc", "transfer"))
+		var weakest: Creature = null
+		for a in dp.alive_list(dp.creatures):
+			if a.hp > 0 and (weakest == null or a.stacks < weakest.stacks):
+				weakest = a
+		if weakest:
+			weakest.take_pool()
+	if not dp.passive("d_dec"):
+		return
+	var st := DruidStats.dec(s)
+	var at := c.global_position
+	if st["spec"] == "fungal":
+		SpellFx.ring(dp.caster.world(), at, st["boom_r"], 0.45, Color("b98ad6"))
+		SpellFx.burst(dp.caster.world(), at, [Color("8a5aa8"), Color("c8e08a")], 24, 220.0, 24.0)
+		Snd.play("fimp", at, true)
+		for q in dp.foes():
+			if AbilityWorld.dist(q.global_position, at) < st["boom_r"]:
+				dp.hit(q, st["boom"], AbilityWorld.toward(at, q.global_position), 200.0)
+	else:
+		dp.rot_zone(at, st["R"], st["dur"], st["dps"], st)
+
+## Thorn Armor ran out: Thorn Explosion lets out what it stored (once per armor).
+static func thorn_end(dp: DruidPowers) -> void:
+	var st := DruidStats.thorn(dp.caster.state())
+	if st["spec"] != "explosion":
+		return
+	var dm := minf(st["boom_cap"], float(st["boom"]) + dp.thorn_stored * float(st["boom_pct"]))
+	dp.thorn_stored = 0.0
+	var R: float = st["boom_r"]
 	var me := dp.player.global_position
 	Snd.play("fimp", me, true)
 	SpellFx.ring(dp.caster.world(), me, R, 0.5, Color("8fb35a"))
 	SpellFx.burst(dp.caster.world(), me, [Color("5f7d36"), Color("8fb35a"), Color("3f5a24")], 30, 260.0, 24.0)
 	for o in dp.foes():
 		if AbilityWorld.dist(o.global_position, me) < R + (20.0 if o.is_big() else 0.0):
-			dp.hit(o, dm, AbilityWorld.toward(me, o.global_position), dp.num("thorn", "nova_kb"))
+			dp.hit(o, dm, AbilityWorld.toward(me, o.global_position), 300.0)

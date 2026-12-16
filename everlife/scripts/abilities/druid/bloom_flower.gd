@@ -8,7 +8,7 @@ const INK := Color("2e2418")
 var powers: DruidPowers
 var R := 130.0
 var left := 4
-var heal_n := 12.0
+var st := {}           # DruidStats.bloom at the cast
 var next := 0.7
 var size := 1.0
 var _age := 0.0
@@ -29,26 +29,49 @@ func _physics_process(dt: float) -> void:
 	next -= dt
 	if next > 0.0:
 		return
-	next = DruidPowers.num("bloom", "every")
+	next = st["every"]
 	left -= 1
+	_pulse()
+
+## Heals the player and the creatures inside; then whatever the specialization adds.
+func _pulse() -> void:
 	Snd.play("pick")
 	SpellFx.ring(powers.caster.world(), global_position, R, 0.7, Color("f6e27a"), true)
 	var player := powers.player
+	var h: float = st["heal"]
+	var over := 0.0   # healing nobody needed (Life Overflow)
 	if player.is_alive() and AbilityWorld.dist(player.global_position, global_position) < R:
-		var got := powers.heal(heal_n)
+		var got := powers.heal(h)
+		over += h - got
 		if got > 0.0 and _xp < 10:
 			var g := mini(10 - _xp, int(ceilf(got / 5.0)))
 			_xp += g
 			powers.caster.ability_xp(g)
+		if st["cleanse"]:
+			Afflictions.of(player).clear()
+		if st["buff_dmg"] > 0.0:
+			powers.auras.war(st["buff_dmg"], st["buff_aspd"], float(st["every"]) + 0.2)
+	var plant_h := h * DruidPowers.num("bloom", "plant_mult") * powers.auras.summon_healing()
 	for a in powers.alive_list(powers.creatures):
 		if a.hp > 0 and AbilityWorld.dist(a.global_position, global_position) < R:
-			var hh := minf(a.max_hp - a.hp, heal_n * DruidPowers.num("bloom", "plant_mult") * (1.0 + DruidPowers.num("bloom", "sap") * powers.rk("d_bloom", "sap")))
+			var hh := minf(a.max_hp - a.hp, plant_h)
+			over += plant_h - maxf(0.0, hh)
 			if hh > 0.0:
 				a.hp += hh
 				powers.text(a.global_position, 110.0 if a.kind == "tree" else 50.0, "+%d" % int(roundf(hh)), "8fe07a")
-			if powers.rk("d_bloom", "wild") > 0:
-				a.wild = mini(3, a.wild + 1)
-				a.wild_t = 5.0
+			if st["buff_dmg"] > 0.0:
+				a.war_t = float(st["every"]) + 0.2
+				a.war_dmg = st["buff_dmg"]
+				a.war_aspd = st["buff_aspd"]
+	if st["over_pct"] > 0.0 and over > 0.0:   # one cap for the whole pulse
+		var dm := minf(st["over_cap"], over * float(st["over_pct"]))
+		var hit := false
+		for o in powers.foes():
+			if AbilityWorld.dist(o.global_position, global_position) < st["over_r"]:
+				powers.hit(o, dm, AbilityWorld.toward(global_position, o.global_position), 0.0)
+				hit = true
+		if hit:
+			SpellFx.ring(powers.caster.world(), global_position, st["over_r"], 0.4, Color("f7b8cb"))
 
 func _oval(p: Vector2, rx: float, ry: float, col: Color, ink := 2.0) -> void:
 	var pts := PackedVector2Array()

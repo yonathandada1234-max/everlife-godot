@@ -18,8 +18,14 @@ var flash := 0.0
 var cd := 0.8
 var swing := 0.0
 var wake := 1.0
-var wild := 0          # Bloom "wild" boost
-var wild_t := 0.0
+var war_t := 0.0      # inside a War Blossom
+var war_dmg := 0.0
+var war_aspd := 0.0
+var rage_t := 0.0     # Vengeful Guardian
+var rage_dmg := 0.0
+var rage_aspd := 0.0
+var haste_t := 0.0    # quick on its feet for a moment
+var haste := 0.0
 var hits := 0
 var shielded_at := -10.0
 var emp_until := 0.0   # Feid Empowerment
@@ -36,24 +42,45 @@ var _trail_from := 0
 var _side := 0.0
 var _look: CreatureLook
 
-var damage_taken: float:   # Root Elder
-	get:
-		return DruidPowers.num("wake", "elder_dr") if powers.rk("d_wake", "elder") > 0 else 1.0
+var damage_taken := 1.0   # share of a foe's blow it really takes
+var knock := 1.0          # share of the knockback it really takes (Rooted Strength)
+var _g := {}              # what one growth gives (DruidStats.growth)
 
 func _ready() -> void:
 	add_to_group("allies")
 	seed_a = -1.0 if randf() < 0.5 else 1.0
+	knock = 1.0 - AbilityTree.bonus(powers.caster.state().classes, "d_wake", "summon_kbres")
+	_g = DruidStats.growth(powers.caster.state())
 	_look = CreatureLook.new()
 	_look.c = self
 	add_child(_look)
+	_resize()
 
+## Bonuses of one kind are added together, then applied once.
 func attack_power() -> float:
-	return atk0 * (1.0 + Creatures.growth_per(powers.caster.state()) * stacks) * (1.0 + 0.08 * wild if wild_t > 0.0 else 1.0) * (1.0 + emp_pct if emp_until > FeidPassives.now_s() else 1.0)
+	var up := 0.0
+	up += float(_g["atk"]) * stacks
+	up += war_dmg if war_t > 0.0 else 0.0
+	up += rage_dmg if rage_t > 0.0 else 0.0
+	up += emp_pct if emp_until > FeidPassives.now_s() else 0.0
+	up += powers.over_dmg()
+	return atk0 * (1.0 + up)
 
-func die() -> void:
-	Snd.play("crk", global_position)
+func attack_speed() -> float:
+	return maxf(0.3, 1.0 + DruidStats.summon_aspd(powers.caster.state()) + float(_g["aspd"]) * stacks + (war_aspd if war_t > 0.0 else 0.0) + (rage_aspd if rage_t > 0.0 else 0.0))
+
+func move_speed() -> float:
+	return 1.0 + float(_g["speed"]) * stacks + (haste if haste_t > 0.0 else 0.0)
+
+func _resize() -> void:
+	var big := 1.45 if kind == "tree" and DruidStats.spec(powers.caster.state(), "d_wake") == "guardian" else 1.0
+	scale = Vector2.ONE * big * (1.0 + float(_g["size"]) * stacks)
+
+## `in_combat`: it fell fighting (only then do the death effects of the passives happen).
+func die(in_combat := false) -> void:
 	if is_queued_for_deletion():
 		return
+	Snd.play("crk", global_position)
 	hp = 0.0
 	powers.creatures.erase(self)
 	var w := powers.caster.world()
@@ -62,44 +89,47 @@ func die() -> void:
 	src.regrow_at = powers.now + DruidPowers.num("wake", "regrow")
 	if not powers.sleeping.has(src):
 		powers.sleeping.append(src)
-	if powers.now - shielded_at < 1.2 and powers.passive("d_liv") and powers.rk("d_liv", "gift") > 0 and powers.player.is_alive():
-		powers.heal(DruidPowers.num("liv", "gift_heal"))
-		for o in powers.foes():
-			if AbilityWorld.dist(o.global_position, global_position) < DruidPowers.num("liv", "gift_r"):
-				powers.poison(o, DruidPowers.num("liv", "gift_dps"), DruidPowers.num("liv", "gift_t"))
+	if in_combat:
+		DruidHooks.on_summon_death(powers, self)
 	queue_free()
 
 func grow(n: int) -> void:
-	var cap := int(DruidPowers.num("anc", "cap") + DruidPowers.num("anc", "cap_r") * powers.rk("d_anc", "cap"))
-	if stacks >= cap:
+	var cap := DruidStats.growth_cap(powers.caster.state())
+	n = mini(n, cap - stacks)
+	if n <= 0:
 		return
-	stacks = mini(cap, stacks + n)
-	var base: float = Creatures.base(powers.caster.state(), kind)["hp"]
-	var m := roundf(base * (1.0 + Creatures.growth_per(powers.caster.state()) * stacks))
-	hp += m - max_hp
-	max_hp = m
+	stacks += n
+	var m := roundf(float(DruidStats.creature(powers.caster.state(), kind)["hp"]) * (1.0 + float(_g["hp"]) * stacks))
+	hp += maxf(0.0, m - max_hp)
+	max_hp = maxf(max_hp, m)
+	_resize()
 	powers.text(global_position, 110.0 if kind == "tree" else 50.0, "Growth %d" % stacks, "d7f5b0", 1.1)
+
+## Eternal Growth: a new creature takes what fallen ones left.
+func take_pool() -> void:
+	var n := int(powers.pool)
+	if n <= 0:
+		return
+	var before := stacks
+	grow(n)
+	powers.pool -= stacks - before
 
 func _physics_process(dt: float) -> void:
 	var player := powers.player
 	if not player.is_alive() or DialogBox.is_open:
 		return
 	if hp <= 0.0:
-		die()
+		die(true)
 		return
 	cd -= dt
 	flash -= dt
+	war_t -= dt
+	rage_t -= dt
+	haste_t -= dt
 	if swing > 0.0:
 		swing -= dt
 	if wake > 0.0:
 		wake -= dt * 1.6
-	if wild_t > 0.0:
-		wild_t -= dt
-	else:
-		wild = 0
-	if powers.rk("d_wake", "elder") > 0 and hp < max_hp:
-		hp = minf(max_hp, hp + max_hp * DruidPowers.num("wake", "elder_regen") * dt)
-	if wake > 0.0:
 		return
 	_act(dt)
 
@@ -108,8 +138,7 @@ func _act(dt: float) -> void:
 	var me := player.global_position
 	var W: Dictionary = GameData.of("abilities")["druid"]["wake"]
 	var K: Dictionary = W[kind]
-	var vine := powers.rk("d_wake", "vine") > 0
-	var reach: float = K["reach"] * (float(W["vine_reach"]) if vine else 1.0)
+	var reach: float = K["reach"] * (1.0 + float(_g["reach"]) * stacks)
 	if _ignore_t > 0.0:
 		_ignore_t -= dt
 	else:
@@ -145,7 +174,7 @@ func _act(dt: float) -> void:
 	moving = false
 	if d > stop:
 		var k := 1.0 if T else minf(2.4, 1.0 + d / 240.0)
-		moving = _navigate(goal, sp * k, dt)
+		moving = _navigate(goal, sp * k * move_speed(), dt)
 		_stuck_check(T, dt)
 	else:
 		_check_t = 0.0
@@ -157,7 +186,7 @@ func _act(dt: float) -> void:
 	if not T and AbilityWorld.dist(global_position, me) > W["warp"]:
 		warp()
 	if T and bd <= reach and cd <= 0.0:
-		_strike(T, foes, vine, K, W)
+		_strike(T, foes, K)
 
 func _stuck_check(T: Node, dt: float) -> void:
 	if _check_pos == Vector2.INF:
@@ -175,35 +204,32 @@ func _stuck_check(T: Node, dt: float) -> void:
 			else:
 				warp()
 
-func _strike(T: Node, foes: Array, vine: bool, K: Dictionary, W: Dictionary) -> void:
-	cd = K["hit_cd"]
+func _strike(T: Node, foes: Array, K: Dictionary) -> void:
+	cd = float(K["hit_cd"]) / attack_speed()
 	swing = 0.28
 	hits += 1
 	var dir := AbilityWorld.toward(global_position, T.global_position)
 	var n := attack_power()
 	var count := 1
-	var dealt := _blow(T, n, dir, K["kb"], vine)
+	var dealt := _blow(T, n, dir, K["kb"])
 	var w := powers.caster.world()
-	if kind == "tree" and powers.rk("d_wake", "slam") > 0 and hits % 3 == 0:
+	var area := AbilityTree.value(powers.caster.state().classes, "d_wake", "area_r") if kind == "tree" else 0.0
+	if area > 0.0:   # Ancient Guardian
 		for o in foes:
-			if o != T and o.hp > 0 and AbilityWorld.dist(o.global_position, global_position) < W["slam_r"]:
-				dealt += _blow(o, n * float(W["slam_mult"]), dir, W["slam_kb"], vine)
+			if o != T and o.hp > 0 and AbilityWorld.dist(o.global_position, T.global_position) < area:
+				dealt += _blow(o, n, dir, K["kb"])
 				count += 1
-		SpellFx.ring(w, global_position, W["slam_r"], 0.45, Color("c9a46a"))
-		Snd.play("rock", global_position, true)
-		SpellFx.burst(w, global_position, SpellFx.DIRT, 12)
+		SpellFx.ring(w, T.global_position, area, 0.45, Color("c9a46a"))
+		SpellFx.burst(w, T.global_position, SpellFx.DIRT, 8)
+		Snd.play("rock", global_position)
 	SpellFx.burst(w, T.global_position, [Color("f6ecc8")], 4, 90.0, 30.0)
-	if vine:
-		SpellFx.line(w, "vine", global_position + Vector2(0, -40 if kind == "tree" else -12), T.global_position + Vector2(0, -26), 0.22)
-	powers.bond_heal(dealt, count)
+	powers.auras.bond(dealt, self)
 
-func _blow(o: Node, n: float, dir: Vector2, kb: float, vine: bool) -> float:
+func _blow(o: Node, n: float, dir: Vector2, kb: float) -> float:
 	var before: float = o.hp
 	o.status.last_ally = self
 	o.status.last_ally_ms = Time.get_ticks_msec()
-	powers.hit(o, n, dir, kb)
-	if vine and not o.is_big() and o.hp > 0:
-		o.status.slow_t = maxf(o.status.slow_t, DruidPowers.num("wake", "vine_slow"))
+	powers.hit(o, n, dir, kb, true)
 	return maxf(0.0, before - maxf(0.0, o.hp))
 
 ## Straight when clear, else follow the trail the player walked, steering round small obstacles.

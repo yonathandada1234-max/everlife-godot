@@ -83,7 +83,7 @@ func request_attack(charged := 0.0, aim := Vector2.ZERO) -> void:
 		LockOn.face(self)
 	chv = charged
 	atk = ATK_TIME
-	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / Stats.attack_speed_mult(state)
+	acd = float(ItemData.weapon(state.bag.weapon_id())["cd"]) / (Stats.attack_speed_mult(state) + abilities.druid.attack_speed_bonus())
 	hit_done = false
 	var w: String = state.bag.weapon_id()
 	if w in ["bow", "wand", "twand"]:
@@ -146,7 +146,7 @@ func take_damage(dir: Vector2, knock: float, n: float) -> void:
 
 ## Web PD(): round(wDmg * charge * empowerment); wDmg includes Feid Infusion.
 func attack_damage(mult: float) -> int:
-	return int(roundf((Stats.weapon_damage(state) + abilities.feid.passives.infusion()) * mult * abilities.feid.passives.empower()))
+	return int(roundf((Stats.weapon_damage(state) + abilities.feid.passives.infusion()) * mult * (abilities.feid.passives.empower() + abilities.druid.attack_bonus(not String(ItemData.weapon(state.bag.weapon_id()).get("tag", "")).begins_with("Magic")))))
 
 func _strike() -> void:
 	LockOn.face(self)   # web: the lock also decides at the moment the blow lands
@@ -180,13 +180,15 @@ func _melee_hit() -> void:
 			var d := absf(angle_difference(atan2(dy, dx), aim))
 			if d < 1.3:
 				e.last_hit_by = self
-				var dmg := attack_damage(1.0 + chv)
+				var dmg := int(roundf(attack_damage(1.0 + chv) * e.status.taken()))
 				if not struck:   # web: one weapon sample per swing, in place of the bone sound
 					struck = true
 					var w: String = state.bag.weapon_id()
 					Snd.play("hit_punch" if w in ["", "fists"] else ("hit_lsword" if w == "lsword" else ("hit_hammer" if w == "yhammer" else "hit_sword")), e.global_position)
 				e.quiet_hit = true
+				var hp0: float = e.hp
 				e.take_hit(dmg, Vector2(dx / l, dy / l))
+				abilities.druid.on_weapon_hit(hp0 - maxf(0.0, e.hp))
 	FeidStones.steal(self, before)
 
 func _respawn() -> void:

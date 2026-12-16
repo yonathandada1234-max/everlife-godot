@@ -11,8 +11,9 @@ var ph := "grab"
 var t := 1.0
 var total := 1.0
 var dps := 0.0
-var old := 0.0
-var thorns := false
+var lifesteal := 0.0   # Life Drain
+var damage := 0.0      # Devouring Earth: one blow to all within R
+var R := 0.0
 var _tick := 0.5
 
 func _end() -> void:
@@ -22,6 +23,15 @@ func _end() -> void:
 func _physics_process(dt: float) -> void:
 	if DialogBox.is_open:
 		return
+	if ph == "devour":
+		t -= dt
+		if t <= 0.0 and damage > 0.0:
+			_erupt()
+		if t < -0.35:
+			_end()
+			return
+		queue_redraw()
+		return
 	if not is_instance_valid(foe):
 		queue_free()
 		return
@@ -30,11 +40,11 @@ func _physics_process(dt: float) -> void:
 		if foe.hp <= 0 or t <= 0.0:
 			_end()
 			return
-		if thorns:
+		if dps > 0.0:
 			_tick -= dt
 			if _tick <= 0.0:
 				_tick = 0.5
-				_hurt(int(roundf(5.0 + foe.max_hp * DruidPowers.num("root", "thorn_pct"))))
+				_hurt(maxi(1, int(roundf(dps * 0.5))))
 		global_position = foe.global_position
 	elif ph == "grab":
 		if foe.hp <= 0:
@@ -62,11 +72,10 @@ func _under(dt: float) -> void:
 	_tick -= dt
 	if _tick <= 0.0:
 		_tick = 0.5
-		var n := maxi(1, int(roundf(dps * 0.5 + foe.max_hp * old * 0.5)))
+		var n := maxi(1, int(roundf(dps * 0.5)))
 		powers.text(global_position + Vector2(randf_range(-6, 6), 0), 20.0, "-%d" % n, "c9a46a", 0.7)
 		if foe.hp - n <= 0:
 			foe.surface()
-			foe.set_meta("root_kill", true)
 			_hurt(n)
 			SpellFx.burst(powers.caster.world(), global_position, SpellFx.DIRT, 20)
 			_end()
@@ -78,9 +87,21 @@ func _under(dt: float) -> void:
 		SpellFx.burst(powers.caster.world(), global_position, SpellFx.DIRT, 16)
 		_end()
 
+## Life Drain heals from what was really taken (never from overkill).
 func _hurt(n: int) -> void:
-	foe.magic_hit(n, Vector2.ZERO, 0.0, powers.player, true)
+	var before: float = foe.hp
+	foe.magic_hit(maxi(1, int(roundf(n * foe.status.taken()))), Vector2.ZERO, 0.0, powers.player, true)
 	foe.soft_hit = 2
+	if lifesteal > 0.0:
+		powers.heal((before - maxf(0.0, foe.hp)) * lifesteal, "b9f08a")
+
+func _erupt() -> void:
+	for o in powers.foes():
+		if AbilityWorld.dist(o.global_position, global_position) < R + (20.0 if o.is_big() else 0.0):
+			powers.hit(o, damage, AbilityWorld.toward(global_position, o.global_position), 0.0)
+	damage = 0.0
+	Snd.play("rock", global_position, true)
+	SpellFx.burst(powers.caster.world(), global_position, SpellFx.DIRT, 22)
 
 func _curl(base: Vector2, h: float, ang: float, p: float, w: float) -> void:
 	if p <= 0.0:
@@ -104,6 +125,18 @@ func _draw() -> void:
 
 func _paint() -> void:
 	var ts := Time.get_ticks_msec()
+	if ph == "devour":
+		var up := clampf(1.0 - t / maxf(total, 0.01), 0.0, 1.0)
+		modulate.a = clampf((t + 0.35) / 0.35, 0.0, 1.0)
+		_batch.draw_set_transform(Vector2(0, 2), 0, Vector2(1, 0.78))
+		_batch.draw_circle(Vector2.ZERO, R, Color(70 / 255.0, 50 / 255.0, 30 / 255.0, 0.3))
+		_batch.draw_set_transform(Vector2.ZERO)
+		if t <= 0.0:
+			for k in 11:
+				var an := k / 11.0 * TAU + 0.3
+				var d := R * (0.45 if k % 2 else 0.85)
+				_curl(Vector2(cos(an) * d, sin(an) * d * 0.78 + 2.0), 34.0 + 10.0 * sin(k * 2.1), an + PI * 0.85, up, 4.5)
+		return
 	if ph == "under":
 		var q := Vector2(sin(ts / 60.0) * 1.5, 0)
 		_batch.draw_set_transform(q, 0, Vector2(1, 8.0 / 24.0))
@@ -126,7 +159,3 @@ func _paint() -> void:
 	for k in n:
 		var an := float(k) / n * TAU + 0.3
 		_curl(Vector2(cos(an) * R, sin(an) * R * 0.34 + 2.0), H * (0.75 + 0.25 * sin(k * 2.1)), an + PI * 0.85, p, 4.5 if big else 3.6)
-	if thorns:
-		for k in 5:
-			var an := k * 1.3 + ts / 200.0
-			_batch.draw_circle(Vector2(cos(an) * R * 0.8, -H * 0.4 + sin(an) * 8.0), 2.0, Color("c8e08a"))

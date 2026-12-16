@@ -9,10 +9,10 @@ var R := 80.0
 var t := 6.0
 var total := 6.0
 var dps := 3.0
-var rot := 0.0
-var choke := false
-var burst := false
-var drift := false
+var vuln := 0.0
+var vuln_summons := false
+var follow := false     # Toxic Aura
+var spawned := false    # left behind by a death (Pandemic)
 var _xp := 0
 var _seen := {}
 var _ph := randf() * 6.0
@@ -28,23 +28,19 @@ func _physics_process(dt: float) -> void:
 		powers.clouds.erase(self)
 		queue_free()
 		return
-	var L := powers.foes()
-	if drift:
-		var T: Node = null
-		var bd := 400.0
-		for o in L:
-			var d := AbilityWorld.dist(o.global_position, global_position)
-			if d < bd:
-				bd = d
-				T = o
-		if T and bd > 10.0:
-			global_position += (T.global_position - global_position) / bd * DruidPowers.num("spore", "drift") * dt
-	for o in L:
+	if follow:
+		if not powers.player.is_alive():
+			t = 0.0
+		global_position = powers.player.global_position
+	for o in powers.foes():
 		if AbilityWorld.dist(o.global_position, global_position) > R + (18.0 if o.is_big() else 6.0):
 			continue
-		var fresh := powers.poison(o, dps, DruidPowers.num("spore", "linger"), rot, dps if burst else 0.0)
-		if choke and not o.is_big():
-			o.status.slow_t = maxf(o.status.slow_t, DruidPowers.num("spore", "choke"))
+		var linger := DruidPowers.num("spore", "linger")
+		var fresh := powers.poison(o, dps, linger)
+		if not spawned:
+			o.status.cloud_dps = maxf(o.status.cloud_dps, dps)
+		if vuln > 0.0:   # Toxic Weakness holds inside the cloud, Parasitic Spores as long as the poison
+			o.status.weaken(vuln, vuln_summons, linger if vuln_summons else 0.3)
 		if fresh and not _seen.has(o) and _xp < 8:
 			_seen[o] = true
 			_xp += 2

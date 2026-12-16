@@ -13,13 +13,17 @@ var trail: Array = []         # where the player walked: [pos, number] (creature
 var trail_seq := 0
 var now := 0.0                # game time (stops while paused)
 var thorn_xp := 0
-var _bond := 0.0
+var thorn_stored := 0.0   # Thorn Explosion: damage taken while the armor holds
+var pool := 0.0           # Eternal Growth: stacks waiting for a creature
+var auras: DruidAuras
 
 var player: Player:
 	get:
 		return caster.player
 
 func _ready() -> void:
+	auras = DruidAuras.new()
+	auras.dp = self
 	for front in [false, true]:
 		var t := ThornFx.new()
 		t.powers = self
@@ -67,14 +71,25 @@ func heal(n: float, col := "8fe07a") -> float:
 	return h
 
 ## Damage from an ability or creature (web hitFoe).
-func hit(o: Node, n: float, dir: Vector2, kb := -1.0) -> void:
+func hit(o: Node, n: float, dir: Vector2, kb := -1.0, summon := false) -> void:
 	if o != null and o.hp > 0:
-		o.magic_hit(maxi(1, int(roundf(n))), dir, kb, player)
+		o.magic_hit(maxi(1, int(roundf(n * o.status.taken(summon)))), dir, kb, player)
 
-func poison(o: Node, dps: float, dur: float, rot := 0.0, burst := 0.0) -> bool:
+func poison(o: Node, dps: float, dur: float) -> bool:
 	if o == null or o.hp <= 0:
 		return false
-	return o.status.poison(dps, dur, rot, player, burst)
+	return o.status.poison(dps, dur, 0.0, player)
+
+## Extra attack from the plants and the thorns (added to the other attack bonuses). `physical`: not a Magic weapon.
+func attack_bonus(physical: bool) -> float:
+	return auras.attack_bonus(physical)
+
+func attack_speed_bonus() -> float:
+	return auras.war_aspd()
+
+## Overgrowth's bonus to the summons.
+func over_dmg() -> float:
+	return auras.over_dmg()
 
 ## Web pickFoe(): the closest enemy, preferring the direction the player faces.
 func pick_foe(R: float) -> Node:
@@ -112,44 +127,32 @@ func cast(id: String, target: Dictionary) -> bool:
 	return false
 
 func _thorn() -> bool:
-	caster.start_timer("d_thorn", num("thorn", "dur") + num("thorn", "dur_r") * rk("d_thorn", "last"))
+	var st := DruidStats.thorn(caster.state())
+	caster.start_timer("d_thorn", st["dur"])
 	thorn_xp = 0
+	thorn_stored = 0.0
 	Snd.play("rustle", player.global_position)
 	Snd.play("crk", player.global_position)
 	SpellFx.burst(caster.world(), player.global_position, SpellFx.LEAVES, 14, 140.0, 40.0)
 	caster.ability_xp(num("thorn", "xp"))
 	return true
 
-func rot_plant(at: Vector2) -> void:
+## A Decomposition zone (poison, or healing with Cycle of Life); the oldest goes when there are too many.
+func rot_zone(at: Vector2, R: float, dur: float, dps: float, st: Dictionary) -> RotPlant:
 	while alive_list(rot_plants).size() >= int(num("dec", "max")):
 		rot_plants.pop_front().queue_free()
 	var t := RotPlant.new()
 	t.powers = self
-	t.R = num("dec", "R") * (1.0 + num("dec", "R_r") * rk("d_dec", "area"))
-	t.t = num("dec", "dur") + num("dec", "dur_r") * rk("d_dec", "life")
-	t.total = t.t
-	t.dps = num("dec", "dps") + num("dec", "dps_r") * rk("d_dec", "pot")
+	t.R = R
+	t.t = dur
+	t.total = dur
+	t.dps = dps
+	t.slow = st["slow"]
+	t.heal = st["heal"] if st["spec"] == "cycle" else 0.0
 	spawn(t, at)
 	rot_plants.append(t)
 	SpellFx.burst(caster.world(), at, SpellFx.DIRT, 6)
-
-## Web bondHeal(): part of the creatures' damage comes back as health.
-func bond_heal(n: float, hits: int) -> void:
-	if not passive("d_bond") or not player.is_alive():
-		return
-	var p := num("bond", "pct") + num("bond", "pct_r") * rk("d_bond", "pct")
-	if rk("d_bond", "chorus") > 0:
-		p += num("bond", "chorus") * maxf(0.0, alive_list(creatures).size() - 1)
-	if hits > 1 and rk("d_bond", "sweep") > 0:
-		p *= num("bond", "sweep")
-	var s := caster.state()
-	if rk("d_bond", "low") > 0 and s.hp < s.max_hp * num("bond", "low"):
-		p *= 2.0
-	_bond += n * p
-	if _bond >= 1.0:
-		var h := floorf(_bond)
-		_bond -= h
-		heal(h, "b9f08a")
+	return t
 
 # ---- aiming ----
 func aim_target(kind: String, at: Vector2, R: float) -> Node:
@@ -157,7 +160,7 @@ func aim_target(kind: String, at: Vector2, R: float) -> Node:
 	if kind == "tree":
 		var bd := 85.0
 		for o in get_tree().get_nodes_in_group("trees"):
-			if not WakeCast.wake_ok(o) or AbilityWorld.dist(o.global_position, player.global_position) > R + 20.0:
+			if not WakeCast.wake_ok(self, o) or AbilityWorld.dist(o.global_position, player.global_position) > R + 20.0:
 				continue
 			var q := AbilityWorld.dist(o.global_position, at)
 			if q < bd:
@@ -178,6 +181,10 @@ func aim_target(kind: String, at: Vector2, R: float) -> Node:
 func on_hurt(n: float) -> Variant:
 	return DruidHooks.on_hurt(self, n)
 
+## A weapon blow of the Druid landed (Mutual Bond).
+func on_weapon_hit(dealt: float) -> void:
+	auras.weapon_hit(dealt)
+
 func on_kill(enemy: Node) -> void:
 	DruidHooks.on_kill(self, enemy)
 
@@ -196,6 +203,7 @@ func _physics_process(dt: float) -> void:
 			trail.append([p, trail_seq])
 			if trail.size() > 90:
 				trail.pop_front()
+	auras.tick(dt)
 	_regrow()
 
 func _regrow() -> void:

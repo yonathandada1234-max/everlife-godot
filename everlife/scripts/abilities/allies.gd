@@ -32,7 +32,8 @@ static func hurt(a: Node2D, dir: Vector2, mult: float) -> void:
 		return
 	var dr: float = a.damage_taken if a is Creature else 1.0
 	a.hp -= maxf(1.0, roundf(14.0 * DayNight.damage_mult() * mult * dr))
-	var to := a.global_position + Vector2(dir.x * 12.0, dir.y * 12.0 * TILT)
+	var push: float = 12.0 * (a.knock if a is Creature else 1.0)
+	var to := a.global_position + Vector2(dir.x * push, dir.y * push * TILT)
 	if not AbilityWorld.blocked(a, to):
 		a.global_position = to
 	a.modulate = Color(2.0, 2.0, 2.0, a.modulate.a)

@@ -14,7 +14,12 @@ var psn := 0.0      # poison time left
 var pdps := 0.0
 var prt := 0.0      # poison: share of max health per second
 var ptk := 0.0
-var sb := 0.0       # Spore "burst": poison spreads when this enemy dies
+var carry := 0.0    # poison: fraction of a point left over from earlier ticks
+var cloud_dps := 0.0   # poisoned by a Spore Cloud of this strength (Pandemic)
+var blood_dps := 0.0   # poisoned by Toxic Blood of this strength (Contagious Blood)
+var vuln := 0.0        # takes this much more damage (spores), until vuln_until
+var vuln_summons := false
+var vuln_until := 0
 var psn_by: Node = null
 var last_ally: Node = null   # the creature / copy that hit last (web _lp, _lpt)
 var last_ally_ms := 0
@@ -24,7 +29,10 @@ func clear() -> void:
 	slow_t = 0.0
 	fws_t = 0.0
 	psn = 0.0
-	sb = 0.0
+	cloud_dps = 0.0
+	blood_dps = 0.0
+	carry = 0.0
+	vuln_until = 0
 	frz_t = 0.0
 	last_ally = null
 
@@ -73,22 +81,41 @@ func _poison(e: EnemyBase, dt: float) -> void:
 	ptk -= dt
 	if ptk <= 0.0:
 		ptk = 1.0
-		var n := maxi(1, int(roundf(pdps + e.max_hp * prt)))
+		carry += pdps + e.max_hp * prt
+		var n := maxi(1, int(carry))
+		carry = maxf(0.0, carry - n)
 		FloatText.spawn(e.get_parent(), e.global_position, 60.0, "-%d" % n, Color("a6e36a"), 0.7)
 		e.magic_hit(n, Vector2.ZERO, 0.0, psn_by, true)
 		e.soft_hit = 2
 	if psn <= 0.0:
 		psn = 0.0
-		sb = 0.0
+		cloud_dps = 0.0
+		blood_dps = 0.0
 
 ## Web poison(): returns true when the enemy was not poisoned before.
-func poison(dps: float, dur: float, rot: float, by: Node, burst := 0.0) -> bool:
+func poison(dps: float, dur: float, rot: float, by: Node) -> bool:
 	var fresh := psn <= 0.0
 	psn = maxf(psn, dur)
 	pdps = dps if fresh else maxf(pdps, dps)
 	prt = rot if fresh else maxf(prt, rot)
-	sb = maxf(sb, burst)
 	psn_by = by
 	if fresh:
 		ptk = 1.0
+		carry = 0.0
 	return fresh
+
+## The enemy takes `more` extra damage for `secs` (the strongest wins, never added up).
+func weaken(more: float, summons: bool, secs: float) -> void:
+	var now := Time.get_ticks_msec()
+	if now > vuln_until:
+		vuln = 0.0
+		vuln_summons = false
+	vuln = maxf(vuln, more)
+	vuln_summons = vuln_summons or summons
+	vuln_until = maxi(vuln_until, now + int(secs * 1000.0))
+
+## Damage multiplier for a blow by the player (`summon`: by one of their creatures).
+func taken(summon := false) -> float:
+	if Time.get_ticks_msec() > vuln_until or (summon and not vuln_summons):
+		return 1.0
+	return 1.0 + vuln

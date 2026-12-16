@@ -117,12 +117,15 @@ static func _hit(o: Node, n: int, u: Vector2, p: Node) -> void:
 
 static func _blow(o: Node, n: int, u: Vector2, p: Node) -> void:
 	o.last_hit_by = p
+	n = int(roundf(n * o.status.taken()))
+	var hp0: float = o.hp
 	if o is Animal:
 		o.hurt(n, u, p, true)
 	elif o.has_method("magic_hit"):
 		o.magic_hit(n, u, -1.0, p)
 	else:
 		o.take_hit(n, u)
+	p.abilities.druid.on_weapon_hit(hp0 - maxf(0.0, o.hp))
 
 func _ready() -> void:
 	z_index = 1600

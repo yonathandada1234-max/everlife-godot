@@ -145,7 +145,10 @@ func aim_range(id: String) -> float:
 		return feid.reach()
 	if id == "f_push":
 		return feid.push_range()
-	return float(GameData.of("abilities")["aim"][id]["R"])
+	var r := float(GameData.of("abilities")["aim"][id]["R"])
+	if id == "d_root":
+		r *= 1.0 + AbilityTree.bonus(state().classes, id, "range")
+	return r
 
 func aim_start(slot: int) -> void:
 	var id := slot_ability(slot)
