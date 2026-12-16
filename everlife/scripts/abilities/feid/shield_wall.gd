@@ -126,7 +126,8 @@ func _physics_process(dt: float) -> void:
 	if _fade > 0.0:
 		_fade -= dt
 	_hit_t -= dt
-	queue_redraw()
+	if on or _fade > -0.1:   # one last repaint after the fade clears it
+		queue_redraw()
 	if not on:
 		var back := float(GameData.of("abilities")["mana"]["shield_regen"]) * dt
 		_left = minf(1.0, _left + back)
@@ -174,7 +175,15 @@ func _reflect(a: Node2D) -> void:
 	r.position = a.position
 	feid.caster.world().add_child(r)
 
+var _batch: Object = self   # see DrawBatch
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var al := 1.0 if on else _fade / 0.3
 	if al <= 0.0:
 		return
@@ -192,26 +201,26 @@ func _draw() -> void:
 		var a := a0 - hw + i / 24.0 * hw * 2.0
 		line.append(Vector2(cos(a) * R, sin(a) * R * TILT))
 	for h in 5:
-		draw_set_transform(Vector2(0, -24 - h * 7 + 14))
+		_batch.draw_set_transform(Vector2(0, -24 - h * 7 + 14))
 		var col := Color(111 / 255.0, 182 / 255.0, 1.0) if h % 2 else Color(155 / 255.0, 124 / 255.0, 240 / 255.0)
-		draw_polyline(line, Color(col, 0.32 * al), 11.0, true)
+		_batch.draw_polyline(line, Color(col, 0.32 * al), 11.0, true)
 	var bright := Color(230 / 255.0, 220 / 255.0, 1.0, clampf((0.55 + 0.3 * sin(t * 9.0) + (0.4 if _hit_t > 0.0 else 0.0)) * al, 0.0, 1.0))
 	for y in [-24.0, -52.0]:
-		draw_set_transform(Vector2(0, y))
-		draw_polyline(line, bright, 3.0, true)
+		_batch.draw_set_transform(Vector2(0, y))
+		_batch.draw_polyline(line, bright, 3.0, true)
 	if dmg > 0.25:   # cracks
-		draw_set_transform(Vector2(0, -24))
+		_batch.draw_set_transform(Vector2(0, -24))
 		for k in int(floorf(dmg * 8.0)):
 			var a := a0 - hw * 0.8 + fmod(k * 0.37, 1.0) * hw * 1.6
 			var p := Vector2(cos(a) * R, sin(a) * R * TILT - (k % 3) * 6)
-			draw_polyline(PackedVector2Array([p + Vector2(0, 6), p + Vector2(5, -4), p + Vector2(-2, -12)]), Color(1, 1, 1, 0.85 * al), 1.6, true)
+			_batch.draw_polyline(PackedVector2Array([p + Vector2(0, 6), p + Vector2(5, -4), p + Vector2(-2, -12)]), Color(1, 1, 1, 0.85 * al), 1.6, true)
 
 func _draw_dome(al: float, R: float) -> void:
 	var glow := al * (1.0 if _hit_t <= 0.0 else 1.6)
 	var health := hp / max_hp if on else 1.0
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
-	draw_arc(Vector2.ZERO, R, 0, TAU, 48, Color(190 / 255.0, 175 / 255.0, 1.0, 0.8 * al), 3.0, true)
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT * 1.05))
-	draw_circle(Vector2(0, -12), R, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.1 * glow))
-	draw_arc(Vector2(0, -12), R, PI, TAU, 32, Color(111 / 255.0, 182 / 255.0, 1.0, 0.7 * al), 4.0, true)
-	draw_arc(Vector2.ZERO, R * 0.7, -PI / 2.0, -PI / 2.0 + TAU * health, 32, Color(230 / 255.0, 220 / 255.0, 1.0, 0.35 * al), 2.0, true)
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT))
+	_batch.draw_arc(Vector2.ZERO, R, 0, TAU, 48, Color(190 / 255.0, 175 / 255.0, 1.0, 0.8 * al), 3.0, true)
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT * 1.05))
+	_batch.draw_circle(Vector2(0, -12), R, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.1 * glow))
+	_batch.draw_arc(Vector2(0, -12), R, PI, TAU, 32, Color(111 / 255.0, 182 / 255.0, 1.0, 0.7 * al), 4.0, true)
+	_batch.draw_arc(Vector2.ZERO, R * 0.7, -PI / 2.0, -PI / 2.0 + TAU * health, 32, Color(230 / 255.0, 220 / 255.0, 1.0, 0.35 * al), 2.0, true)

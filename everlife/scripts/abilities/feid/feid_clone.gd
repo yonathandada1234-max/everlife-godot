@@ -60,7 +60,14 @@ func setup(st: Dictionary, i: int) -> void:
 func _ready() -> void:
 	add_to_group("allies")
 	add_child(_look)
-	_look.draw.connect(func(): PlayerArt.draw(_look, PlayerArt.pose(feid.caster.state().bag, fs, walk, _mv, atk, facing)))
+	_look.draw.connect(_paint_body)
+
+## The hero's body, batched into a few draw calls the same way the hero is (see DrawBatch).
+func _paint_body() -> void:
+	var b := DrawBatch.new(_look)
+	b.round_caps = true
+	PlayerArt.draw(b, PlayerArt.pose(feid.caster.state().bag, fs, walk, _mv, atk, facing))
+	b.flush()
 
 func max_mana() -> float:
 	return Stats.max_mana(feid.caster.state()) * pct
@@ -178,18 +185,26 @@ func _punch() -> void:
 		o.status.last_ally_ms = Time.get_ticks_msec()
 		o.magic_hit(maxi(1, int(roundf(dm * o.status.taken(true)))), v.normalized(), 180.0, feid.player)
 
+var _batch: Object = self
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var time := Time.get_ticks_msec() / 1000.0
-	draw_set_transform(Vector2(0, -26), 0, Vector2(1, 46.0 / 40.0))
-	draw_circle(Vector2.ZERO, 36.0, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.2))
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT * 0.5))
-	draw_arc(Vector2.ZERO, 18.0 + sin(time * 5.0) * 2.0, 0, TAU, 32, Color(190 / 255.0, 170 / 255.0, 1.0, 0.6), 2.0)
-	draw_set_transform(Vector2.ZERO)
+	_batch.draw_set_transform(Vector2(0, -26), 0, Vector2(1, 46.0 / 40.0))
+	_batch.draw_circle(Vector2.ZERO, 36.0, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.2))
+	_batch.draw_set_transform(Vector2.ZERO, 0, Vector2(1, TILT * 0.5))
+	_batch.draw_arc(Vector2.ZERO, 18.0 + sin(time * 5.0) * 2.0, 0, TAU, 32, Color(190 / 255.0, 170 / 255.0, 1.0, 0.6), 2.0)
+	_batch.draw_set_transform(Vector2.ZERO)
 	if guard_hp > 0.0:
 		var a := facing.angle()
-		draw_arc(Vector2(0, -28), 34.0, a - 0.9, a + 0.9, 16, Color(230 / 255.0, 220 / 255.0, 1.0, 0.9), 4.0, true)
+		_batch.draw_arc(Vector2(0, -28), 34.0, a - 0.9, a + 0.9, 16, Color(230 / 255.0, 220 / 255.0, 1.0, 0.9), 4.0, true)
 	if hp < max_hp:
-		draw_rect(Rect2(-17, -72, 34, 5), Color(0, 0, 0, 0.45))
-		draw_rect(Rect2(-17, -72, 34.0 * maxf(0.0, hp / max_hp), 5), Color("a58cff"))
-	draw_rect(Rect2(-17, -66, 34, 3), Color(0, 0, 0, 0.45))
-	draw_rect(Rect2(-17, -66, 34.0 * clampf(mana / maxf(1.0, max_mana()), 0.0, 1.0), 3), Color("7d6be0"))
+		_batch.draw_rect(Rect2(-17, -72, 34, 5), Color(0, 0, 0, 0.45))
+		_batch.draw_rect(Rect2(-17, -72, 34.0 * maxf(0.0, hp / max_hp), 5), Color("a58cff"))
+	_batch.draw_rect(Rect2(-17, -66, 34, 3), Color(0, 0, 0, 0.45))
+	_batch.draw_rect(Rect2(-17, -66, 34.0 * clampf(mana / maxf(1.0, max_mana()), 0.0, 1.0), 3), Color("7d6be0"))

@@ -18,14 +18,12 @@ static func _d(a: Vector2, b: Vector2) -> float:
 ## The nearest of `player` (may be null) and the summons within `reach` of `from`. A Phantom Guardian that is
 ## close enough comes first, unless the foe cannot be taunted (bosses).
 static func pick(tree: SceneTree, from: Vector2, player: Node2D, reach: float, taunted := true) -> Node2D:
-	if taunted:
-		for a in living(tree):
-			if a is FeidClone and a.taunt > 0.0 and _d(a.global_position, from) <= a.taunt:
-				return a
 	var best := player
 	var near := _d(player.global_position, from) if player else 1.0e9
-	for a in living(tree):
+	for a in living(tree):   # one pass: every foe asks this every tick
 		var d := _d(a.global_position, from)
+		if taunted and a is FeidClone and d <= a.taunt:
+			return a
 		if d < reach and d < near:
 			near = d
 			best = a

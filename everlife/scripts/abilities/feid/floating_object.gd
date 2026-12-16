@@ -60,7 +60,7 @@ func _damage(tk: Dictionary) -> float:
 
 ## Carried beside the player, or circling and guarding (Orbital Defense).
 func _hold(dt: float) -> void:
-	var tk := FeidStats.tk(feid.caster.state())
+	var tk := feid.tk_now()
 	var ring: float = tk["orbit_r"]
 	var list := feid.held()
 	var k := list.find(self)
@@ -114,7 +114,7 @@ func _fly(dt: float) -> void:
 	if _delay > 0.0:
 		_delay -= dt
 		return
-	var tk := FeidStats.tk(feid.caster.state())
+	var tk := feid.tk_now()
 	var o := _target if is_instance_valid(_target) and _target.hp > 0 else null
 	if o == null:
 		o = _next(220.0)

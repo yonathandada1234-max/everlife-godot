@@ -13,8 +13,8 @@ static func tick(c: FeidClone, target: Node, dt: float) -> void:
 		c.guard_t -= dt
 		if c.guard_t <= 0.0:
 			c.guard_hp = 0.0
-	if target == null or feid.clock < feid.clone_cast_at:
-		return
+	if target == null or feid.clock < feid.clone_cast_at or (Engine.get_physics_frames() + c.index) % 6 != 0:
+		return   # deciding ten times a second is plenty
 	var d := AbilityWorld.dist(target.global_position, c.global_position)
 	for key in ["active", "active2"]:
 		var id: String = s.classes.slots[key]

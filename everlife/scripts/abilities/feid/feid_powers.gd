@@ -12,6 +12,8 @@ var shield: ShieldWall
 var passives: FeidPassives
 var clock := 0.0                  # game time (stops while paused)
 var clone_cast_at := 0.0          # the copies take turns: none casts before this
+var _tk: Dictionary = {}           # Telekinesis numbers for the objects in the air (refreshed a few times a second)
+var _tk_at := 0.0
 var orbit_hits: Dictionary = {}   # enemy instance id -> when the orbiting objects may hit it again
 
 var player: Player:
@@ -137,6 +139,12 @@ func _hole(at: Variant) -> bool:
 			player.face_side = 1.0 if pos.x > me.x else -1.0
 	FeidCasts.hole(self, pos, player, passives.ability_power())
 	return true
+
+func tk_now() -> Dictionary:
+	if _tk.is_empty() or clock >= _tk_at:
+		_tk_at = clock + 0.25
+		_tk = FeidStats.tk(caster.state())
+	return _tk
 
 # ---- Telekinesis: small stones, fallen branches and charcoal ----
 func reach() -> float:

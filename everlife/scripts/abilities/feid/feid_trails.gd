@@ -57,11 +57,19 @@ func _near(pts: PackedVector2Array, p: Vector2) -> bool:
 			return true
 	return false
 
+var _batch: Object = self   # see DrawBatch
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	for tr in _list:
 		var al := clampf(float(tr["t"]) * 2.0, 0.0, 1.0)
 		var pts: PackedVector2Array = tr["pts"]
 		if pts.size() < 2:
 			continue
-		draw_polyline(pts, Color(COL, 0.25 * al), WIDTH, true)
-		draw_polyline(pts, Color(0.9, 0.86, 1.0, 0.7 * al), 3.0, true)
+		_batch.draw_polyline(pts, Color(COL, 0.25 * al), WIDTH, true)
+		_batch.draw_polyline(pts, Color(0.9, 0.86, 1.0, 0.7 * al), 3.0, true)

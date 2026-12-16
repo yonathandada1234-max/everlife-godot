@@ -28,6 +28,8 @@ var _thief_got := 0.0
 var _pulse_at := 0.0
 var _trails: FeidTrails
 var _ring: DistortionRing
+var _dist: Dictionary = {}   # Distortion's numbers, read a few times a second instead of every frame
+var _dist_at := 0.0
 
 static func now_s() -> float:
 	return Time.get_ticks_msec() / 1000.0
@@ -196,8 +198,14 @@ func on_dash() -> void:
 func ring_alpha() -> float:
 	return _fade
 
+func dist_now() -> Dictionary:
+	if _dist.is_empty() or now_s() >= _dist_at:
+		_dist_at = now_s() + 0.25
+		_dist = FeidStats.dist(feid.caster.state())
+	return _dist
+
 func radius() -> float:
-	return FeidStats.dist(feid.caster.state())["R"]
+	return dist_now()["R"]
 
 # ---- Feid Distortion: stand still and space bends around you ----
 func _physics_process(dt: float) -> void:
@@ -213,7 +221,7 @@ func _physics_process(dt: float) -> void:
 		reset()
 		return
 	_still += dt
-	var st := FeidStats.dist(feid.caster.state())
+	var st := dist_now()
 	if not distorting and _still >= float(st["delay"]):
 		distorting = true
 		Snd.play("ward")
