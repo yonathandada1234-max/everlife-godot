@@ -56,8 +56,8 @@ static func shield(s: PlayerState) -> Dictionary:
 		"spec": sp, "dome": dome,
 		"hp": _v(s, "f_shield", "hp", base("shield", "hp")) * (1.0 + _b(s, "f_shield", "hp")),
 		"dur": base("shield", "dur") + _b(s, "f_shield", "dur"),
-		"arc": PI if dome else base("shield", "arc") * (1.0 + _b(s, "f_shield", "arc")),
-		"radius": _v(s, "f_shield", "radius", base("shield", "rad")),
+		"arc": 4.0 if dome else base("shield", "arc") * (1.0 + _b(s, "f_shield", "arc")),   # a dome: past PI, so no side is open
+		"radius": _v(s, "f_shield", "radius", base("shield", "rad")) * (1.0 + (_b(s, "f_shield", "arc") if dome else 0.0)),   # Coverage widens the dome
 		"open": _v(s, "f_shield", "open", base("shield", "open")) * cheap,
 		"upkeep": _v(s, "f_shield", "cost", float(GameData.of("abilities")["mana_cost"]["f_shield"])) * cheap,
 		"proj": _b(s, "f_shield", "proj"),
@@ -69,7 +69,7 @@ static func push(s: PlayerState) -> Dictionary:
 	return {
 		"spec": spec(s, "f_push"),
 		"range": _v(s, "f_push", "range", base("push", "range")) * (1.0 + _b(s, "f_push", "range")),
-		"arc": PI if shock else base("push", "arc"),
+		"arc": 4.0 if shock else base("push", "arc"),
 		"dmg": _v(s, "f_push", "dmg", base("push", "dmg")) * (1.0 + _b(s, "f_push", "dmg")) * mag(s, base("push", "mag")),
 		"kb": _v(s, "f_push", "kb", base("push", "kb")) * (1.0 + _b(s, "f_push", "force")),
 		"level": 2 if _b(s, "f_push", "medium") > 0.0 else 0,
@@ -90,11 +90,15 @@ static func hole(s: PlayerState) -> Dictionary:
 static func inf(s: PlayerState) -> Dictionary:
 	var sp := spec(s, "f_inf")
 	var up := 1.0 + _b(s, "f_inf", "special")
+	var conv := _v(s, "f_inf", "conv", base("inf", "pct") + _b(s, "f_inf", "conv"))
+	var charged := _b(s, "f_inf", "charged")
+	if sp == "arcane":   # its value replaces base + Conversion; those ranks strengthen charged blows instead
+		conv *= up
+		charged += _b(s, "f_inf", "conv")
 	return {
 		"spec": sp,
-		# Arcane Warrior's value replaces base + Conversion
-		"conv": _v(s, "f_inf", "conv", base("inf", "pct") + _b(s, "f_inf", "conv")),
-		"charged": _b(s, "f_inf", "charged"),
+		"conv": conv,
+		"charged": charged,
 		"wave": _v(s, "f_inf", "wave") * up, "wave_r": _v(s, "f_inf", "wave_r"), "blade": _v(s, "f_inf", "blade") * up,
 	}
 

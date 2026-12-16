@@ -111,10 +111,8 @@ func infusion(charged := false) -> float:
 		return 0.0
 	var st := FeidStats.inf(s)
 	var p: float = st["conv"]
-	if st["spec"] == "arcane":   # Conversion ranks are inside the 5%: they strengthen charged blows instead
-		p *= 1.0 + AbilityTree.bonus(s.classes, "f_inf", "special")
 	if charged:
-		p += float(st["charged"]) + (AbilityTree.bonus(s.classes, "f_inf", "conv") if st["spec"] == "arcane" else 0.0)
+		p += float(st["charged"])
 	return Stats.av(s, "mag") * 2.0 * p
 
 ## A successful active cast charges the blade.

@@ -29,8 +29,7 @@ static func push(feid: FeidPowers, from: Vector2, dir: Vector2, power: float) ->
 			o.fl = 0.15
 		elif not feid.movable(o, lv):
 			o.status.root_t = maxf(o.status.root_t, 0.6 if size == 1 else 0.4)
-	var rings := [dir.angle(), arc] if kind != "pull" else [dir.angle(), arc * 0.6]
-	PushWave.spawn(feid.caster.world(), from, rings[0], R, rings[1])
+	PushWave.spawn(feid.caster.world(), from, dir.angle(), R, minf(arc, PI) * (0.6 if kind == "pull" else 1.0))
 	Snd.play("boom", from)
 	Snd.play("dash")
 	feid.caster.ability_xp(4 + n * 3)
