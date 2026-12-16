@@ -316,9 +316,9 @@
      "t": 1,
      "max": 2,
      "n": "Sustain",
-     "d": "Holds 0.3s longer per rank.",
+     "d": "-5% Mana to hold it per rank.",
      "mod": {
-      "dur": 0.3
+      "upkeep": -0.05
      }
     },
     {
@@ -406,12 +406,12 @@
     {
      "id": "fortress",
      "n": "Feid Fortress",
-     "d": "A dome around you that shelters allies too: 140 durability, 10 Mana, 8 a second.",
+     "d": "A dome around you that shelters allies too: 140 durability, 10 Mana, 16 a second.",
      "set": {
       "dome": 1,
       "hp": 140,
       "radius": 100,
-      "cost": 8,
+      "cost": 16,
       "open": 10
      },
      "m": [
@@ -654,9 +654,10 @@
     {
      "id": "moving",
      "n": "Moving Void",
-     "d": "A smaller hole that follows you for 5s.",
+     "d": "A dark ring of Feid follows you for 5s: it grinds foes and you take 20% less damage.",
      "set": {
       "follow": 1,
+      "dr": 0.2,
       "R": 110,
       "dps": 10,
       "dur": 5

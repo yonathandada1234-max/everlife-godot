@@ -226,6 +226,7 @@ func on_hurt(dir: Vector2, n: float) -> Variant:
 	if through <= 0.0:
 		player.inv = maxf(player.inv, 0.25)
 		return true
+	through *= 1.0 - feid.hole_guard()   # Moving Void's ring
 	var share: Variant = druid.on_hurt(n * through)
 	if share is bool:
 		return true
@@ -258,5 +259,3 @@ func _physics_process(dt: float) -> void:
 				s["t"] = 0.0
 				if id == "d_thorn":
 					druid.thorn_end()
-				elif id == "f_shield":
-					feid.shield.lower()

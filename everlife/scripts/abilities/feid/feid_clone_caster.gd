@@ -34,12 +34,12 @@ static func tick(c: FeidClone, target: Node, dt: float) -> void:
 				FeidCasts.hole(feid, target.global_position, c, c.atk_pct * c.power())
 			"f_shield":
 				var st := FeidStats.shield(s)
-				cost = (float(st["open"]) + float(st["upkeep"]) * float(st["dur"])) * c.pct
+				cost = (float(st["open"]) + float(st["upkeep"]) * float(st["clone_dur"])) * c.pct
 				if d > 120.0 or c.guard_hp > 0.0 or c.mana < cost:
 					continue
 				c.mana -= cost
 				c.guard_hp = float(st["hp"]) * c.pct
-				c.guard_t = st["dur"]
+				c.guard_t = st["clone_dur"]
 				c.sparks(8)
 		feid.clone_cast_at = feid.clock + FeidStats.base("clone", "cast_gap")
 		return

@@ -12,10 +12,14 @@ var level := 0
 var boom := 0.0
 var boom_r := 120.0
 var follow: Node2D = null   # Moving Void
+var dr := 0.0               # ...and the damage it keeps off the one inside
 var dps := 12.0
 var _t := 0.0
 var _tick := 0.0
 var _rot := 0.0
+
+func active() -> bool:
+	return _t <= dur
 
 func _physics_process(dt: float) -> void:
 	if DialogBox.is_open:
@@ -83,6 +87,9 @@ func _paint() -> void:
 	for k in 24:
 		var an := TAU * k / 24.0 - t * 0.3
 		_batch.draw_arc(Vector2.ZERO, R, an, an + 0.1, 4, Color(155 / 255.0, 124 / 255.0, 240 / 255.0, 0.35 * sc), 2.0)
+	if follow:
+		_armor_ring(t, sc)
+		return
 	var c := Vector2(0, -34)
 	_batch.draw_set_transform(c, 0, Vector2(sc, sc))
 	_batch.draw_circle(Vector2.ZERO, 36.0, Color(120 / 255.0, 90 / 255.0, 220 / 255.0, 0.25))
@@ -95,3 +102,13 @@ func _paint() -> void:
 	_batch.draw_set_transform(c, 0, Vector2(sc, sc))
 	_batch.draw_circle(Vector2.ZERO, 19.0 + sin(t * 8.0) * 1.2, Color("05030a"))
 	_batch.draw_arc(Vector2.ZERO, 19.0 + sin(t * 8.0) * 1.2, 0, TAU, 32, Color(200 / 255.0, 180 / 255.0, 1.0, 0.8), 2.0, true)
+
+## Moving Void: a hollow black aura around whoever it follows, so the body stays in full view.
+func _armor_ring(t: float, sc: float) -> void:
+	_batch.draw_set_transform(Vector2(0, -28), 0, Vector2(sc, sc * 1.3))
+	var r := 31.0 + sin(t * 6.0) * 1.2
+	_batch.draw_arc(Vector2.ZERO, r + 3.0, 0, TAU, 40, Color(120 / 255.0, 90 / 255.0, 220 / 255.0, 0.28), 8.0, true)
+	_batch.draw_arc(Vector2.ZERO, r, 0, TAU, 40, Color("05030a"), 5.0, true)
+	for j in 4:
+		var an := _rot + j * PI / 2.0
+		_batch.draw_arc(Vector2.ZERO, r + 4.0, an, an + 0.7, 8, Color(190 / 255.0, 160 / 255.0, 1.0, 0.9), 2.0, true)

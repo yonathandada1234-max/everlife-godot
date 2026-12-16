@@ -92,16 +92,16 @@
     {"id": "rapid", "t": 2, "max": 1, "n": "Rapid Bloom", "d": "Pulses come 0.1s faster.", "mod": {"every": -0.1}}
    ],
    "specs": [
-    {"id": "sacred", "n": "Sacred Bloom", "d": "Heals 15 per pulse and removes fire, frost and poison. 35 Mana.",
-     "set": {"heal": 15, "cleanse": 1, "cost": 35},
-     "m": [{"heal": 16}, {"radius_mult": 1.1}, {"heal": 18}],
-     "md": ["Heals 16.", "+10% radius.", "Heals 18."]},
-    {"id": "war", "n": "War Blossom", "d": "Heals 7; you and your summons inside get +8% damage and +6% attack speed.",
-     "set": {"heal": 7, "buff_dmg": 0.08, "buff_aspd": 0.06, "cost": 30},
+    {"id": "sacred", "n": "Sacred Bloom", "d": "Heals 20 per pulse and removes fire, frost and poison. 35 Mana.",
+     "set": {"heal": 20, "cleanse": 1, "cost": 35},
+     "m": [{"heal": 21}, {"radius_mult": 1.1}, {"heal": 23}],
+     "md": ["Heals 21.", "+10% radius.", "Heals 23."]},
+    {"id": "war", "n": "War Blossom", "d": "Heals 9; you and your summons inside get +8% damage and +6% attack speed.",
+     "set": {"heal": 9, "buff_dmg": 0.08, "buff_aspd": 0.06, "cost": 30},
      "m": [{"buff_dmg": 0.1}, {"buff_aspd": 0.08}, {"buff_dmg": 0.12}],
      "md": ["Damage bonus 10%.", "Attack speed bonus 8%.", "Damage bonus 12%."]},
     {"id": "overflow", "n": "Life Overflow", "d": "60% of wasted healing hurts enemies nearby (radius 90, at most 20 a pulse).",
-     "set": {"heal": 12, "over_pct": 0.6, "over_r": 90, "over_cap": 20},
+     "set": {"heal": 16, "over_pct": 0.6, "over_r": 90, "over_cap": 20},
      "m": [{"over_pct": 0.7}, {"over_r": 105}, {"over_pct": 0.8, "over_cap": 25}],
      "md": ["70% of wasted healing.", "Damage radius 105.", "80%, at most 25."]}
    ]

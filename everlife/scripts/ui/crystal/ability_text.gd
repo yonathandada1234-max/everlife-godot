@@ -213,7 +213,7 @@ static func _feid(s: PlayerState, id: String) -> String:
 			return out
 		"f_shield":
 			var st := FeidStats.shield(s)
-			var out := "Holds %d damage · up to %ss · " % [_rnd(st["hp"]), _num(st["dur"])]
+			var out := "Holds %d damage · %s Mana/s · " % [_rnd(st["hp"]), _num(st["upkeep"])]
 			out += "dome %d" % _rnd(st["radius"]) if st["dome"] else "width +%s" % _pc(AbilityTree.bonus(s.classes, id, "arc"))
 			if st["reflect"] > 0.0:
 				out += " · reflects %s" % _pc(st["reflect"])

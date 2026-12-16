@@ -9,9 +9,8 @@ var on := false
 var dir := Vector2.RIGHT
 var hp := 0.0
 var max_hp := 0.0
-# shares of a full wall and of a full hold: kept between raises, so lowering and raising never refills them
+# share of a full wall: kept between raises, so lowering and raising never refills it
 var _left := 1.0
-var _time := 1.0
 var _st: Dictionary = {}
 var _got := 0.0          # Energy Conversion: Mana returned in the current second
 var _got_at := 0.0
@@ -31,7 +30,7 @@ func raise() -> bool:
 	if on:
 		return false
 	var st := FeidStats.shield(feid.caster.state())
-	if _left < 0.15 or _time < 0.15:
+	if _left < 0.15:
 		feid.caster.info("f_shield")["nope"] = 0.35
 		return false
 	if not feid.caster.has_mana(st["open"]):
@@ -48,9 +47,6 @@ func raise() -> bool:
 	var aim: Dictionary = feid.caster.aim
 	dir = aim["dir"] if aim["on"] and aim["id"] == "f_shield" and aim["moved"] else feid.player.facing
 	Snd.play("ward")
-	var s := feid.caster.info("f_shield")
-	s["t"] = _time * float(st["dur"])
-	s["dur"] = st["dur"]
 	SpellFx.burst(feid.caster.world(), feid.player.global_position + Vector2(dir.x * 40.0, dir.y * 30.0), FeidPassives.COLORS, 10, 100.0, 30.0)
 	return true
 
@@ -58,10 +54,8 @@ func lower() -> void:
 	if not on:
 		return
 	_left = clampf(hp / max_hp, 0.0, 1.0)
-	_time = clampf(float(feid.caster.info("f_shield")["t"]) / float(_st["dur"]), 0.0, 1.0)
 	on = false
 	_fade = 0.3
-	feid.caster.info("f_shield")["t"] = 0.0
 
 func _break() -> void:
 	var at := feid.player.global_position + Vector2(dir.x * radius(), dir.y * radius() * TILT)
@@ -131,7 +125,6 @@ func _physics_process(dt: float) -> void:
 	if not on:
 		var back := float(GameData.of("abilities")["mana"]["shield_regen"]) * dt
 		_left = minf(1.0, _left + back)
-		_time = minf(1.0, _time + back)
 		return
 	if not feid.player.is_alive() or not feid.caster.state().classes.slots.values().has("f_shield") or feid.caster.state().classes.current != "feid":
 		lower()

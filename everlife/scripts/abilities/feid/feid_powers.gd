@@ -15,6 +15,7 @@ var clone_cast_at := 0.0          # the copies take turns: none casts before thi
 var _tk: Dictionary = {}           # Telekinesis numbers for the objects in the air (refreshed a few times a second)
 var _tk_at := 0.0
 var orbit_hits: Dictionary = {}   # enemy instance id -> when the orbiting objects may hit it again
+var trail: Array = []             # where the player walked while copies were out (they follow it round obstacles)
 
 var player: Player:
 	get:
@@ -81,6 +82,12 @@ func nearest(list: Array, from: Vector2, limit: float) -> Node:
 			bd = d
 			best = o
 	return best
+
+## Share of a blow the player is spared while Moving Void circles them (never above the 70% cap).
+func hole_guard() -> float:
+	if is_instance_valid(hole) and hole.follow == player and hole.active():
+		return minf(0.7, hole.dr)
+	return 0.0
 
 func cast(id: String, target: Dictionary) -> bool:
 	if not player.is_alive():
@@ -254,6 +261,7 @@ func clear() -> void:
 	for c in alive_clones():
 		c.unravel()
 	clones = []
+	trail.clear()
 	if is_instance_valid(hole):
 		hole.queue_free()
 	shield.lower()
@@ -269,6 +277,10 @@ func _physics_process(dt: float) -> void:
 	if DialogBox.is_open:
 		return
 	clock += dt
+	if not clones.is_empty() and (trail.is_empty() or AbilityWorld.dist(player.global_position, trail.back()) > 26.0):
+		trail.append(player.global_position)   # copies follow these round obstacles
+		if trail.size() > 45:
+			trail.pop_front()
 	# holding anything in the air costs a steady trickle of mana
 	if not floating.is_empty() and not held().is_empty():
 		var c: float = float(GameData.of("abilities")["mana"]["tk_hold"]) * dt

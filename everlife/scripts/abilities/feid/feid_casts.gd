@@ -50,6 +50,7 @@ static func hole(feid: FeidPowers, at: Vector2, owner: Node2D, power: float) -> 
 	h.boom_r = st["boom_r"]
 	if st["follow"]:
 		h.follow = owner
+		h.dr = st["dr"]
 		at = owner.global_position
 	h.position = at
 	feid.caster.world().add_child(h)

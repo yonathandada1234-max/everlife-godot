@@ -37,6 +37,15 @@ var _mv := 0.0
 var _age := 0.0
 var _target: Node = null
 var _step_k := 0
+# getting about (FeidCloneWalk)
+var way := Vector2.INF
+var nav_t := 0.0
+var side := 0.0
+var stuck_t := 0.0
+var stuck_from := Vector2.INF
+var _walking := false
+var ignore: Node = null     # a foe it could not reach, left alone for a moment
+var ignore_t := 0.0
 var _look := Node2D.new()
 
 func setup(st: Dictionary, i: int) -> void:
@@ -97,6 +106,9 @@ func _physics_process(dt: float) -> void:
 		return
 	t -= dt
 	_age += dt
+	ignore_t -= dt
+	if ignore_t <= 0.0:
+		ignore = null
 	if t <= 0.0 or hp <= 0.0:
 		unravel()
 		return
@@ -104,10 +116,9 @@ func _physics_process(dt: float) -> void:
 	var me := player.global_position
 	var from_player := AbilityWorld.dist(global_position, me)
 	if from_player > 700.0:
-		global_position = AbilityWorld.free_near(self, me, 46.0)
-		sparks(10)
+		FeidCloneWalk.warp(self)
 	if not is_instance_valid(_target) or _target.hp <= 0 or _target.status.under or AbilityWorld.dist(_target.global_position, global_position) > 400.0:
-		_target = feid.nearest(feid.foes().filter(func(o): return AbilityWorld.dist(o.global_position, me) < 480.0), global_position, 400.0 if react else 320.0)
+		_target = feid.nearest(feid.foes().filter(func(o): return o != ignore and AbilityWorld.dist(o.global_position, me) < 480.0), global_position, 400.0 if react else 320.0)
 	var sp := 195.0 * Stats.move_mult(feid.caster.state()) * (1.0 + speed)
 	var moving := false
 	if _target:
@@ -117,8 +128,9 @@ func _physics_process(dt: float) -> void:
 		if guardian:   # it stands on the player's side of the foe, between the two
 			var back := AbilityWorld.toward(goal, me)
 			goal += Vector2(back.x * 45.0, back.y * 45.0 * TILT)
-		if d > 56.0:
-			moving = _walk_to(goal, sp, dt)
+		_walking = d > (46.0 if _walking else 56.0)   # it closes right in before stopping, so the legs do not flicker
+		if _walking:
+			moving = FeidCloneWalk.toward(self, goal, sp, dt)
 		if atk <= 0.0:
 			facing = u
 			if absf(u.x) > 0.2:
@@ -130,14 +142,24 @@ func _physics_process(dt: float) -> void:
 			cd = float(ItemData.weapon(feid.caster.state().bag.weapon_id())["cd"]) / Stats.attack_speed_mult(feid.caster.state()) * (0.95 if react else 1.05)
 	else:
 		cd = maxf(cd - dt, 0.0)
-		if from_player > 80.0:
-			var side: float = (-30.0 if player.face_side > 0 else 30.0) + [0.0, -40.0, 40.0][index % 3]
-			var goal := me + Vector2(-player.facing.x * 46.0 + side, -player.facing.y * 30.0 * TILT + 10.0)
-			moving = _walk_to(goal, sp * 1.5 if from_player > 260.0 else sp, dt)
+		var beside: float = (-30.0 if player.face_side > 0 else 30.0) + [0.0, -40.0, 40.0][index % 3]
+		var goal := me + Vector2(-player.facing.x * 46.0 + beside, -player.facing.y * 30.0 * TILT + 10.0)
+		# sets off once left behind, then keeps pace until it is back in its place
+		var off := AbilityWorld.dist(goal, global_position)
+		_walking = off > (1.0 if _walking else 30.0)
+		if _walking:
+			var pace := maxf(sp * 1.5 if from_player > 260.0 else sp, player.velocity.length() * 1.15)
+			moving = FeidCloneWalk.toward(self, goal, pace, dt)
 			if absf(goal.x - global_position.x) > 4.0:
 				fs = 1.0 if goal.x > global_position.x else -1.0
 				facing = Vector2(fs, 0)
 	FeidCloneCaster.tick(self, _target, dt)
+	if _walking:
+		FeidCloneWalk.watch(self, dt)
+	else:
+		stuck_t = 0.0
+		stuck_from = global_position
+	FeidCloneWalk.spread(self, 24.0, dt)
 	if moving:
 		walk += dt * 12.0
 		if int(floor(walk / PI)) != _step_k:
@@ -156,22 +178,6 @@ func _physics_process(dt: float) -> void:
 	if (Engine.get_physics_frames() + index) % 2 == 0 and ViewUtil.near_view(self, global_position, 80.0):
 		_look.queue_redraw()
 		queue_redraw()
-
-## Straight toward the goal, turning aside round obstacles; jumps to the player if completely stuck.
-func _walk_to(goal: Vector2, sp: float, dt: float) -> bool:
-	var v := Vector2(goal.x - global_position.x, (goal.y - global_position.y) / TILT)
-	if v.length() < 6.0:
-		return false
-	var st := minf(v.length(), sp * dt)
-	var u := v.normalized()
-	for r in [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]:
-		var w := u.rotated(r)
-		var q := global_position + Vector2(w.x * st, w.y * st * TILT)
-		if not AbilityWorld.blocked(self, q):
-			global_position = q
-			return true
-	global_position = AbilityWorld.free_near(self, feid.player.global_position, 46.0)
-	return false
 
 func _punch() -> void:
 	var held: String = feid.caster.state().bag.weapon_id()

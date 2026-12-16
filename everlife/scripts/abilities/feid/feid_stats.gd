@@ -55,11 +55,11 @@ static func shield(s: PlayerState) -> Dictionary:
 	return {
 		"spec": sp, "dome": dome,
 		"hp": _v(s, "f_shield", "hp", base("shield", "hp")) * (1.0 + _b(s, "f_shield", "hp")),
-		"dur": base("shield", "dur") + _b(s, "f_shield", "dur"),
+		"clone_dur": base("shield", "clone_dur"),   # a copy's own wall; the player's lasts while there is Mana
 		"arc": 4.0 if dome else base("shield", "arc") * (1.0 + _b(s, "f_shield", "arc")),   # a dome: past PI, so no side is open
 		"radius": _v(s, "f_shield", "radius", base("shield", "rad")) * (1.0 + (_b(s, "f_shield", "arc") if dome else 0.0)),   # Coverage widens the dome
 		"open": _v(s, "f_shield", "open", base("shield", "open")) * cheap,
-		"upkeep": _v(s, "f_shield", "cost", float(GameData.of("abilities")["mana_cost"]["f_shield"])) * cheap,
+		"upkeep": _v(s, "f_shield", "cost", float(GameData.of("abilities")["mana_cost"]["f_shield"])) * cheap * (1.0 + _b(s, "f_shield", "upkeep")),
 		"proj": _b(s, "f_shield", "proj"),
 		"reflect": _v(s, "f_shield", "reflect"), "convert": _v(s, "f_shield", "convert"), "convert_cap": _v(s, "f_shield", "convert_cap"),
 	}
@@ -84,6 +84,7 @@ static func hole(s: PlayerState) -> Dictionary:
 		"pull": _v(s, "f_hole", "pull", 1.0) * (1.0 + _b(s, "f_hole", "pull")),
 		"level": int(_v(s, "f_hole", "lv")),   # which sizes it drags (see FeidPowers.movable)
 		"follow": _v(s, "f_hole", "follow") > 0.0,
+		"dr": _v(s, "f_hole", "dr"),
 		"boom": _v(s, "f_hole", "boom") * mag(s, base("hole", "mag")), "boom_r": _v(s, "f_hole", "boom_r") * (1.0 + _b(s, "f_hole", "radius")),
 	}
 
