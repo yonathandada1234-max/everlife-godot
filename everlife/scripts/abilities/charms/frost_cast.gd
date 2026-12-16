@@ -15,7 +15,7 @@ static func cast(p: Player, dir: Vector2) -> void:
 	p.facing = d
 	if absf(d.x) > 0.2:
 		p.face_side = 1.0 if d.x > 0.0 else -1.0
-	Snd.play("icex", p.global_position)
+	Snd.play(ItemData.gear("frostc")["cast_sound"], p.global_position)
 	ScreenFx.shake(4.0)
 	var w := p.get_parent()
 	var cone := FrostCast.new()

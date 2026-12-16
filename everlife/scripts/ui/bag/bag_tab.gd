@@ -165,7 +165,7 @@ func _build_grid(right: VBoxContainer, px: float) -> void:
 		if id in bag.quick:
 			BagUI.badge(self, b, "Q", Vector2(4, 0))
 		if bag.fresh.has(id):
-			BagUI.dot(b, Vector2(px - 9, -4))
+			BagUI.dot(b, Vector2(px - 15, 3))   # inside the slot: the scrolling page cuts off what sticks out
 		grid.add_child(b)
 	for i in range(ids.size(), maxi(18, int(ceilf(ids.size() / 6.0)) * 6)):
 		grid.add_child(BagUI.tile(px, "", false, Callable(), true))

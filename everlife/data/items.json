@@ -113,6 +113,7 @@
    "rng": "Long"
   },
   "frostc": {
+   "cast_sound": "icex",
    "n": "Frost Charm",
    "slot": "active",
    "d": "A shard of ice that never melts, left behind by the Yeti Warlord. Hold to aim, release to cast. Whatever it strikes is locked in ice. The strongest only slow down.",
