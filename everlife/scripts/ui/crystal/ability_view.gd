@@ -62,7 +62,7 @@ static func _info(s: ClassScreen) -> PanelContainer:
 	v.add_child(CrystalUI.label(A["n"], U * 5.4, CrystalUI.INK, true, true))
 	var chips := HFlowContainer.new()
 	v.add_child(chips)
-	var texts: Array = ["%s · %s" % [c["n"], "Active" if A["ty"] == "active" else "Passive"]] + A["chips"]
+	var texts: Array = ["%s · %s" % [c["n"], "Active" if A["ty"] == "active" else "Passive"]] + AbilityText.chips(s.state(), id)
 	for i in texts.size():
 		var chip := PanelContainer.new()
 		chip.add_theme_stylebox_override("panel", CrystalUI.box(Color("f6d7a6") if i == 0 else Color("c9dbd3"), CrystalUI.INK, 1, 20, 20, 4))
@@ -71,6 +71,13 @@ static func _info(s: ClassScreen) -> PanelContainer:
 	v.add_child(CrystalUI.label(A["d"], U * 3.4, CrystalUI.INK, false, true))
 	if learned:
 		v.add_child(CrystalUI.label("Now: " + AbilityText.now(s.state(), id), U * 3.1, Color("3f6f2a"), false, true))
+	var sp := AbilityTree.spec(cs, id)
+	if not sp.is_empty():
+		var line := CrystalUI.row()
+		line.add_child(CrystalUI.image("spec_%s_%s" % [id, sp["id"]], U * 8))
+		line.add_child(CrystalUI.label("%s · Mastery %d / 3" % [sp["n"], ClassRules.rank(cs, id, sp["id"] + "_m")], U * 3.4, CrystalUI.INK, false, true))
+		line.get_child(1).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_child(line)
 	v.add_child(CrystalUI.label("Upgrade points: %d" % d["pts"], U * 3.5, Color("3f6f2a") if d["pts"] > 0 else Color(CrystalUI.INK, 0.75)))
 	var pinned := CrystalUI.column(int(U * 0.6))   # never scrolls away
 	outer.add_child(pinned)

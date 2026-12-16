@@ -110,7 +110,11 @@ func _row(cs: ClassState, id: String, u: float) -> Control:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t.add_theme_constant_override("separation", 0)
 	h.add_child(t)
+	var sp := AbilityTree.spec(cs, id)
 	t.add_child(BagUI.label(self, A["n"], 3.6))
+	if not sp.is_empty():
+		t.add_child(BagUI.label(self, sp["n"], 2.8, Color("3f6f2a")))
+		h.get_child(0).texture = CrystalUI.icon("spec_%s_%s" % [id, sp["id"]])
 	t.add_child(BagUI.paragraph(self, AbilityText.now(screen.player.state, id), 2.5, Color(MenuStyle.INK, 0.7)))
 	h.add_child(BagUI.button(self, "Remove" if worn else "Equip", 3.4, func() -> void:
 		ClassRules.equip(screen.player, id)
@@ -137,7 +141,7 @@ func _info(cs: ClassState, id: String) -> Control:
 	var chips := HFlowContainer.new()
 	names.add_child(chips)
 	chips.add_child(BagUI.chip(self, "%s · %s" % [ClassRules.class_def(A["cls"])["n"], "Active" if A["ty"] == "active" else "Passive"], "m"))
-	for c in A["chips"]:
+	for c in AbilityText.chips(screen.player.state, id):
 		chips.add_child(BagUI.chip(self, c, "d"))
 	v.add_child(BagUI.paragraph(self, A["d"], 3.3))
 	v.add_child(BagUI.paragraph(self, "Now: " + AbilityText.now(screen.player.state, id), 3.1, Color("3f6f2a")))
@@ -145,7 +149,8 @@ func _info(cs: ClassState, id: String) -> Control:
 	for q in AbilityTree.nodes(id):
 		var r := ClassRules.rank(cs, id, q["id"])
 		if r > 0:
-			ups += "%s  %s%s\n%s\n" % [q["n"], "●".repeat(r), "○".repeat(int(q["max"]) - r), q["d"]]
+			var what: String = " ".join(q["ranks"].slice(0, r)) if q.has("ranks") else q["d"]
+			ups += "%s  %s%s\n%s\n" % [q["n"], "●".repeat(r), "○".repeat(int(q["max"]) - r), what]
 	if ups == "":
 		v.add_child(BagUI.paragraph(self, "No upgrades yet. Spend points at the Crystal in your cabin.", 3.0, Color(MenuStyle.INK, 0.65)))
 	else:

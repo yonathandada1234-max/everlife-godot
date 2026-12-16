@@ -20,6 +20,12 @@ static func mana_cost(s: PlayerState, id: String) -> int:
 		c *= 1.0 - float(d["mana"]["clone_eff"]) * _r(s, "f_clone", "rec")
 	return maxi(0, int(roundf(c)))
 
+## The ability's chips with the real Mana price (specializations and upgrades change it).
+static func chips(s: PlayerState, id: String) -> Array:
+	if not id.begins_with("d_"):
+		return ClassRules.ability(id)["chips"]
+	return ClassRules.ability(id)["chips"].map(func(c): return "Mana · %d" % mana_cost(s, id) if c.begins_with("Mana ·") else c)
+
 static func cost_text(s: PlayerState, id: String) -> String:
 	var A := ClassRules.ability(id)
 	if A["ty"] != "active" or A.get("phys", false):
@@ -50,6 +56,19 @@ static func now(s: PlayerState, id: String) -> String:
 	if cost == "" or id == "f_clone":
 		return t
 	return cost + (" · " + t if t != "" else "")
+
+## The "Now:" summary as it would read with one more rank of a node.
+static func after(s: PlayerState, id: String, node: String) -> String:
+	var n: Dictionary = s.classes.of_class(ClassRules.ability(id)["cls"])["n"]
+	var key := id + "." + node
+	var had: Variant = n.get(key)
+	n[key] = int(n.get(key, 0)) + 1
+	var text := now(s, id)
+	if had == null:
+		n.erase(key)
+	else:
+		n[key] = had
+	return text
 
 static func _druid(s: PlayerState, id: String) -> String:
 	match id:
