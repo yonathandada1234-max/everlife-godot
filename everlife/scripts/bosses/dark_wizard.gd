@@ -149,6 +149,8 @@ func _physics_process(dt: float) -> void:
 	for q in players:
 		if _dist_to(q.global_position) < _dist_to(p.global_position):
 			p = q
+	if st == "fight":   # in the fight he aims at whoever is closest, summons included (only a player starts it)
+		p = Allies.pick(get_tree(), global_position, p, Allies.BOSS_REACH, false)
 	var vel: Vector2 = (p.global_position - _prev[p]) / dt if _prev.has(p) and dt > 0.0 else Vector2.ZERO
 	_prev[p] = p.global_position
 	var v := Vector2(p.global_position.x - global_position.x, (p.global_position.y - global_position.y) / TILT)

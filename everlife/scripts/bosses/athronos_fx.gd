@@ -33,6 +33,12 @@ class Flame extends Node2D:
 				if p.inv <= 0.0:
 					p.take_damage(Vector2.ZERO, 0.0, 0.6)
 				Afflictions.of(p).ignite(2.5)
+		if Engine.get_physics_frames() % 6 != 0:
+			return
+		for a in Allies.living(get_tree()):   # summons burn too, once a second like the player
+			if Vector2(a.global_position.x - global_position.x, (a.global_position.y - global_position.y) / TILT).length() < r and FeidPassives.now_s() >= float(a.get_meta("burn_at", 0.0)):
+				a.set_meta("burn_at", FeidPassives.now_s() + 1.0)
+				Allies.hurt(a, Vector2.ZERO, 0.6)
 
 	func _process(_dt: float) -> void:
 		if (Engine.get_process_frames() + get_index()) % 2 == 0:   # flicker at half rate
@@ -210,7 +216,7 @@ func _draw_ground() -> void:
 			_ground.draw_line(Vector2.ZERO, Vector2(o.reach_len, 0), edge, 1.5)
 		_ground.draw_set_transform(Vector2.ZERO)
 	elif o.st == "tw":
-		var p := o.nearest_player()
+		var p: Node2D = o._boss_t if o.on and is_instance_valid(o._boss_t) else o.nearest_player()   # where the bomb will land
 		if p:
 			_circle(p.global_position, 95.0, Color(0, 0, 0, 0), Color(190 / 255.0, 140 / 255.0, 1.0, 0.5), true)
 	if o.st == "hov" or o.st == "dive":

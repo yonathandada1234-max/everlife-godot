@@ -108,6 +108,10 @@ func _bn_target() -> Node2D:
 func _hurt(q: Node2D, dir: Vector2, knock: float, n_mult: float, flat: float) -> void:
 	if q.has_method("take_damage"):
 		q.take_damage(dir, knock, n_mult)
+		var wide := knock > 30.0   # the same reach catches the summons beside the player
+		Allies.hurt_area(get_tree(), global_position, func(at):
+			var v := Vector2(at.x - global_position.x, (at.y - global_position.y) / TILT)
+			return (v.length() < 108.0 and absf(angle_difference(v.angle(), atan2(ay, ax))) < 0.95) if wide else v.length() < 40.0, 1.6 if wide else 1.4)
 	elif q.has_method("hit_by_bandit"):
 		q.hit_by_bandit(flat, dir, self)
 	elif q.is_in_group("allies"):   # web bnHitAlly: a hostile bandit's blow also catches whoever stands in it

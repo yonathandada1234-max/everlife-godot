@@ -42,6 +42,7 @@ func _burst() -> void:
 				HitFx.forget(o)
 		return
 	Snd.play("icex" if kind == "frost" else "fimp", global_position)
+	Allies.hurt_area(get_tree(), global_position, func(at): return Vector2(at.x - global_position.x, (at.y - global_position.y) / TILT).length() < R, 0.8 if kind == "frost" else 0.6)
 	for p in get_tree().get_nodes_in_group("players"):
 		var v := Vector2(p.global_position.x - global_position.x, (p.global_position.y - global_position.y) / TILT)
 		if p.state.hp > 0 and v.length() < R:

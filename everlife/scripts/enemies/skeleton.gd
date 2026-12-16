@@ -97,8 +97,17 @@ func _steer(dx: float, dy: float, d: float) -> Vector3:
 	var l := maxf(sqrt(mx * mx + my * my), 0.0001)
 	return Vector3(mx / l, my / l, mv)
 
+## Whoever stands in the red cone is struck.
+func _in_swing(at: Vector2) -> bool:
+	var v := Vector2(at.x - global_position.x, (at.y - global_position.y) / TILT)
+	return v.length() < HIT_RANGE and absf(angle_difference(v.angle(), atan2(ay, ax))) < 1.2
+
 func _swing_hit() -> void:
 	var q := target
+	# the summons standing in the swing are hit too, whoever it was aimed at
+	for a in Allies.living(get_tree()):
+		if a != q and _in_swing(a.global_position):
+			Allies.hurt(a, AbilityWorld.toward(global_position, a.global_position), dmm)
 	if q == null or not is_instance_valid(q):
 		return
 	var ddx := q.global_position.x - global_position.x
