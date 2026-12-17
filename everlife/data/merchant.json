@@ -1,0 +1,17 @@
+{
+ "name": "Old Merchant",
+ "arrive_hour": 20.0,
+ "leave_hour": 4.5,
+ "fall_time": 2.6,
+ "rise_time": 2.0,
+ "spot": [380, 90],
+ "offers_per_visit": 3,
+ "offers": [
+  { "id": "bones", "icon": "luz", "give": "luz", "count": 20, "price": 5, "n": "Luz Bones ×20", "info": "Twenty ordinary Luz bones, all in one bundle" },
+  { "id": "chill", "icon": "fs_chill1", "stone": "chill", "price": 40, "n": "Chill Stone", "info": "Weapon enchantment · builds up cold and freezes enemies" },
+  { "id": "parrow", "icon": "parrow", "give": "parrow", "count": 1, "once": true, "price": 25, "n": "Poison Arrows", "info": "Never run out · softer hit, poison that grows worse every second" },
+  { "id": "warrow", "icon": "warrow", "give": "warrow", "count": 1, "once": true, "price": 30, "n": "Wine Arrows", "info": "Never run out · softer hit, enough of them make a foe drunk" }
+ ],
+ "greeting": ["Shishishi... You look just like your grandfather! Hihihihi!", "I’ve got a few gifts for you, if you’d like..."],
+ "shop_line": "“Hihihi! Take a look, take a look!”"
+}

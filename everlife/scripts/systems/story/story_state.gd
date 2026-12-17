@@ -38,10 +38,11 @@ extends Resource
 @export var cabin_opened := false
 @export var frost_hint := false     # the bear sent you to Frostmore
 @export var hat_given := false
+@export var merchant: Dictionary = {}   # the night merchant's visit and what is left of it (see MerchantData)
 
 const KEYS := ["quest", "tom_met", "tom_stone", "bone_done", "crown_taken",
 	"clock", "deer_state", "deer_seen", "deer_sit", "deer_sorry", "deer_asked_again", "deer_compass",
-	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen", "mermaid_done", "bed", "gate_fire", "gate_open", "tomb_done", "wizard_done", "reaper_dead", "reaper_twice", "stranger_met", "giant_gone", "yeti_boss_dead", "granny_st", "life_found", "renew_period", "journal", "cabin_opened", "frost_hint", "hat_given"]
+	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen", "mermaid_done", "bed", "gate_fire", "gate_open", "tomb_done", "wizard_done", "reaper_dead", "reaper_twice", "stranger_met", "giant_gone", "yeti_boss_dead", "granny_st", "life_found", "renew_period", "journal", "cabin_opened", "frost_hint", "hat_given", "merchant"]
 
 func to_dict() -> Dictionary:
 	var d := {}

@@ -25,7 +25,7 @@ static func shoot(p: Node, aim: float, is_fire: bool, mult: float) -> void:
 	q.life = (0.85 if is_fire else 0.75) + (mult - 1.0) * 0.25
 	q.position = p.global_position + Vector2(cos(aim) * 18.0, sin(aim) * 18.0 * TILT)
 	if not is_fire and p.state.bag.weapon_id() == "bow":
-		q.ammo = Ammo.use(p)
+		q.ammo = Ammo.loosed(p)
 	Snd.play("fire" if is_fire else "bow", p.global_position)
 	p.get_parent().add_child(q)
 

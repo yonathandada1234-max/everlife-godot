@@ -46,9 +46,6 @@ func _ready() -> void:
 	var quick := QuickButtons.new()
 	quick.player = player
 	add_child(quick)
-	var ammo := AmmoButton.new()
-	ammo.player = player
-	add_child(ammo)
 	var ab := AbilityButtons.new()
 	ab.player = player
 	add_child(ab)

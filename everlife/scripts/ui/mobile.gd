@@ -54,7 +54,6 @@ static func spot(id: String, s: Vector2) -> Variant:
 	match id:
 		"joy": return Vector2(m + 70 * k, s.y - m - 70 * k)
 		"atk": return atk
-		"ammo": return atk + Vector2(9 * k, -111 * k - 48)
 		"dash": return dash
 		"lock": return Vector2(atk.x + 9 * k, atk.y - 57 * k - 24)
 		"ab0": return ab0

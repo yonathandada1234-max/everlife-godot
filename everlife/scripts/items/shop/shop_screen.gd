@@ -2,6 +2,7 @@ class_name ShopScreen
 extends Control
 ## The shop panel (web #shop). The game is paused while it is open.
 
+var _vendor: GDScript = ShopData   # ShopData (Bambi) or MerchantData
 var _player: Node
 var _story: StoryState
 var _message := ""
@@ -15,18 +16,21 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
-func open(player: Node, story: StoryState) -> void:
+func open(player: Node, story: StoryState, vendor: GDScript = ShopData) -> void:
+	if vendor != _vendor:
+		_greeted = -1.0e9
+	_vendor = vendor
 	_player = player
 	_story = story
 	_message = ""
-	ShopData.restock(story)
+	_vendor.restock(story)
 	visible = true
 	get_tree().paused = true
 	_render()
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _greeted > 90.0:   # web: the greeting at most every 90 s
 		_greeted = now
-		_speak(ShopData.db()["default_message"])
+		_speak(_vendor.greeting())
 
 func close() -> void:
 	Snd.voice.stop()
@@ -38,7 +42,8 @@ func close() -> void:
 ## Bambi's voice goes on while the game is paused.
 func _speak(text: String) -> void:
 	Snd.voice.process_mode = Node.PROCESS_MODE_ALWAYS
-	Snd.say("Bambi", text)
+	if _vendor == ShopData:   # only Bambi has a recorded voice
+		Snd.say("Bambi", text)
 
 func _input(e: InputEvent) -> void:
 	if visible and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
@@ -46,7 +51,7 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _buy(row: Dictionary) -> void:
-	_message = ShopData.buy(_player, _story, row)
+	_message = _vendor.buy(_player, _story, row)
 	Snd.play("click")
 	_render()
 	_speak(_message)
@@ -81,13 +86,13 @@ func _render() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", int(u * 2))
 	root.add_child(head)
-	var title := BagUI.label(self, "Bambi’s Shop", 5.5)
+	var title := BagUI.label(self, _vendor.title(), 5.5)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	head.add_child(_icon("luz", u * 6))
 	head.add_child(BagUI.label(self, str(_player.state.bag.count("luz")), 4.6))
 	head.add_child(BagUI.close_button(self, close))
-	var msg := BagUI.label(self, _message if _message != "" else String(ShopData.db()["default_message"]), 3.4)
+	var msg := BagUI.label(self, _message if _message != "" else _vendor.greeting(), 3.4)
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(msg)
 	var scroll := ScrollContainer.new()
@@ -98,7 +103,7 @@ func _render() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", int(u))
 	scroll.add_child(list)
-	for row in ShopData.rows(_player, _story):
+	for row in _vendor.rows(_player, _story):
 		list.add_child(_row(row, u))
 	TouchPass.apply(list)
 
@@ -109,7 +114,7 @@ func _row(row: Dictionary, u: float) -> Control:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", int(u * 3))
 	box.add_child(line)
-	line.add_child(_icon(row["id"], u * 11))
+	line.add_child(_icon(row.get("icon", row["id"]), u * 11))
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 0)

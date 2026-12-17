@@ -88,6 +88,8 @@ func _build_character(left: VBoxContainer) -> void:
 	wrap.add_child(eq)
 	var w := bag.weapon_id()
 	var worn := w if w != "" else "fists"
+	if w == "bow":
+		eq.add_child(_arrow_button())
 	eq.add_child(_slot("Weapon", worn, ItemData.title(worn), "Attack %d" % int(roundf(_weapon_attack(w))), 5.0, selected == worn))
 	var sum := HBoxContainer.new()
 	sum.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -97,6 +99,22 @@ func _build_character(left: VBoxContainer) -> void:
 	var attack := int(roundf((Stats.weapon_damage(st) + screen.player.abilities.feid.passives.infusion()) * screen.player.abilities.feid.passives.empower()))
 	for t in ["Health %d/%d" % [int(ceilf(maxf(0.0, st.hp))), int(st.max_hp)], "Mana %d/%d" % [int(st.mana), Stats.max_mana(st)], "Attack %d" % attack, "Armor %d" % bag.armor()]:
 		sum.add_child(BagUI.label(self, t, 3.8))
+
+## Above the bow: which arrows it looses. A tap moves to the next kind you have.
+func _arrow_button() -> Control:
+	var u := BagUI.u(self)
+	var id := Ammo.loosed(screen.player)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	var b := BagUI.tile(u * 9, "arrow" if id == "" else id, false, func() -> void:
+		Ammo.next(screen.player)
+		screen.render())
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(b)
+	var l := BagUI.label(self, "Normal Arrows" if id == "" else ItemData.title(id), 2.7)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(l)
+	return v
 
 func _slot(kind: String, id: String, title: String, sub: String, icon_u: float, sel: bool) -> Control:
 	var u := BagUI.u(self)
@@ -160,7 +178,7 @@ func _build_grid(right: VBoxContainer, px: float) -> void:
 		var b := BagUI.tile(px, icon_id, selected == id, tap.bind(id))
 		if FeidStones.in_weapon(screen.player.state, id) != "":
 			_stone_mark(b, FeidStones.in_weapon(screen.player.state, id))
-		if bag.count(id) > 0:
+		if bag.count(id) > 0 and not Ammo.data().has(id):   # special arrows are not counted
 			BagUI.count_badge(self, b, bag.count(id), px)
 		if id in bag.quick:
 			BagUI.badge(self, b, "Q", Vector2(4, 0))
@@ -299,9 +317,10 @@ func _build_detail(right: VBoxContainer) -> void:
 		var db := ItemData.db()
 		var m: Dictionary = db["materials"][id] if db["materials"].has(id) else db["misc"][id]
 		chip.call(m.get("tag", m.get("chip", "")), "m")
-		chip.call("You have %d" % bag.count(id))
 		text = m["d"]
-		buttons.add_child(BagUI.button(self, "Drop", 5.0, drop, BagUI.FILL))
+		if not Ammo.data().has(id):   # special arrows are yours for good
+			chip.call("You have %d" % bag.count(id))
+			buttons.add_child(BagUI.button(self, "Drop", 5.0, drop, BagUI.FILL))
 	v.add_child(buttons)   # right under the title, so Equip / Drop are always in reach
 	v.add_child(BagUI.paragraph(self, text, 3.6))
 	var gem := FeidStones.in_weapon(screen.player.state, id)

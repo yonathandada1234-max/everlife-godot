@@ -5,6 +5,15 @@ extends RefCounted
 static func db() -> Dictionary:
 	return GameData.of("shop")
 
+static func title() -> String:
+	return "Bambi’s Shop"
+
+static func greeting() -> String:
+	return String(db()["default_message"])
+
+static func speaker() -> String:
+	return "Bambi"
+
 static func price(id: String) -> int:
 	for r in db()["rows"]:
 		if r["id"] == id:

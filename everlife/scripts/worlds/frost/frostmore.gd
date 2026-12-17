@@ -64,6 +64,9 @@ func _people() -> void:
 	watch.giant = giant
 	add_child(watch)
 	watch.reset.call_deferred()
+	var merchant := Merchant.new()
+	merchant.world = world
+	world.actors.add_child(merchant)
 	var marks := FrostMarks.new()
 	add_child(marks)
 	for q in FrostLayout.data()["yetis"]:
