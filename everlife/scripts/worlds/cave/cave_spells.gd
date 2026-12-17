@@ -17,9 +17,14 @@ func _ready() -> void:
 	_ground.draw.connect(_draw_marks)
 	_sky.draw.connect(_draw_bolts)
 
+var _was := false
+
 func _process(_dt: float) -> void:
-	_ground.queue_redraw()
-	_sky.queue_redraw()
+	var on: bool = not (cave.marks.is_empty() and cave.bolts.is_empty())
+	if on or _was:
+		_ground.queue_redraw()
+		_sky.queue_redraw()
+	_was = on
 
 func _dashed_ring(r: float, col: Color, width: float, dash: float, gap: float) -> void:
 	var n := maxi(4, int(TAU * r / (dash + gap)))

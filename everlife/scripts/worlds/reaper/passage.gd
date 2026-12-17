@@ -97,9 +97,19 @@ func _physics_process(dt: float) -> void:
 			_rev.erase(p)
 			_revive(p)
 
+var _was := false
+
+## Painted only while a ring or a fade is showing.
 func _process(_dt: float) -> void:
-	queue_redraw()
-	_screen.queue_redraw()
+	var on := not (_arrive.is_empty() and _rev.is_empty() and _gold.is_empty() and _black.is_empty())
+	if not on:
+		for p in get_tree().get_nodes_in_group("players"):
+			if p.state.hp <= 0:
+				on = true
+	if on or _was:
+		queue_redraw()
+		_screen.queue_redraw()
+	_was = on
 
 func _ring(at: Vector2, r: float, col: Color, w: float, segs := 48) -> void:
 	_batch.draw_set_transform(at, 0, Vector2(1, TILT * 0.62))

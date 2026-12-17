@@ -65,9 +65,14 @@ func sober() -> void:
 	chill_t = 0.0
 
 ## Web icD(): returns the enemy's time step (0 while rooted, .35 while slowed). Poison runs on real time.
+## The last frame any creature wore a cold or wine mark (FrostMarks only paints then).
+static var marked := -10
+
 func tick(e: EnemyBase, dt: float) -> float:
 	if under:
 		return 0.0
+	if frz_t > 0.0 or slow_t > 0.0 or drunk_t > 0.0:
+		marked = Engine.get_process_frames()
 	_poison(e, dt)
 	_venom_tick(e, dt)
 	_fade_meters(dt)
@@ -97,6 +102,8 @@ func _thaw(e: Node2D) -> void:
 
 ## For creatures that are not EnemyBase: the time left to them while frozen or slowed.
 func cold_dt(e: Node2D, dt: float) -> float:
+	if frz_t > 0.0 or slow_t > 0.0:
+		marked = Engine.get_process_frames()
 	if frz_t > 0.0:
 		frz_t -= dt
 		if frz_t <= 0.0:

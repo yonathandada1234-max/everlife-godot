@@ -37,8 +37,13 @@ func _physics_process(_dt: float) -> void:
 		_dark.position = p.global_position + Vector2(0, -30)
 		_dark.scale = Vector2.ONE * (r * 2.0 / 128.0)
 
+var _was := false
+
 func _process(_dt: float) -> void:
-	queue_redraw()
+	var on: bool = tomb.event_time() > 1.8
+	if on or _was:
+		queue_redraw()
+	_was = on
 
 func _light(at: Vector2, r: float, col: Color) -> void:
 	for i in 6:

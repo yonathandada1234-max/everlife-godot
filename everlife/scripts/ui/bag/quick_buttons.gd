@@ -37,8 +37,19 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if player and e.pressed and not e.echo and (e.physical_keycode == KEY_1 or e.physical_keycode == KEY_2):
 		ItemActions.use_quick(player, 0 if e.physical_keycode == KEY_1 else 1)
 
+var _shown := ""
+
+## Painted again only when the quick items or their counts change (and twice a second, to be safe).
 func _process(_dt: float) -> void:
-	queue_redraw()
+	if player == null:
+		return
+	var bag: Inventory = player.state.bag
+	var a: Variant = bag.quick[0]
+	var b: Variant = bag.quick[1]
+	var now := "%s%d%s%d" % [a, bag.count(a) if a != null else 0, b, bag.count(b) if b != null else 0] if Engine.get_process_frames() % 6 == 0 else _shown
+	if now != _shown or Engine.get_process_frames() % 30 == 0:
+		_shown = now
+		queue_redraw()
 
 func _paint() -> void:
 	if player == null:

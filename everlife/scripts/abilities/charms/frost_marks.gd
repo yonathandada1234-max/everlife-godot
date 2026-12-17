@@ -7,8 +7,10 @@ func _ready() -> void:
 	z_index = 25
 	top_level = true
 
+## Painted only while some creature is marked, and once more to clear the last mark.
 func _process(_dt: float) -> void:
-	queue_redraw()
+	if Engine.get_process_frames() - EnemyStatus.marked <= 3:
+		queue_redraw()
 
 var _batch: Object = self
 
@@ -20,15 +22,21 @@ func _draw() -> void:
 
 func _paint() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
-	for o in AbilityWorld.foes(get_tree()) + get_tree().get_nodes_in_group("animals"):
-		if o.hp <= 0 or not o.visible:
-			continue
-		if o.status.frz_t > 0.0:
-			_block(o, t)
-		elif o.status.slow_t > 0.0:
-			_ring(o, t)
-		if o.status.drunk_t > 0.0:
-			_bubbles(o, t)
+	if Engine.get_process_frames() - EnemyStatus.marked > 3:
+		return
+	for group in ["enemies", "animals"]:
+		for o in get_tree().get_nodes_in_group(group):
+			_marks(o, t)
+
+func _marks(o: Node2D, t: float) -> void:
+	if o.hp <= 0 or not o.visible or o.status.under or (o is Bandit and not o.hostile):
+		return
+	if o.status.frz_t > 0.0:
+		_block(o, t)
+	elif o.status.slow_t > 0.0:
+		_ring(o, t)
+	if o.status.drunk_t > 0.0:
+		_bubbles(o, t)
 
 func _block(o: Node2D, t: float) -> void:
 	var left: float = o.status.frz_t
