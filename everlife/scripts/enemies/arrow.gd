@@ -73,6 +73,8 @@ func _physics_process(dt: float) -> void:
 				dead = true
 				break
 	if dead:
+		if life <= 0.0 and not fiery:   # flew its whole range: it drops and sticks in the ground
+			StuckArrows.drop(self, position + Vector2(0, 20), vel, INK)
 		queue_free()
 	queue_redraw()
 

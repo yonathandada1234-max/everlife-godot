@@ -1,5 +1,6 @@
 {
  "max_particles": 160,
+ "stuck_arrows": { "max": 30, "fall": 0.18, "stay": 4.0, "fade": 0.7 },
  "poison": { "colors": ["#9dff5a", "#c8ff8a", "#46c42e"], "count": 8, "speed": 75, "lift": 130, "life": 0.55, "size": 3.4,
              "tint": "#7fe060", "tint_time": 0.22 },
  "chill": { "colors": ["#ffffff", "#dff3fa", "#9fd6ef"], "count": 6, "speed": 90, "lift": 110, "life": 0.45, "size": 2.4,

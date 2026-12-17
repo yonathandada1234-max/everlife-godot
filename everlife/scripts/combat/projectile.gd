@@ -49,6 +49,8 @@ func _physics_process(dt: float) -> void:
 			dead = true
 			_strike(hit)
 	if dead:
+		if not fire and hit == null and life <= 0.0:   # flew its whole range: it drops and sticks in the ground
+			StuckArrows.drop(self, position, vel, _tip())
 		if fire and charge_mult >= 1.2:
 			Blast.explode(self, hit)
 		elif fire:
@@ -124,6 +126,9 @@ func _strike(o: Node) -> void:
 	if fire:
 		Burning.ignite(o, p)
 
+func _tip() -> Color:
+	return Color("8ed04a" if ammo == "parrow" else ("b0396a" if ammo == "warrow" else "cfd2d0"))
+
 var _batch: Object = self
 
 func _draw() -> void:
@@ -139,7 +144,7 @@ func _paint() -> void:
 		_batch.draw_set_transform(Vector2(0, -20), vel.angle(), Vector2.ONE)
 		_batch.draw_line(Vector2(-15, 0), Vector2(9, 0), INK, 4.0)
 		_batch.draw_line(Vector2(-15, 0), Vector2(9, 0), Color("d9c9a0"), 2.0)
-		SkelArt.poly(_batch, [[9, -4], [17, 0], [9, 4]], Color("8ed04a" if ammo == "parrow" else ("b0396a" if ammo == "warrow" else "cfd2d0")))
+		SkelArt.poly(_batch, [[9, -4], [17, 0], [9, 4]], _tip())
 		_batch.draw_line(Vector2(-15, 0), Vector2(-19, -4), Color("c4553d"), 2.4)
 		_batch.draw_line(Vector2(-15, 0), Vector2(-19, 4), Color("c4553d"), 2.4)
 		return
