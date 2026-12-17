@@ -10,6 +10,7 @@ var dir := Vector2.RIGHT
 var life := 1.0
 var n := 1.25   # damage multiplier: damage = n * 20
 var fiery := false   # a ghost's fireball: sets you burning
+var drunk_shooter: Node = null   # loosed by a drunk archer: it strikes other foes too
 
 func _ready() -> void:
 	add_to_group("arrows")
@@ -55,6 +56,14 @@ func _physics_process(dt: float) -> void:
 		for bn in get_tree().get_nodes_in_group("bandit"):
 			if bn.hp > 0 and Vector2(position.x - bn.global_position.x, (position.y + 20.0 - bn.global_position.y) / TILT).length() < 16.0:
 				bn.bandit_damage(dir.angle(), 140.0, round(20.0 * n), true)  # web: dmgBN(angle,140,round(20*n),true)
+				dead = true
+				break
+	if not dead and drunk_shooter:
+		for o in get_tree().get_nodes_in_group("enemies"):
+			if o == drunk_shooter or o.hp <= 0 or o.status.under or o.is_in_group("bandit"):
+				continue
+			if Vector2(position.x - o.global_position.x, (position.y + 20.0 - o.global_position.y) / TILT).length() < 20.0:
+				o.magic_hit(maxi(1, int(20.0 * n)), dir, 140.0, null)
 				dead = true
 				break
 	if dead:

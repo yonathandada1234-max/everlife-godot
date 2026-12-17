@@ -99,7 +99,7 @@ func _bn_target() -> Node2D:
 			bd = d
 			best = o
 	var p := nearest_player()
-	if hostile and p != null:
+	if hostile and p != null and status.drunk_t <= 0.0:
 		var dp := _dist(p.global_position)
 		if dp < 520.0 and (best == null or dp < bd):
 			return p

@@ -70,6 +70,7 @@ func _check_kill() -> void:
 	if _rewarded:
 		return
 	_rewarded = true
+	status.sober()
 	_drop_loot()
 	var by_player := is_instance_valid(last_hit_by) and last_hit_by.is_in_group("players")
 	if by_player:
@@ -159,7 +160,32 @@ func is_big() -> bool:
 
 ## Rooted / slowed enemies get less time (web icD()). Every enemy passes its dt through this.
 func status_dt(dt: float) -> float:
-	return status.tick(self, dt)
+	var k := status.tick(self, dt)
+	if status.drunk_t > 0.0 and k > 0.0:
+		_stagger(k)
+	return k
+
+## Drunk: it weaves from side to side across its own path.
+func _stagger(dt: float) -> void:
+	var aim: Node2D = target if is_instance_valid(target) else nearest_player()
+	if aim == null:
+		return
+	var to := aim.global_position - global_position
+	var w: Dictionary = Ammo.of("warrow")["wine"]
+	slide(Vector2(-to.y, to.x).normalized() * sin(status.drunk_t * 7.0) * float(w["boss_sway" if is_boss() else "sway"]) * dt)
+
+## Whom a drunk foe lashes out at: the nearest other hostile creature, or null if it is alone.
+func drunk_foe() -> Node2D:
+	var best: Node2D = null
+	var bd := float(Ammo.of("warrow")["wine"]["reach"])
+	for o in AbilityWorld.foes(get_tree()):
+		if o == self or o.hp <= 0 or o.status.under or not o.visible or o is FrostAnimal or (o.is_in_group("bandit") and not o.hostile):
+			continue
+		var d := _dist(o.global_position)
+		if d < bd:
+			bd = d
+			best = o
+	return best
 
 func go_under() -> void:
 	status.under = true
@@ -247,6 +273,10 @@ var _boss_wait := 0.0
 
 ## Web bossPick(): a great foe may turn on a summon, and keeps to its choice for 2.5 seconds.
 func boss_target(dt: float) -> Node2D:
+	if status.drunk_t > 0.0:
+		var other := drunk_foe()
+		if other:
+			return other
 	var p := nearest_player()
 	if p == null:
 		return null
@@ -258,6 +288,10 @@ func boss_target(dt: float) -> Node2D:
 	return _boss_t
 
 func pick_target() -> Node2D:
+	if status.drunk_t > 0.0:
+		var other := drunk_foe()
+		if other:
+			return other
 	if foe != null and is_instance_valid(foe) and foe.hp > 0 and _dist(foe.global_position) < 380.0:
 		return foe
 	foe = null
@@ -271,6 +305,8 @@ func hurt_target(q: Node2D, dir: Vector2, knock: float, n_mult: float, flat: flo
 		q.bandit_damage(dir.angle(), 200.0, flat, true)
 	elif q.is_in_group("allies"):
 		Allies.hurt(q, dir, dmm)
+	elif q is EnemyBase and q != self:   # a drunken blow (nobody earns anything from it)
+		q.magic_hit(maxi(1, int(flat)), dir, 220.0, null)
 
 func _on_hit() -> void:
 	pass

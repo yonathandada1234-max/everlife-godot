@@ -100,6 +100,8 @@ func _physics_process(dt: float) -> void:
 			a.dir = Vector2(ax, ay)
 			a.vel = Vector2(ax, ay * TILT) * ARROW_SPEED * DayNight.speed_mult()
 			a.n = ARROW_DMG_MULT * dmm * DayNight.damage_mult()
+			if status.drunk_t > 0.0:
+				a.drunk_shooter = self
 			a.fiery = fiery
 			get_parent().add_child(a)
 			Snd.play("arrow", global_position)

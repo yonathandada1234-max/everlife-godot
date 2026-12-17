@@ -1,0 +1,5 @@
+{
+ "order": ["", "parrow", "warrow"],
+ "parrow": { "dmg_mult": 0.6, "venom": { "dur": 6, "start": 2, "step": 1, "max": 7 } },
+ "warrow": { "dmg_mult": 0.6, "wine": { "per": 1, "need": 3, "need_big": 4, "need_boss": 10, "dur": 6, "boss_dur": 3, "immune": 8, "decay_after": 6, "decay": 0.25, "sway": 95, "boss_sway": 40, "reach": 420 } }
+}

@@ -251,6 +251,16 @@
   }
  },
  "materials": {
+  "parrow": {
+   "n": "Poison Arrows",
+   "tag": "Ammunition",
+   "d": "Arrows for the bow. They strike softly, but the poison in them bites harder every second."
+  },
+  "warrow": {
+   "n": "Wine Arrows",
+   "tag": "Ammunition",
+   "d": "Arrows for the bow. A few of them leave a foe reeling and swinging at its own kind."
+  },
   "rope": {
    "n": "Rope",
    "tag": "Material",

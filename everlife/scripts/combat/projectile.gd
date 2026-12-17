@@ -12,6 +12,7 @@ var charge_mult := 1.0   # web q.m
 var vel := Vector2.ZERO
 var life := 0.75
 var angle := 0.0
+var ammo := ""   # a special arrow (see Ammo)
 
 static func shoot(p: Node, aim: float, is_fire: bool, mult: float) -> void:
 	var q := Projectile.new()
@@ -23,6 +24,8 @@ static func shoot(p: Node, aim: float, is_fire: bool, mult: float) -> void:
 	q.vel = Vector2(cos(aim) * speed, sin(aim) * speed * TILT)
 	q.life = (0.85 if is_fire else 0.75) + (mult - 1.0) * 0.25
 	q.position = p.global_position + Vector2(cos(aim) * 18.0, sin(aim) * 18.0 * TILT)
+	if not is_fire and p.state.bag.weapon_id() == "bow":
+		q.ammo = Ammo.use(p)
 	Snd.play("fire" if is_fire else "bow", p.global_position)
 	p.get_parent().add_child(q)
 
@@ -96,6 +99,8 @@ func _strike(o: Node) -> void:
 	if not is_instance_valid(p):
 		return
 	var dmg: int = p.attack_damage(charge_mult)
+	if ammo != "":
+		dmg = maxi(1, int(roundf(dmg * float(Ammo.of(ammo)["dmg_mult"]))))
 	var dir := Vector2(cos(angle), sin(angle))
 	o.last_hit_by = p
 	var before := FeidStones.snapshot(p)
@@ -111,6 +116,8 @@ func _strike(o: Node) -> void:
 		o.take_hit(int(roundf(dmg * o.status.taken())), dir)
 		p.abilities.druid.on_weapon_hit(hp0 - maxf(0.0, o.hp))
 		p.abilities.on_weapon_attack(o, dmg)
+		if hp0 > o.hp:
+			Ammo.land(ammo, o, p)
 	FeidStones.steal(p, before)
 	if fire:
 		Burning.ignite(o, p)
@@ -130,7 +137,7 @@ func _paint() -> void:
 		_batch.draw_set_transform(Vector2(0, -20), vel.angle(), Vector2.ONE)
 		_batch.draw_line(Vector2(-15, 0), Vector2(9, 0), INK, 4.0)
 		_batch.draw_line(Vector2(-15, 0), Vector2(9, 0), Color("d9c9a0"), 2.0)
-		SkelArt.poly(_batch, [[9, -4], [17, 0], [9, 4]], Color("cfd2d0"))
+		SkelArt.poly(_batch, [[9, -4], [17, 0], [9, 4]], Color("8ed04a" if ammo == "parrow" else ("b0396a" if ammo == "warrow" else "cfd2d0")))
 		_batch.draw_line(Vector2(-15, 0), Vector2(-19, -4), Color("c4553d"), 2.4)
 		_batch.draw_line(Vector2(-15, 0), Vector2(-19, 4), Color("c4553d"), 2.4)
 		return

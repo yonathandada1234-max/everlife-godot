@@ -9,6 +9,7 @@ extends Resource
 @export var fresh: Dictionary = {}       # red dot: not looked at yet
 @export var quick: Array = [null, null]  # the two food buttons (keys 1 / 2)
 @export var books: Dictionary = {}
+@export var ammo := ""                   # the arrow the bow looses ("" = plain, endless)
 
 func _init() -> void:
 	var s: Dictionary = ItemData.db()["start"]

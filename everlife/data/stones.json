@@ -10,6 +10,16 @@
    "lv": [0, 5, 10, 15, 20],
    "cost": [0, 30, 75, 150, 300]
   },
+  "chill": {
+   "n": "Chill Stone",
+   "d": "A stone as cold as deep winter. A weapon that holds it gathers frost in whatever it strikes.",
+   "eff": "chill",
+   "effN": "Chill Enchantment",
+   "val": [1.0, 1.15, 1.3, 1.45, 1.6],
+   "lv": [0, 5, 10, 15, 20],
+   "cost": [0, 30, 75, 150, 300],
+   "freeze": { "need": 6, "need_big": 9, "need_boss": 24, "freeze": 2.5, "boss_freeze": 1.5, "resist": 4, "boss_resist": 10, "decay_after": 3, "decay": 1.0, "slow": 0.15, "slow_t": 1.0, "cd_ref": 0.4 }
+  },
   "life": {
    "n": "Stone of Life",
    "d": "A small, worn stone found beneath an old tree. A quiet pulse of life can still be felt within it.",

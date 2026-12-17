@@ -26,6 +26,8 @@ static func value(id: String, rank: int) -> float:
 	return float(def(id)["val"][clampi(rank, 1, max_rank()) - 1])
 
 static func effect_text(id: String, rank: int) -> String:
+	if def(id)["eff"] == "chill":
+		return "Freeze buildup x%s" % str(value(id, rank))
 	var v := int(roundf(value(id, rank) * 100.0))
 	return "+%d%% Strength" % v if def(id)["eff"] == "str" else "%d%% Lifesteal" % v
 
@@ -48,7 +50,7 @@ static func str_mult(s: PlayerState) -> float:
 static func snapshot(p: Node) -> Dictionary:
 	var out := {}
 	var id := in_weapon(p.state, p.state.bag.weapon_id())
-	if id == "" or def(id)["eff"] != "steal" or not p.is_alive():
+	if id == "" or not def(id)["eff"] in ["steal", "chill"] or not p.is_alive():
 		return out
 	for o in p.get_tree().get_nodes_in_group("enemies") + p.get_tree().get_nodes_in_group("bosses"):
 		if o is FrostAnimal or o.hp <= 0 or (o.is_in_group("bandit") and not o.hostile):
@@ -61,6 +63,9 @@ static func steal(p: Node, before: Dictionary) -> void:
 	if before.is_empty():
 		return
 	var id := in_weapon(p.state, p.state.bag.weapon_id())
+	if id != "" and def(id)["eff"] == "chill":
+		_freeze(p, id, before)
+		return
 	var total := 0.0
 	var best := 0.0
 	var from: Node2D = null
@@ -86,6 +91,16 @@ static func steal(p: Node, before: Dictionary) -> void:
 			FloatText.spawn(p.get_parent(), p.global_position, 70.0, "+%d" % int(heal), Color("7fe05a"), 0.9)
 	if from:
 		SpellFx.burst(p.get_parent(), from.global_position.lerp(p.global_position, 0.3), [Color("ff4a5a"), Color("ffb0b8")], 6, 60.0, 30.0)
+
+## The Chill Stone: cold gathers in every foe this blow really hurt. A slow weapon brings more of it at once, a
+## quick one less, so speed alone freezes nothing sooner.
+static func _freeze(p: Node, id: String, before: Dictionary) -> void:
+	var d: Dictionary = def(id)["freeze"]
+	var cd := float(ItemData.weapon(p.state.bag.weapon_id())["cd"])
+	var amount := value(id, int(p.state.stones[id]["r"])) * clampf(cd / float(d["cd_ref"]), 0.5, 2.0)
+	for o in before:
+		if is_instance_valid(o) and o.hp > 0 and o.hp < before[o]:
+			o.status.chill(o, d, amount)
 
 ## Central actions.
 static func give(p: Node, id: String) -> void:

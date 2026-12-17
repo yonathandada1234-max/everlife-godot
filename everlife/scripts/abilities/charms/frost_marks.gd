@@ -27,6 +27,8 @@ func _paint() -> void:
 			_block(o, t)
 		elif o.status.slow_t > 0.0:
 			_ring(o, t)
+		if o.status.drunk_t > 0.0:
+			_bubbles(o, t)
 
 func _block(o: Node2D, t: float) -> void:
 	var left: float = o.status.frz_t
@@ -42,6 +44,14 @@ func _block(o: Node2D, t: float) -> void:
 	_batch.draw_line(Vector2(8, -60), Vector2(14, -40), shine, 1.6)
 	_batch.draw_polyline(PackedVector2Array([Vector2(-4, -36), Vector2(6, -26), Vector2(2, -12)]), shine, 1.6)
 	_batch.draw_set_transform(Vector2.ZERO)
+
+## Wine gone to its head: rosy bubbles going round above it.
+func _bubbles(o: Node2D, t: float) -> void:
+	for i in 4:
+		var a := t * 5.0 + i * TAU / 4.0
+		var at := o.global_position + Vector2(cos(a) * 18.0, -68.0 + sin(a) * 6.0)
+		_batch.draw_circle(at, 4.0 - i * 0.5, Color(0.88, 0.35, 0.6, 0.9))
+		_batch.draw_circle(at + Vector2(-1, -1), 1.3, Color(1, 0.85, 0.92, 0.9))
 
 func _ring(o: Node2D, t: float) -> void:
 	var big: bool = o is EnemyBase and o.is_big()
