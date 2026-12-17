@@ -61,7 +61,7 @@ Build for it from the first line, even though only one player exists at first:
 Godot project: `everlife/`. Scripts find each other by `class_name`, so a script can move without edits; only scenes and `project.godot` hold paths.
 - `data/*.json` — every number: enemies, classes, abilities, items, shop, recipes, worlds, audio. Change numbers here, not in code.
 - `scenes/` — small scenes (player, skeleton, archer, bandit, arrow, home screen, intro). `main.tscn` — the game scene.
-- `scripts/core/` — shared drawing/performance: `DrawBatch` (all `_draw` goes through it), `MeshBrush`, `GroundChunk`, `ViewUtil`, `Smooth`, `WorldView`.
+- `scripts/core/` — shared drawing/performance: `DrawBatch` (all `_draw` goes through it), `MeshBrush`, `GroundChunk`, `ViewUtil`, `Sleeper` (far things stop running), `Smooth`, `WorldView`.
 - `scripts/player/` — the hero: `player.gd` (actions), `player_art.gd` (drawing), `player_input.gd`, `player_state.gd` (data), `interact.gd`.
 - `scripts/enemies/` — `enemy_base.gd` (shared HP/AI/hit) + one file per enemy and its `*_art.gd`; `frost/` yeti, `reaper/` ghosts.
 - `scripts/bosses/` — Bone King, Dark Wizard, Giant, Yeti Warlord, Reaper (Athronos). Big bosses are a chain: `*_base.gd` (state, helpers) → `*_attacks.gd` (moves) → the boss file (fight loop, hits, death).

@@ -49,8 +49,14 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		screen.open()
 		get_viewport().set_input_as_handled()
 
+var _shown := false
+
+## The button only changes with its "something new" dot (and is repainted twice a second, to be safe).
 func _process(_dt: float) -> void:
-	queue_redraw()
+	var news: bool = player != null and (player.state.points > 0 or not player.state.bag.fresh.is_empty())
+	if news != _shown or Engine.get_process_frames() % 30 == 0:
+		_shown = news
+		queue_redraw()
 
 func _paint() -> void:
 	if player == null:

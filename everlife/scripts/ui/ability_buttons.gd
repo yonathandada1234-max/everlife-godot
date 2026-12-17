@@ -50,8 +50,24 @@ func _input(e: InputEvent) -> void:
 		if id == _id:
 			caster.aim_drag(e.position - _from)
 
+var _shown := Vector3i()
+var _moving := false
+
+## Painted again while a button counts down or shakes, or when the mana shown changes.
 func _process(_dt: float) -> void:
-	queue_redraw()
+	if player == null:
+		return
+	var caster: AbilityCaster = player.abilities
+	var moving: bool = caster.flash > 0.0 or caster.aim["on"]
+	for id in caster.run:
+		var s: Dictionary = caster.run[id]
+		if s["t"] > 0.0 or s["cd"] > 0.0 or s["nope"] > 0.0:
+			moving = true
+	var now := Vector3i(int(caster.state().mana), caster.slot_ability(0).hash(), caster.slot_ability(1).hash())
+	if moving or _moving or now != _shown or Engine.get_process_frames() % 15 == 0:
+		_shown = now
+		queue_redraw()
+	_moving = moving
 
 func _text(at: Vector2, s: String, px: int, col: Color, outline := 3) -> void:
 	var f := MenuStyle.FONT_TEXT

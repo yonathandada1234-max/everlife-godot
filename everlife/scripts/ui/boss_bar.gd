@@ -7,8 +7,17 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+var _shown := false
+
 func _process(_dt: float) -> void:
-	queue_redraw()
+	var on := false
+	for b in get_tree().get_nodes_in_group("bosses"):
+		if b.bar_on():
+			on = true
+			break
+	if on or _shown:
+		queue_redraw()
+	_shown = on
 
 func _draw() -> void:
 	for b in get_tree().get_nodes_in_group("bosses"):

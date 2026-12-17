@@ -13,6 +13,8 @@ var _dash_finger := -1
 var _fps_t := 0.0
 var _fps_log := OS.get_cmdline_user_args().has("--fpslog")
 var _talk: Node = null  # what the interact button currently offers
+var _shown := Vector4i()   # what was on screen at the last paint
+var _moving := false
 const INK := Color("2e2418")
 
 var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (see DrawBatch)
@@ -224,7 +226,20 @@ func _process(dt: float) -> void:
 			print("FPS ", Engine.get_frames_per_second(), " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " proc_ms ", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1), " phys_ms ", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1))
 	if Engine.get_process_frames() % 3 == 0 or (_talk != null and not is_instance_valid(_talk)):   # a search over everything you can talk to; a few times a second is enough
 		_talk = Interact.pick(get_tree(), player) if player else null
-	queue_redraw()
+	_repaint_if_changed()
+
+## Painted again only while something moves or after something changed (and twice a second, to be safe).
+func _repaint_if_changed() -> void:
+	if player == null:
+		return
+	var st: PlayerState = player.state
+	var moving := _talk != null or _toast_t > 0.0 or _fade > 0.0 or st.hp <= st.max_hp * 0.3 or ghost > float(st.hp) / st.max_hp + 0.001
+	var size_now := get_viewport_rect().size
+	var now := Vector4i(int(st.hp * 10), int(st.max_hp), int(_finger != -1) + 2 * int(_dash_finger != -1) + 4 * int(LockOn.is_on()), int(size_now.x) * 8192 + int(size_now.y))
+	if moving or _moving or now != _shown or Engine.get_process_frames() % 30 == 0:
+		_shown = now
+		queue_redraw()
+	_moving = moving
 
 var _boxes := {}   # made once: color + corner -> StyleBoxFlat
 
