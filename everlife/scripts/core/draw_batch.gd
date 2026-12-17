@@ -21,6 +21,37 @@ var _node_xf := false   # the node itself has a transform set for pass-through d
 var round_caps := false   # line ends drawn round, as the web game sets lineCap="round" for its characters
 var _px := 1.0          # one screen pixel, in the node's units (for the soft edge of antialiased lines)
 
+## Made once and reused by every batch: a unit disc for each segment count, and the triangles of a strip.
+static var _discs := {}   # n -> [PackedVector2Array centre + n rim points, PackedInt32Array]
+static var _strips := {}  # points * 2 + (1 if antialiased) -> PackedInt32Array
+
+static func _disc(n: int) -> Array:
+	if not _discs.has(n):
+		var ring := PackedVector2Array()
+		ring.resize(n + 1)
+		var tris := PackedInt32Array()
+		tris.resize(n * 3)
+		for i in n:
+			ring[i + 1] = Vector2.from_angle(TAU * i / n)
+			tris[i * 3 + 1] = i + 1
+			tris[i * 3 + 2] = 1 if i == n - 1 else i + 2
+		_discs[n] = [ring, tris]
+	return _discs[n]
+
+static func _strip(n: int, aa: bool) -> PackedInt32Array:
+	var key := n * 2 + int(aa)
+	if not _strips.has(key):
+		var per := 4 if aa else 2
+		var tris := PackedInt32Array()
+		for i in n - 1:
+			var a := i * per
+			var b := a + per
+			tris.append_array([a, a + 1, b, a + 1, b + 1, b])
+			if aa:
+				tris.append_array([a + 2, a, b + 2, a, b, b + 2, a + 1, a + 3, b + 1, a + 3, b + 3, b + 1])
+		_strips[key] = tris
+	return _strips[key]
+
 func _init(item: CanvasItem) -> void:
 	ci = item
 	var k := item.get_global_transform_with_canvas().get_scale().x * item.get_viewport().get_final_transform().get_scale().x
@@ -44,9 +75,9 @@ func draw_set_transform(pos: Vector2, rot := 0.0, scale := Vector2.ONE) -> void:
 func draw_set_transform_matrix(m: Transform2D) -> void:
 	_xf = m
 
-func _add(local: PackedVector2Array, col: Color, tris: PackedInt32Array) -> void:
+func _add(local: PackedVector2Array, col: Color, tris: PackedInt32Array, m := Transform2D.IDENTITY) -> void:
 	var base := _pts.size()
-	_pts.append_array(_xf * local)
+	_pts.append_array((_xf * m) * local)
 	var n := local.size()
 	var c := PackedColorArray()
 	c.resize(n)
@@ -114,13 +145,7 @@ func draw_polyline(p: PackedVector2Array, col: Color, width := -1.0, aa := false
 		if aa:
 			strip[i * per + 2] = p[i] + dir * (h + f)
 			strip[i * per + 3] = p[i] - dir * (h + f)
-	var tris := PackedInt32Array()
-	for i in n - 1:
-		var a := i * per
-		var b := a + per
-		tris.append_array([a, a + 1, b, a + 1, b + 1, b])
-		if aa:
-			tris.append_array([a + 2, a, b + 2, a, b, b + 2, a + 1, a + 3, b + 1, a + 3, b + 3, b + 1])
+	var tris := _strip(n, aa)
 	if not aa:
 		_add(strip, col, tris)
 		return
@@ -185,18 +210,8 @@ func draw_circle(c: Vector2, r: float, col: Color, filled := true, width := -1.0
 	if not filled:
 		draw_arc(c, r, 0.0, TAU, _segments(r), col, width)
 		return
-	var n := _segments(r)
-	var ring := PackedVector2Array()
-	ring.resize(n + 1)
-	ring[0] = c
-	var tris := PackedInt32Array()
-	tris.resize(n * 3)
-	for i in n:
-		ring[i + 1] = c + Vector2.from_angle(TAU * i / n) * r
-		tris[i * 3] = 0
-		tris[i * 3 + 1] = i + 1
-		tris[i * 3 + 2] = 1 if i == n - 1 else i + 2
-	_add(ring, col, tris)
+	var d := _disc(_segments(r))
+	_add(d[0], col, d[1], Transform2D(0.0, Vector2(r, r), 0.0, c))
 
 func draw_arc(c: Vector2, r: float, a0: float, a1: float, n: int, col: Color, width := -1.0, aa := false) -> void:
 	var p := PackedVector2Array()

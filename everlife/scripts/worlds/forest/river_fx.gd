@@ -18,6 +18,10 @@ var _ovals := MultiMesh.new()   # water patches, glints, fish bodies
 var _tails := MultiMesh.new()
 var _no := 0
 var _nt := 0
+## The instances are written into these and handed over in one call each (cheaper on the web than one call per shape).
+var _ob := PackedFloat32Array()
+var _tb := PackedFloat32Array()
+const STRIDE := 12   # a 2D transform (8) and a color (4)
 
 func _ready() -> void:
 	var circle := MeshBrush.new()
@@ -29,13 +33,29 @@ func _ready() -> void:
 		p[0].use_colors = true
 		p[0].mesh = p[1]
 		p[0].instance_count = p[2]
+	_ob.resize(256 * STRIDE)
+	_tb.resize(24 * STRIDE)
 
 func _oval(at: Vector2, rx: float, ry: float, rot: float, col: Color) -> void:
 	if _no >= _ovals.instance_count:
 		return
-	_ovals.set_instance_transform_2d(_no, Transform2D(rot, Vector2(rx, ry), 0.0, at))
-	_ovals.set_instance_color(_no, col)
+	_put(_ob, _no, Transform2D(rot, Vector2(rx, ry), 0.0, at), col)
 	_no += 1
+
+static func _put(buf: PackedFloat32Array, i: int, t: Transform2D, col: Color) -> void:
+	var k := i * STRIDE
+	buf[k] = t.x.x
+	buf[k + 1] = t.y.x
+	buf[k + 2] = 0.0
+	buf[k + 3] = t.origin.x
+	buf[k + 4] = t.x.y
+	buf[k + 5] = t.y.y
+	buf[k + 6] = 0.0
+	buf[k + 7] = t.origin.y
+	buf[k + 8] = col.r
+	buf[k + 9] = col.g
+	buf[k + 10] = col.b
+	buf[k + 11] = col.a
 
 func riv(y: float) -> float:
 	return rxc + sin(y / 170.0) * 28.0
@@ -111,9 +131,10 @@ func _draw() -> void:
 		_oval(Vector2(fx, fy), 7.0 + m, 2.8, rot, col2)
 		if _nt < _tails.instance_count:
 			var turn := Transform2D(rot, Vector2(fx, fy))
-			_tails.set_instance_transform_2d(_nt, turn * Transform2D(Vector2(1, -0.8 * w), Vector2(0, 1), Vector2(-6 - m, 0)))
-			_tails.set_instance_color(_nt, col2)
+			_put(_tb, _nt, turn * Transform2D(Vector2(1, -0.8 * w), Vector2(0, 1), Vector2(-6 - m, 0)), col2)
 			_nt += 1
+	_ovals.buffer = _ob
+	_tails.buffer = _tb
 	_ovals.visible_instance_count = _no
 	_tails.visible_instance_count = _nt
 	draw_multimesh(_ovals, null)
