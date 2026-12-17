@@ -19,18 +19,21 @@ static func _oval(b: Object, c: Vector2, rx: float, ry: float, col: Color, ink :
 	if ink > 0.0:
 		b.draw_polyline(pts, INK, ink, true)
 
-static func _leg(b: Object, x: float, tuck: float) -> void:
+static func _leg(b: Object, x: float, swing: float, lift: float) -> void:
 	var a := Vector2(x, -26)
-	var c := Vector2(x + tuck * 8.0, -2.0 - tuck * 10.0)
+	var c := Vector2(x + swing * 14.0, -2.0 - lift * 9.0)
 	b.draw_line(a, c, INK, 9.0, true)
 	b.draw_line(a, c, SHADE, 5.0, true)
 	b.draw_circle(c, 3.6, INK)
 
-## `air`: 0 standing, 1 flying (legs tucked). `t`: seconds, for his small movements.
+## `air`: 0 standing, 1 galloping through the sky. `t`: seconds, for his small movements.
 static func draw(b: Object, air: float, t: float) -> void:
 	var bob := sin(t * 2.2) * 1.4
+	var i := 0
 	for x in [-24.0, -12.0, 14.0, 26.0]:
-		_leg(b, x, air * (1.0 if x > 0.0 else -1.0))
+		var ph := t * 13.0 + (0.0 if x < 0.0 else PI) + (i % 2) * 0.7   # hind pair, then fore pair
+		_leg(b, x, sin(ph) * air, maxf(0.0, cos(ph)) * air)
+		i += 1
 	# the deer: a shaggy body, neck, head and antlers
 	_oval(b, Vector2(0, -38), 34, 19, COAT)
 	for k in 7:
