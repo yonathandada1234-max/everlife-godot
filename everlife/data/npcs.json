@@ -1,0 +1,3 @@
+{
+ "guard": { "detect": 330, "reach": 330, "damage": 30, "cooldown": 1.4, "angry": 6.0 }
+}

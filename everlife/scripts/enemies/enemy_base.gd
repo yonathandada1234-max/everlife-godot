@@ -59,6 +59,7 @@ func class_xp_value() -> float:
 var status := EnemyStatus.new()   # rooted / slowed / poisoned / underground
 var last_hit_by: Node = null
 var _rewarded := false
+var no_loot := false   # felled by a townsperson (NpcGuard): nothing to farm
 
 func xp_value() -> float:
 	return 10.0
@@ -71,7 +72,8 @@ func _check_kill() -> void:
 		return
 	_rewarded = true
 	status.sober()
-	_drop_loot()
+	if not no_loot:
+		_drop_loot()
 	var by_player := is_instance_valid(last_hit_by) and last_hit_by.is_in_group("players")
 	if by_player:
 		Progression.on_kill(last_hit_by, self)
@@ -295,11 +297,18 @@ func pick_target() -> Node2D:
 	if foe != null and is_instance_valid(foe) and foe.hp > 0 and _dist(foe.global_position) < 380.0:
 		return foe
 	foe = null
-	return Allies.pick(get_tree(), global_position, nearest_player(), Allies.REACH, not is_boss())
+	var pick := Allies.pick(get_tree(), global_position, nearest_player(), Allies.REACH, not is_boss())
+	if ag <= 0.0 and not is_boss():   # a foe nobody has angered may go for a townsperson
+		var npc := NpcGuard.pick(global_position, pick)
+		if npc:
+			return npc
+	return pick
 
 ## Damage dealt to the bandit by this enemy's melee/arrows (web dmgBN with sk=true).
 func hurt_target(q: Node2D, dir: Vector2, knock: float, n_mult: float, flat: float) -> void:
-	if q.has_method("take_damage"):
+	if q is NpcGuard:
+		q.struck()
+	elif q.has_method("take_damage"):
 		q.take_damage(dir, knock, n_mult)
 	elif q.has_method("bandit_damage"):
 		q.bandit_damage(dir.angle(), 200.0, flat, true)
@@ -338,6 +347,7 @@ func tick_dead(dt: float) -> bool:
 			ky = 0.0
 			ag = 0.0
 			status.clear()
+			no_loot = false
 			_on_respawn()
 	return true
 

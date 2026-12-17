@@ -18,6 +18,7 @@ var _t := 0.0
 func _ready() -> void:
 	add_to_group("interactables")
 	add_to_group("merchants")
+	NpcGuard.add(self, 118.0, func(): return st == "here")
 	visible = false
 
 func interact_dist(p: Node) -> float:

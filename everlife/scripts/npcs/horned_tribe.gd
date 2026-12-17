@@ -86,6 +86,7 @@ func _ready() -> void:
 		h.info = q
 		h.position = at + Vector2(q["at"][0], q["at"][1])
 		world.actors.add_child(h)
+		NpcGuard.add(h, 78.0)
 		_people.append(h)
 		spots.append([h.position, 20.0])
 		i += 1

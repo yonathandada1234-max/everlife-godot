@@ -21,6 +21,7 @@ func _draw() -> void:
 func _ready() -> void:
 	position = AT
 	add_to_group("interactables")
+	NpcGuard.add(self, 100.0)
 
 func _dist(p: Node) -> float:
 	return Vector2(p.global_position.x - AT.x, (p.global_position.y - AT.y) / TILT).length()

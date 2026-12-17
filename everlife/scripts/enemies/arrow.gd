@@ -53,6 +53,12 @@ func _physics_process(dt: float) -> void:
 				dead = true
 				break
 	if not dead:
+		for g in NpcGuard.all:
+			if g.here() and Vector2(position.x - g.global_position.x, (position.y + 20.0 - g.global_position.y) / TILT).length() < 18.0:
+				g.struck()
+				dead = true
+				break
+	if not dead:
 		for bn in get_tree().get_nodes_in_group("bandit"):
 			if bn.hp > 0 and Vector2(position.x - bn.global_position.x, (position.y + 20.0 - bn.global_position.y) / TILT).length() < 16.0:
 				bn.bandit_damage(dir.angle(), 140.0, round(20.0 * n), true)  # web: dmgBN(angle,140,round(20*n),true)

@@ -24,6 +24,7 @@ func _ready() -> void:
 	position = _home
 	add_to_group("interactables")
 	add_to_group("frost_reset")
+	NpcGuard.add(self, 92.0, func(): return mode == "sit")
 	var bones := Node2D.new()
 	bones.position = Frostmore.place("cat_bones") + Vector2(0, -6)
 	bones.draw.connect(func():
