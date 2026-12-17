@@ -1,0 +1,9 @@
+{
+ "max_particles": 160,
+ "poison": { "colors": ["#9dff5a", "#c8ff8a", "#46c42e"], "count": 8, "speed": 75, "lift": 130, "life": 0.55, "size": 3.4,
+             "tint": "#7fe060", "tint_time": 0.22 },
+ "chill": { "colors": ["#ffffff", "#dff3fa", "#9fd6ef"], "count": 6, "speed": 90, "lift": 110, "life": 0.45, "size": 2.4,
+            "tint": "#9fd8ff", "tint_time": 0.18 },
+ "freeze": { "colors": ["#ffffff", "#dff3fa", "#9fd6ef", "#bfe6f4"], "count": 16, "speed": 150, "lift": 170, "life": 0.7, "size": 3.2,
+             "tint": "#7fc8ff", "tint_time": 0.4 }
+}

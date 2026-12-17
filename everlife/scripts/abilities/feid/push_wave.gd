@@ -25,14 +25,22 @@ func _process(dt: float) -> void:
 		queue_free()
 	queue_redraw()
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (smooth edges, one GPU buffer)
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var k := 1.0 - _life / LIFE
 	var r := 20.0 + R * k
-	draw_set_transform(Vector2(0, -18), 0, Vector2(1, TILT))
+	_batch.draw_set_transform(Vector2(0, -18), 0, Vector2(1, TILT))
 	for i in 3:
 		var rr := r - i * 14.0
 		if rr <= 1.0:
 			continue
 		var col := Color(111 / 255.0, 182 / 255.0, 1.0, 0.8) if i % 2 else Color(170 / 255.0, 140 / 255.0, 1.0, 0.85)
 		col.a *= maxf(0.0, (1.0 - k) * 0.9)
-		draw_arc(Vector2.ZERO, rr, aim - half, aim + half, 24, col, 10.0 - i * 3.0, true)
+		_batch.draw_arc(Vector2.ZERO, rr, aim - half, aim + half, 24, col, 10.0 - i * 3.0, true)

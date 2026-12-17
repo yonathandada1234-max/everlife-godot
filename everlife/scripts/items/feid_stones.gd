@@ -100,6 +100,7 @@ static func _freeze(p: Node, id: String, before: Dictionary) -> void:
 	var amount := value(id, int(p.state.stones[id]["r"])) * clampf(cd / float(d["cd_ref"]), 0.5, 2.0)
 	for o in before:
 		if is_instance_valid(o) and o.hp > 0 and o.hp < before[o]:
+			HitSplash.hit(o, "chill")
 			o.status.chill(o, d, amount)
 
 ## Central actions.

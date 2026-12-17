@@ -60,21 +60,30 @@ func _sleep(p: Node) -> void:
 		w.life.skip(time / 2.0)
 	SaveManager.request(get_tree())
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (smooth edges, one GPU buffer)
+
 func _draw() -> void:
-	draw_colored_polygon(SkelArt.ell_pts(0, 2, 50, 10), Color(30 / 255.0, 20 / 255.0, 12 / 255.0, 0.3))
-	SkelArt.poly(self, [[-44, -62], [44, -62], [44, -46], [-44, -46]], Color("6b4a2c"))
-	SkelArt.poly(self, [[-44, -78], [44, -78], [44, -62], [-44, -62]], Color("7a5636"))
+	_batch = DrawBatch.new(self)
+	_batch.soft = true   # drawn once and kept
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, 2, 50, 10), Color(30 / 255.0, 20 / 255.0, 12 / 255.0, 0.3))
+	SkelArt.poly(_batch, [[-44, -62], [44, -62], [44, -46], [-44, -46]], Color("6b4a2c"))
+	SkelArt.poly(_batch, [[-44, -78], [44, -78], [44, -62], [-44, -62]], Color("7a5636"))
 	for x in [-14.0, 14.0]:
-		draw_line(Vector2(x, -78), Vector2(x, -62), Color(40 / 255.0, 26 / 255.0, 16 / 255.0, 0.5), 1.3)
-	SkelArt.poly(self, [[-40, -48], [40, -48], [40, -4], [-40, -4]], Color("5e4128"))
-	SkelArt.poly(self, [[-34, -52], [34, -52], [32, -38], [-32, -38]], Color("f2ecdf"))
+		_batch.draw_line(Vector2(x, -78), Vector2(x, -62), Color(40 / 255.0, 26 / 255.0, 16 / 255.0, 0.5), 1.3)
+	SkelArt.poly(_batch, [[-40, -48], [40, -48], [40, -4], [-40, -4]], Color("5e4128"))
+	SkelArt.poly(_batch, [[-34, -52], [34, -52], [32, -38], [-32, -38]], Color("f2ecdf"))
 	for x in [-10.0, 10.0]:
-		draw_line(Vector2(x, -50), Vector2(x, -40), Color(120 / 255.0, 110 / 255.0, 95 / 255.0, 0.5), 1.2)
+		_batch.draw_line(Vector2(x, -50), Vector2(x, -40), Color(120 / 255.0, 110 / 255.0, 95 / 255.0, 0.5), 1.2)
 	var fur := [[-42, -38], [42, -38]]
 	for k in range(18, -1, -1):
 		fur.append([-42.0 + k * 84.0 / 18.0, -4.0 + (4.0 if k % 2 else 0.0)])
-	SkelArt.poly(self, fur, Color("ece6dc"))
+	SkelArt.poly(_batch, fur, Color("ece6dc"))
 	for k in 9:
 		var x := -34.0 + k * 8.5
-		draw_line(Vector2(x, -32 + (k % 3) * 4), Vector2(x + 2, -24 + (k % 3) * 4), Color(150 / 255.0, 140 / 255.0, 125 / 255.0, 0.6), 1.2)
-	draw_colored_polygon(SkelArt.ell_pts(14, -20, 16, 7), Color(190 / 255.0, 180 / 255.0, 165 / 255.0, 0.5))
+		_batch.draw_line(Vector2(x, -32 + (k % 3) * 4), Vector2(x + 2, -24 + (k % 3) * 4), Color(150 / 255.0, 140 / 255.0, 125 / 255.0, 0.6), 1.2)
+	_batch.draw_colored_polygon(SkelArt.ell_pts(14, -20, 16, 7), Color(190 / 255.0, 180 / 255.0, 165 / 255.0, 0.5))

@@ -10,6 +10,7 @@
  "clear_of_yetis": 300,
  "clear_of_giant": 450,
  "offers_per_visit": 3,
+ "rotate": false,
  "offers": [
   { "id": "bones", "icon": "luz", "give": "luz", "count": 20, "price": 5, "n": "Luz Bones ×20", "info": "Twenty ordinary Luz bones, all in one bundle" },
   { "id": "chill", "icon": "fs_chill1", "stone": "chill", "price": 40, "n": "Chill Stone", "info": "Weapon enchantment · builds up cold and freezes enemies" },

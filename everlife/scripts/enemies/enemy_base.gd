@@ -59,6 +59,9 @@ func class_xp_value() -> float:
 var status := EnemyStatus.new()   # rooted / slowed / poisoned / underground
 var last_hit_by: Node = null
 var _rewarded := false
+var _tint_t := 0.0     # a short colour wash after a special hit (HitSplash)
+var _tint_t0 := 1.0
+var _tint := Color.WHITE
 var no_loot := false   # felled by a townsperson (NpcGuard): nothing to farm
 
 func xp_value() -> float:
@@ -109,8 +112,17 @@ func _drop_loot() -> void:
 	for j in n:
 		DropItem.spawn(get_parent(), global_position + Vector2((j - (n - 1) / 2.0) * 16.0 + randf_range(-3, 3), 10.0 + randf_range(-4, 4)), "luz")
 
+func tint(col: Color, time: float) -> void:
+	_tint = col
+	_tint_t = time
+	_tint_t0 = maxf(time, 0.01)
+	self_modulate = col
+
 ## Redraw once per rendered frame (not per physics tick), and only when on screen.
 func _process(_dt: float) -> void:
+	if _tint_t > 0.0:
+		_tint_t -= _dt
+		self_modulate = Color.WHITE.lerp(_tint, clampf(_tint_t / _tint_t0, 0.0, 1.0)) if _tint_t > 0.0 else Color.WHITE
 	Smooth.step(self)
 	_check_kill()
 	if ViewUtil.near_view(self, global_position, 260.0):

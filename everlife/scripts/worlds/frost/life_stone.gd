@@ -26,7 +26,15 @@ func _process(_dt: float) -> void:
 	if visible and ViewUtil.near_view(self, global_position, 60.0):
 		queue_redraw()
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (smooth edges, one GPU buffer)
+
 func _draw() -> void:
-	draw_colored_polygon(SkelArt.ell_pts(0, 2, 10, 3.5, 14), Color(Color("2e2418"), 0.25))
-	draw_texture_rect(FeidStones.icon("life", 1), Rect2(-13, -15, 26, 26), false)
-	draw_circle(Vector2(0, -2), 9.0, Color(Color("d6283a"), 0.16 + 0.1 * sin(Time.get_ticks_msec() / 1000.0 * 1.7)))
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
+	_batch.draw_colored_polygon(SkelArt.ell_pts(0, 2, 10, 3.5, 14), Color(Color("2e2418"), 0.25))
+	_batch.draw_texture_rect(FeidStones.icon("life", 1), Rect2(-13, -15, 26, 26), false)
+	_batch.draw_circle(Vector2(0, -2), 9.0, Color(Color("d6283a"), 0.16 + 0.1 * sin(Time.get_ticks_msec() / 1000.0 * 1.7)))

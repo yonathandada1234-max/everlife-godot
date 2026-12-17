@@ -139,7 +139,15 @@ func _process(dt: float) -> void:
 		return
 	queue_redraw()
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (smooth edges, one GPU buffer)
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	var at := -position
 	var a := maxf(0.0, life / 0.26)
 	if a > 0.0:
@@ -147,9 +155,9 @@ func _draw() -> void:
 			var col: Color = layer[1]
 			col.a *= minf(1.0, a * 1.5)
 			for i in paths.size():
-				draw_polyline(Transform2D(0.0, at) * paths[i], col, layer[0] * width * (0.55 if i > 0 else 1.0))
+				_batch.draw_polyline(Transform2D(0.0, at) * paths[i], col, layer[0] * width * (0.55 if i > 0 else 1.0))
 	if ring_at != Vector2.INF:
 		var k := maxf(0.0, (life + 0.19) / 0.45)
-		draw_set_transform(at + ring_at, 0, Vector2(1, TILT))
-		draw_circle(Vector2.ZERO, 75.0 * (1.15 - k * 0.4), Color(Color("b07cff"), k * 0.25))
-		draw_arc(Vector2.ZERO, 75.0 * (1.15 - k * 0.4), 0, TAU, 40, Color(Color("d9c2ff"), k * 0.85), 5.0 * k + 1.0)
+		_batch.draw_set_transform(at + ring_at, 0, Vector2(1, TILT))
+		_batch.draw_circle(Vector2.ZERO, 75.0 * (1.15 - k * 0.4), Color(Color("b07cff"), k * 0.25))
+		_batch.draw_arc(Vector2.ZERO, 75.0 * (1.15 - k * 0.4), 0, TAU, 40, Color(Color("d9c2ff"), k * 0.85), 5.0 * k + 1.0)

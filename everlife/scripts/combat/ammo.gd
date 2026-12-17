@@ -31,6 +31,15 @@ static func next(p: Node) -> void:
 				SaveManager.request(p.get_tree())
 			return
 
+## Central action: load this kind of arrow ("" = plain arrows).
+static func load(p: Node, id: String) -> void:
+	var bag: Inventory = p.state.bag
+	if not owned(bag, id) or bag.ammo == id:
+		return
+	bag.ammo = id
+	Snd.play("pick")
+	SaveManager.request(p.get_tree())
+
 ## The kind the bow is loosing ("" = a plain arrow).
 static func loosed(p: Node) -> String:
 	var bag: Inventory = p.state.bag
@@ -43,5 +52,6 @@ static func land(id: String, o: Node, by: Node) -> void:
 	var d: Dictionary = of(id)
 	if d.has("venom"):
 		o.status.envenom(d["venom"], by)
+		HitSplash.hit(o, "poison")
 	if d.has("wine"):
 		o.status.drink(o, d["wine"])

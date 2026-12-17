@@ -34,3 +34,4 @@ func apply_quality() -> void:
 	var k := pixel_share(QualitySettings.level(), screen_px.y)
 	view.size = Vector2i(maxi(1, roundi(screen_px.x * k)), maxi(1, roundi(screen_px.y * k)))
 	view.size_2d_override = Vector2i(roundi(logical.x), roundi(logical.y))
+	DrawBatch.smooth = QualitySettings.level() != "low"

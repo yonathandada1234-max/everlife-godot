@@ -72,13 +72,21 @@ func _process(_dt: float) -> void:
 	if _o:
 		queue_redraw()
 
+var _batch: Object = self   # where this node's drawing goes: a DrawBatch while drawing (smooth edges, one GPU buffer)
+
 func _draw() -> void:
+	_batch = DrawBatch.new(self)
+	_paint()
+	_batch.flush()
+	_batch = self
+
+func _paint() -> void:
 	if _o == null:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
 	var r := (44.0 if _o.is_boss() else 26.0) * (1.0 + 0.06 * sin(t * 6.0))
-	draw_set_transform(Vector2(0, 0.5), 0, Vector2(1, TILT * 0.62))
+	_batch.draw_set_transform(Vector2(0, 0.5), 0, Vector2(1, TILT * 0.62))
 	var n := maxi(4, int(TAU * r / 14.0))
 	for i in n:
 		var a := i * TAU / n + t * 30.0 / r
-		draw_arc(Vector2.ZERO, r, a, a + TAU / n * 8.0 / 14.0, 4, Color(232 / 255.0, 178 / 255.0, 58 / 255.0, 0.95), 3.0)
+		_batch.draw_arc(Vector2.ZERO, r, a, a + TAU / n * 8.0 / 14.0, 4, Color(232 / 255.0, 178 / 255.0, 58 / 255.0, 0.95), 3.0)

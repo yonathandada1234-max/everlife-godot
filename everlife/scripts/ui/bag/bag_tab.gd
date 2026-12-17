@@ -318,7 +318,12 @@ func _build_detail(right: VBoxContainer) -> void:
 		var m: Dictionary = db["materials"][id] if db["materials"].has(id) else db["misc"][id]
 		chip.call(m.get("tag", m.get("chip", "")), "m")
 		text = m["d"]
-		if not Ammo.data().has(id):   # special arrows are yours for good
+		if Ammo.data().has(id):   # special arrows are yours for good: load them, or go back to plain ones
+			var loaded := bag.ammo == id
+			buttons.add_child(BagUI.button(self, "Unequip" if loaded else "Equip", 5.0, func() -> void:
+				Ammo.load(screen.player, "" if loaded else id)
+				screen.render(), BagUI.FILL if loaded else MenuStyle.GOLD))
+		else:
 			chip.call("You have %d" % bag.count(id))
 			buttons.add_child(BagUI.button(self, "Drop", 5.0, drop, BagUI.FILL))
 	v.add_child(buttons)   # right under the title, so Equip / Drop are always in reach

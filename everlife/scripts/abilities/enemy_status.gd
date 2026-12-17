@@ -220,7 +220,7 @@ func chill(o: Node2D, d: Dictionary, amount: float) -> void:
 	if o is EnemyBase and o.st == "aim":
 		o.st = "idle"
 	Snd.play("icex", o.global_position)
-	SpellFx.burst(o.get_parent(), o.global_position, FrostCast.ICE, 14, 120.0, 25.0)
+	HitSplash.hit(o, "freeze")
 
 func _fade_meters(dt: float) -> void:
 	drunk_t = maxf(0.0, drunk_t - dt)

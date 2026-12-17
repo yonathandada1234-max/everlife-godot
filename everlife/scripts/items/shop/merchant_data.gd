@@ -14,16 +14,29 @@ static func visit_at(clock: float) -> int:
 		return -1
 	return int(floorf((clock - from) / 1440.0))
 
-## A new visit gets a new pick of the wares. The same visit never restocks, whatever is reloaded.
+## A new visit gets a new pick of the wares ("rotate" in merchant.json; off = everything, every visit). The same
+## visit never restocks, whatever is reloaded: what was bought stays sold.
 static func stock_for(story: StoryState, visit: int, players: Array) -> void:
-	if visit < 0 or int(story.merchant.get("visit", -999)) == visit:
+	if visit < 0:
 		return
 	var pool: Array = db()["offers"].filter(func(o): return not players.any(func(p): return has(p, o)))
-	pool.shuffle()
+	if int(story.merchant.get("visit", -999)) == visit:
+		if not db().get("rotate", true):   # a visit picked under rotation still gets the missing wares
+			var stock: Dictionary = story.merchant.get("stock", {})
+			for o in pool:
+				if not stock.has(o["id"]):
+					stock[o["id"]] = 1
+		return
+	var picked := pool.duplicate()
+	if db().get("rotate", true):
+		picked.shuffle()
+		picked = picked.slice(0, int(db()["offers_per_visit"]))
 	var stock := {}
-	for o in pool.slice(0, int(db()["offers_per_visit"])):
+	for o in picked:
 		stock[o["id"]] = 1
-	story.merchant = {"visit": visit, "stock": stock}
+	story.merchant.merge({"visit": visit, "stock": stock}, true)
+	for k in ["x", "y", "dir", "down"]:
+		story.merchant.erase(k)
 
 ## A thing that is bought only once, and is already this player's.
 static func has(p: Node, o: Dictionary) -> bool:

@@ -22,6 +22,19 @@ var round_caps := false   # line ends drawn round, as the web game sets lineCap=
 var _px := 1.0          # one screen pixel, in the node's units (for the soft edge of antialiased lines)
 
 ## Made once and reused by every batch: a unit disc for each segment count, and the triangles of a strip.
+## Soft one-pixel edges, as the web canvas gives every shape (off on Quality Low). They cost time, so only art
+## that is drawn enlarged (where stairs show most) or drawn once and kept (`soft`) gets them.
+static var smooth := true
+var soft := false
+var _no_rim := false
+
+func _soft_here() -> bool:
+	if not smooth:
+		return false
+	if soft:
+		return true
+	var sc := _xf.get_scale()
+	return absf(sc.x) > 1.2 or absf(sc.y) > 1.2
 static var _discs := {}   # n -> [PackedVector2Array centre + n rim points, PackedInt32Array]
 static var _strips := {}  # points * 2 + (1 if antialiased) -> PackedInt32Array
 
@@ -37,6 +50,19 @@ static func _disc(n: int) -> Array:
 			tris[i * 3 + 2] = 1 if i == n - 1 else i + 2
 		_discs[n] = [ring, tris]
 	return _discs[n]
+
+## Triangles of the soft rim around a disc: rim point i+1 to the clear ring point n+1+i.
+static var _rims := {}
+
+static func _rim(n: int) -> PackedInt32Array:
+	if not _rims.has(n):
+		var tris := PackedInt32Array()
+		for i in n:
+			var a := i + 1
+			var b := 1 if i == n - 1 else i + 2
+			tris.append_array([a, b, n + 1 + i, b, n + 1 + (b - 1), n + 1 + i])
+		_rims[n] = tris
+	return _rims[n]
 
 static func _strip(n: int, aa: bool) -> PackedInt32Array:
 	var key := n * 2 + int(aa)
@@ -121,6 +147,7 @@ func draw_polyline(p: PackedVector2Array, col: Color, width := -1.0, aa := false
 	var n := p.size()
 	if n < 2:
 		return
+	aa = aa or (col.a >= 0.6 and _soft_here())   # faint lines show no stairs
 	var h := maxf(width, 1.0) * 0.5
 	var f := 0.0
 	if aa:
@@ -139,6 +166,7 @@ func draw_polyline(p: PackedVector2Array, col: Color, width := -1.0, aa := false
 		if i == 0:
 			prev = t
 		var dir := (t + prev).normalized()
+		dir /= maxf(dir.dot(t), 0.5)   # a corner keeps the line its full width (miter, limited like the canvas)
 		prev = t
 		strip[i * per] = p[i] + dir * h
 		strip[i * per + 1] = p[i] - dir * h
@@ -166,7 +194,7 @@ func draw_polyline(p: PackedVector2Array, col: Color, width := -1.0, aa := false
 func draw_line(a: Vector2, b: Vector2, col: Color, width := -1.0, aa := false) -> void:
 	if a == b:
 		return
-	if aa:
+	if aa or (col.a >= 0.6 and _soft_here()):
 		draw_polyline(PackedVector2Array([a, b]), col, width, true)
 		return
 	if round_caps and width > 1.5:
@@ -197,7 +225,9 @@ func draw_multiline(p: PackedVector2Array, col: Color, width := -1.0, _aa := fal
 func _cap(c: Vector2, r: float, col: Color) -> void:
 	var keep := round_caps
 	round_caps = false
+	_no_rim = true
 	draw_circle(c, r, col)
+	_no_rim = false
 	round_caps = keep
 
 func _segments(r: float) -> int:
@@ -210,8 +240,30 @@ func draw_circle(c: Vector2, r: float, col: Color, filled := true, width := -1.0
 	if not filled:
 		draw_arc(c, r, 0.0, TAU, _segments(r), col, width)
 		return
-	var d := _disc(_segments(r))
-	_add(d[0], col, d[1], Transform2D(0.0, Vector2(r, r), 0.0, c))
+	var n := _segments(r)
+	var d := _disc(n)
+	var sc := _xf.get_scale()
+	var k := (absf(sc.x) + absf(sc.y)) * 0.5
+	if _no_rim or r * k / _px < 3.0 or not _soft_here():   # tiny dots, faint shadows and line ends need no rim
+		_add(d[0], col, d[1], Transform2D(0.0, Vector2(r, r), 0.0, c))
+		return
+	# a disc with a one-pixel soft rim (big shapes and shadows would show stairs otherwise)
+	var f := _px / maxf(k, 0.001)
+	var base := _pts.size()
+	_pts.append_array((_xf * Transform2D(0.0, Vector2(r - f * 0.5, r - f * 0.5), 0.0, c)) * d[0])
+	var rim: PackedVector2Array = (_xf * Transform2D(0.0, Vector2(r + f * 0.5, r + f * 0.5), 0.0, c)) * d[0]
+	_pts.append_array(rim.slice(1))
+	var cols := PackedColorArray()
+	cols.resize(n + 1)
+	cols.fill(col)
+	_cols.append_array(cols)
+	cols.resize(n)
+	cols.fill(Color(col, 0.0))
+	_cols.append_array(cols)
+	for i in d[1]:
+		_idx.append(base + i)
+	for i in _rim(n):
+		_idx.append(base + i)
 
 func draw_arc(c: Vector2, r: float, a0: float, a1: float, n: int, col: Color, width := -1.0, aa := false) -> void:
 	var p := PackedVector2Array()

@@ -99,6 +99,7 @@ func _ready() -> void:
 	actors.add_child(well)
 	add_child(NightTint.new())
 	add_child(Sleeper.new())
+	actors.add_child(HitSplash.new())
 	var renewal := WorldRenewal.new()
 	renewal.world = self
 	add_child(renewal)
