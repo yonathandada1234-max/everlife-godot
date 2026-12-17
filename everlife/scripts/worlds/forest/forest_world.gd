@@ -90,6 +90,13 @@ func _ready() -> void:
 	var journal := Journal.new()
 	journal.story = story
 	add_child(journal)
+	var weather := Weather.new()
+	weather.story = story
+	add_child(weather)
+	add_child(RainFx.new())
+	var well := Well.new()
+	well.story = story
+	actors.add_child(well)
 	add_child(NightTint.new())
 	var renewal := WorldRenewal.new()
 	renewal.world = self

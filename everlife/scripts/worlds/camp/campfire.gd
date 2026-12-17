@@ -91,7 +91,9 @@ func _sleep(p: Node) -> void:
 		w.life.skip(time / 2.0)
 	SaveManager.request(get_tree())
 
-func _physics_process(_dt: float) -> void:
+func _physics_process(dt: float) -> void:
+	if not DialogBox.is_open and Weather.wet(position):   # the rain eats into what is left of it
+		until -= dt * 2.0 * (Weather.num("campfire_burn") - 1.0)
 	if story.clock >= until:
 		DropItem.spawn(get_parent(), position + Vector2(6, 6), "coal")
 		SpellFx.burst(get_parent(), position, [Color("9a9590"), Color("6b6560")], 10, 60.0, 10.0)

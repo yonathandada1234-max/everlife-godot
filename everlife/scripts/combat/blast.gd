@@ -26,10 +26,11 @@ static func explode(q: Projectile, direct: Node) -> void:
 		if v.length() >= b.radius + (25.0 if o is BoneKing else 0.0):
 			continue
 		o.last_hit_by = p
+		var here := maxi(1, int(roundf(dmg * Weather.fire_mult(o.global_position))))
 		if o is Animal:
-			o.hurt(dmg, v.normalized(), p, true)
+			o.hurt(here, v.normalized(), p, true)
 		else:
-			o.take_hit(dmg, v.normalized())
+			o.take_hit(here, v.normalized())
 		Burning.ignite(o, p)
 
 func _process(dt: float) -> void:

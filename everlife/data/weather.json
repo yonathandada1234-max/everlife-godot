@@ -1,0 +1,12 @@
+{
+ "rain": {
+  "gap_min": 2880, "gap_max": 5760,
+  "dur_min": 240, "dur_max": 540,
+  "new_game_chance": 0.3,
+  "fire_damage": 0.7,
+  "campfire_burn": 1.75,
+  "drops": 150,
+  "fill_after": 40
+ },
+ "well": { "x": 800, "y": 1500 }
+}

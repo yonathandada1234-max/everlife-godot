@@ -101,6 +101,8 @@ func _strike(o: Node) -> void:
 	var dmg: int = p.attack_damage(charge_mult)
 	if ammo != "":
 		dmg = maxi(1, int(roundf(dmg * float(Ammo.of(ammo)["dmg_mult"]))))
+	if fire:
+		dmg = maxi(1, int(roundf(dmg * Weather.fire_mult(o.global_position))))
 	var dir := Vector2(cos(angle), sin(angle))
 	o.last_hit_by = p
 	var before := FeidStones.snapshot(p)

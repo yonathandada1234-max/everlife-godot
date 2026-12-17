@@ -35,7 +35,7 @@ func _physics_process(dt: float) -> void:
 	if tick <= 0.0:
 		tick = 1.0
 		var mag: float = Stats.av(who.state, "mag") if is_instance_valid(who) else 0.0
-		var n := 3 + int(floor(mag * 0.5))
+		var n := maxi(1, int(roundf((3 + int(floor(mag * 0.5))) * Weather.fire_mult(o.global_position))))
 		var by: Node = who if is_instance_valid(who) else null
 		if o is Animal:
 			o.hurt(n, Vector2.ZERO, by, true)
