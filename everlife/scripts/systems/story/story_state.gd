@@ -33,10 +33,15 @@ extends Resource
 @export var life_found := false # web FS.life
 @export var reaper_dead := false   # web RKDEAD
 @export var reaper_twice := false  # web RK2: beaten once, and the player died again
+# world expansion (not in the web game)
+@export var journal: Array = []     # see Journal
+@export var cabin_opened := false
+@export var frost_hint := false     # the bear sent you to Frostmore
+@export var hat_given := false
 
 const KEYS := ["quest", "tom_met", "tom_stone", "bone_done", "crown_taken",
 	"clock", "deer_state", "deer_seen", "deer_sit", "deer_sorry", "deer_asked_again", "deer_compass",
-	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen", "mermaid_done", "bed", "gate_fire", "gate_open", "tomb_done", "wizard_done", "reaper_dead", "reaper_twice", "stranger_met", "giant_gone", "yeti_boss_dead", "granny_st", "life_found", "renew_period"]
+	"shop_day", "shop_berry", "shop_rope", "map_got", "map_seen", "mermaid_done", "bed", "gate_fire", "gate_open", "tomb_done", "wizard_done", "reaper_dead", "reaper_twice", "stranger_met", "giant_gone", "yeti_boss_dead", "granny_st", "life_found", "renew_period", "journal", "cabin_opened", "frost_hint", "hat_given"]
 
 func to_dict() -> Dictionary:
 	var d := {}

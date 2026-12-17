@@ -1,0 +1,10 @@
+{
+ "entries": [
+  { "id": "where", "text": "Where am I?" },
+  { "id": "boneking", "text": "The bear asked me to defeat the skeleton boss." },
+  { "id": "bambi", "text": "I promised Bambi I would find his brother." },
+  { "id": "granny", "text": "The old woman asked me to find her missing cat." },
+  { "id": "frost", "text": "I should travel to Frostmore, explore the area, and see what I can find." },
+  { "id": "summit", "text": "I should find the secret path to the mountain summit in Frostmore." }
+ ]
+}

@@ -12,7 +12,7 @@
 - After finishing each stage or meaningful change: `git add`, `git commit` with a clear message, `git push`.
 
 ## The goal: a FAITHFUL port
-Exception (approved by the user): the class specialization update (Druid, later Feidweaver) deliberately goes beyond the web game. Its numbers are in `data/*_tree.json`.
+Exception (approved by the user): the class specialization update (Druid, later Feidweaver) deliberately goes beyond the web game. Its numbers are in `data/*_tree.json`. So does the world expansion (journal, hat, special arrows, Chill stone, Frostmore merchant, rain and well, NPCs that fight back).
 Everything that exists in the web game must exist in Godot with no differences: classes and paths (e.g. Feidweaver, Druid), abilities, characters, enemies and bosses, UI and menus, worlds and maps, items and inventory, enchanting, energy, audio (hit samples, voice, music), the intro cutscene, the animated home screen with logo.
 - The source of truth is `reference_web/`:
   - `reference_web/src/*.js` — the game source (readable, split by system; `build.py` lists the final patches applied on top).

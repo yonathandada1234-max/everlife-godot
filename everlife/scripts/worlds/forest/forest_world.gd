@@ -87,6 +87,9 @@ func _ready() -> void:
 	var clock := WorldClock.new()
 	clock.story = story
 	add_child(clock)
+	var journal := Journal.new()
+	journal.story = story
+	add_child(journal)
 	add_child(NightTint.new())
 	var renewal := WorldRenewal.new()
 	renewal.world = self

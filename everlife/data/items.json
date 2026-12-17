@@ -32,6 +32,11 @@
    "slot": "key",
    "d": "It was pressed into the snow under a giant’s foot. Heavy, old, and somehow still warm."
   },
+  "seekhat": {
+   "n": "Secret-Revealing Hat",
+   "slot": "key",
+   "d": "A strange brown hat with a restless eye. The bear says it can help uncover secrets."
+  },
   "compass": {
    "n": "Old Compass",
    "slot": "key",

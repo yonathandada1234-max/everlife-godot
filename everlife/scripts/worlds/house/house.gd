@@ -113,6 +113,9 @@ func _physics_process(_dt: float) -> void:
 				Snd.play("crk", p.global_position)
 
 func _enter(p: Node) -> void:
+	if not world.story.cabin_opened:
+		world.story.cabin_opened = true
+		SaveManager.request(get_tree())
 	_move(p, Vector2(DOOR.x, H - 62.0), Vector2.UP)
 	world.camera_room(p)
 

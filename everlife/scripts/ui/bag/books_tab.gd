@@ -11,6 +11,8 @@ func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if reading == "":
 		_shelf()
+	elif reading == "journal":
+		_read_journal()
 	else:
 		_read()
 
@@ -22,7 +24,7 @@ func _open(id: String, at := 0) -> void:
 func _shelf() -> void:
 	var u := BagUI.u(self)
 	var books: Dictionary = ItemData.db()["books"]
-	var own := books.keys().filter(func(k): return screen.player.state.bag.books.has(k))
+	var own := ["journal"] + books.keys().filter(func(k): return screen.player.state.bag.books.has(k))   # the journal is always yours
 	for row in 2:
 		var shelf := HBoxContainer.new()
 		shelf.custom_minimum_size = Vector2(0, u * 24)
@@ -32,7 +34,7 @@ func _shelf() -> void:
 			var h := (78 + (i * 37 % 5) * 5 if row == 0 else 80 + (i * 53 % 4) * 5) / 100.0
 			var spine: Control
 			if row == 0 and i < own.size():
-				var b: Dictionary = books[own[i]]
+				var b: Dictionary = books.get(own[i], {"t": "Journal", "col": "#6b4a2a"})
 				var btn := BagUI.button(self, b["t"].replace("craft", "-\ncraft"), 2.6, _open.bind(own[i]), Color(b["col"]))
 				for c in ["font_color", "font_hover_color", "font_pressed_color"]:
 					btn.add_theme_color_override(c, Color("f6e2b4"))
@@ -48,10 +50,29 @@ func _shelf() -> void:
 		plank.color = Color("8a6a44")
 		plank.custom_minimum_size = Vector2(0, u * 1.8)
 		add_child(plank)
-	if own.is_empty():
-		var l := BagUI.label(self, "No books yet.", 4.4, Color(MenuStyle.INK, 0.6))
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		add_child(l)
+
+func _read_journal() -> void:
+	var story: StoryState = get_tree().get_first_node_in_group("worlds").story
+	Journal.sync(story)
+	var view := JournalView.new()
+	view.entries = story.journal
+	view.spread = page
+	add_child(view)
+	var nav := HBoxContainer.new()
+	add_child(nav)
+	nav.add_child(BagUI.button(self, "‹ Shelf", 4.0, _open.bind(""), MenuStyle.PAPER))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav.add_child(gap)
+	var back := BagUI.button(self, "‹", 6.0, func() -> void: _open("journal", view.spread - 1), MenuStyle.PAPER)
+	var on := BagUI.button(self, "›", 6.0, func() -> void: _open("journal", view.spread + 1), MenuStyle.PAPER)
+	for b in [back, on]:
+		b.custom_minimum_size.x = BagUI.u(self) * 12   # a thumb-sized target
+		b.disabled = true
+		nav.add_child(b)
+	view.laid_out.connect(func(n: int) -> void:
+		back.disabled = view.spread <= 0
+		on.disabled = view.spread >= n - 1)
 
 func _art(name: String, px: Vector2) -> TextureRect:
 	var svg: String = ItemData.db()["book_art"][name].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')

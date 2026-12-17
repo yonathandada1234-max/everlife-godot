@@ -72,6 +72,11 @@ func _menu(before := "") -> void:
 		options.append(_bye())
 	else:
 		options.append(["Nothing, really.", _favor])
+	# world expansion: the way on, and the hat
+	if story.bone_done and story.tom_stone:
+		options.insert(options.size() - 1, ["What now?", _frost_talk])
+	if story.cabin_opened and not story.hat_given:
+		options.insert(options.size() - 1, ["I got into the cabin.", _hat_talk])
 	_say((before + " " if before != "" else "") + ("Anything else on your mind?" if story.bone_done else "Is there anything you want to ask me?"), options)
 
 func _favor() -> void:
@@ -81,6 +86,39 @@ func _favor() -> void:
 			SaveManager.request(get_tree())
 			_say("Thank you. I owe you one.", [_bye()])],
 		["Not right now.", func(): _say("I understand. Just don’t wait too long.", [_bye()])]])
+
+func _frost_talk() -> void:
+	story.frost_hint = true
+	SaveManager.request(get_tree())
+	_say("You should go to Frostmore. Maybe we’ll find something there that will help us.", [["Back", func(): _menu()]])
+
+func _hat_talk() -> void:
+	_hat_line(["Who are you, anyway? Where did you come from?", "Never mind... I’d rather not know.",
+		"Here. Take this hat. It will help you uncover secrets.",
+		"I recommend going to Frostmore. There is a secret path to the summit of the mountains.",
+		"You’ll find what you need there."], 0)
+
+func _hat_line(lines: Array, i: int) -> void:
+	if i < lines.size() - 1:
+		_say(lines[i], [["…", func(): _hat_line(lines, i + 1)]])
+		return
+	_say(lines[i], [["Thank you.", func():
+		_give_hat(_asker)
+		_dlg().close()]])
+
+## Once only, however the talk is reached.
+func _give_hat(p: Node) -> void:
+	if story.hat_given:
+		return
+	story.hat_given = true
+	story.frost_hint = true
+	var bag: Inventory = p.state.bag
+	if not bag.has("seekhat"):
+		bag.own.append("seekhat")
+		bag.fresh["seekhat"] = true
+	Snd.play("pick")
+	ItemActions.toast(p, "Obtained: " + ItemData.title("seekhat"))
+	SaveManager.request(get_tree())
 
 ## Web fsTomTalk(): after the Bone King falls, Tom hands over Mewen's Stone.
 func _stone_talk() -> void:

@@ -79,6 +79,8 @@ static func tile(px: float, id: String, selected: bool, action: Callable, empty 
 		t.offset_top = px * 0.14
 		t.offset_right = -px * 0.14
 		t.offset_bottom = -px * 0.14
+		if id == "seekhat":
+			t.add_child(HatEye.new())
 	if action.is_valid():
 		b.pressed.connect(action)
 	return b
